@@ -78,7 +78,7 @@ rumor/
 │  ├─ capabilities/default.json
 │  └─ tauri.conf.json
 ├─ web/                      # src/lib.rs: el motor en WebAssembly (demo); site/: la web de Rumor (SPEC §10, `npm run build:site`)
-├─ docs/  (prototype.html, QA.md, web-spike.md)
+├─ docs/  (prototype.html, QA.md, web-spike.md, SURFACES.md: qué copia cada superficie)
 ├─ scripts/                  # generadores (icono de la app)
 ├─ .github/  (workflows/ci.yml, workflows/release.yml, ISSUE_TEMPLATE/)
 ├─ SPEC.md  ROADMAP.md  README.md  CONTRIBUTING.md  LICENSE  CLAUDE.md
@@ -106,6 +106,7 @@ rumor/
 
 ## Forma de trabajar
 - **Una fase del ROADMAP cada vez.** Al terminar: tests, clippy, fmt, tsc → Mario hace el commit con Conventional Commits (`feat:`, `fix:`, `chore:`…); Claude puede proponerle el mensaje.
+- **Superficies:** Rumor vive en la app, la web, la app web, GitHub y el portafolio. Cada cosa tiene una sola fuente: impórtala, no la copies. Al terminar cada fase, repasa la tabla «Si cambias X, revisa Y» de `docs/SURFACES.md` y dile a Mario qué hay que actualizar fuera del código. Si aparece una copia nueva, apúntala allí.
 - Antes de una decisión de diseño no cubierta por `SPEC.md`, **pregunta**.
 - Crates sugeridos (comprueba la última versión estable antes de añadirlos): `cpal`, `fastrand`, `rtrb`, `thiserror`, `log`, `serde`, `window-vibrancy`, `rustfft` (dev). Plugins: `global-shortcut`, `autostart`, `store`, `single-instance`, `positioner`, `notification`, `log`.
 - Nombres y commits **en inglés**; comentarios nuevos en español (ver «Modo aprendizaje»). Textos de la UI con i18n.

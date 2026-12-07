@@ -1,0 +1,54 @@
+# Superficies de Rumor
+
+Rumor se ve en cinco sitios: la **app de Windows**, la **web** (`rumor.marioyuste.com/`), la **app web** (`/app/`, desde la W2), **GitHub** y el **portafolio** (`marioyuste.com/proyectos/rumor/`). Este mapa dice de dónde sale cada cosa y qué hay que revisar cuando cambia.
+
+**La regla:** cada cosa vive en **un solo sitio**. Los demás la importan o la enlazan, nunca la copian. Si algo no se puede importar (GitHub, el portafolio), se apunta aquí en «Copias a mano».
+
+## 1. Fuentes únicas (se comparten solas)
+
+| Qué | Fuente única | La usan |
+|---|---|---|
+| Colores, tamaños, radios, duraciones | `src/styles/tokens.css` | app, web (`web/site/site.ts` lo importa), app web |
+| Motor de sonido (DSP) | `src-tauri/src/audio/noise.rs`, `smoothing.rs`, `bell.rs`, `analysis.rs` | app, y web y app web vía WASM (`web/src/lib.rs`) |
+| Lógica de Estudio | `src-tauri/src/study/machine.rs`, `stats.rs` | app, app web vía WASM (W3) |
+| Componentes del panel | `src/ui/` | app, app web, y el panel de verdad de la web (`/panel/`: `npm run build:web` → `web/dist`, que `vite.site.config.ts` sirve y copia) |
+| Última versión y su instalador | `latest.json` de la rama `updater` | auto-actualización de la app, botón de descarga de la web (`vite.site.config.ts`) |
+| Icono de la app | `scripts/gen-app-icon.mjs` → `src-tauri/icons/` | instalador, bandeja, README, y `/icon.png` de la web (lo sirve `vite.site.config.ts`) |
+| Reglas para agentes | `CLAUDE.md` | Claude Code, y Codex vía `AGENTS.md` (solo remite a `CLAUDE.md`) |
+
+## 2. Copias a mano (hay que revisarlas)
+
+Ningún build las actualiza. Cuando cambie su fuente, se revisan una por una.
+
+| Copia | Sale de | Cuándo revisarla |
+|---|---|---|
+| `web/site/public/favicon.svg` | dibujo del icono de `gen-app-icon.mjs` | al cambiar el icono |
+| Textos de producto: lema, descripción, lista de funciones | `src/i18n/*.json` (app) y `web/site/i18n.ts` (web), por separado | al cambiar qué hace Rumor o cómo se describe |
+| `index.html` de la web (texto en español sin JS y `og:*`) | `web/site/i18n.ts` | al cambiar los textos de la web |
+| Capturas `docs/screenshots/*` y `demo.gif` | la app de verdad | al cambiar algo visible en el panel, Ajustes, Estadísticas o el mini reloj |
+| Dibujos de «Cómo funciona» en `web/site/index.html`: tramos del temporizador (25, 50 y 90 min), la esfera del Estudio, el aviso de cascos y las teclas del atajo | el panel (`src/ui/`), `src/i18n/*.json` y el atajo por defecto de `settings.rs` (`Ctrl+Alt+P`) | al cambiar los tramos, la esfera, ese aviso o el atajo por defecto |
+| Trozo de código de «Abierto y tuyo» (`index.html`) | `Pink::sample` en `src-tauri/src/audio/noise.rs` | al cambiar esa función |
+| Diálogo de SmartScreen dibujado (`index.html`) | el aviso real de Windows | si Windows cambia el aviso, o cuando el instalador vaya firmado (entonces sobra el paso 2) |
+| `README.md` (capturas, funciones, enlaces) | la app, `docs/screenshots/` | al añadir o quitar funciones, o al cambiar las capturas |
+| GitHub: descripción del repo, *topics* e imagen de vista previa (*social preview*) | a mano en Settings del repo | al cambiar el lema o el icono |
+| Notas de versión (`releaseBody` en `.github/workflows/release.yml`) | `ROADMAP.md` | en cada release |
+| Portafolio, `marioyuste.com/proyectos/rumor/` (otro repo) | capturas, lema y funciones | al cambiar el lema, el icono o las funciones |
+
+## 3. «Si cambias X, revisa Y»
+
+| Tipo de cambio | Se actualiza solo | Revisar a mano |
+|---|---|---|
+| **Sonido** (DSP) | app, web, app web | — (y `cargo test`, y que el panel de la web suene sin clics) |
+| **Un token** (color, tamaño) | app, web, app web | capturas, README, *social preview*, portafolio |
+| **Icono** | instalador, bandeja, README, `/icon.png` de la web | `favicon.svg`, *social preview*, portafolio |
+| **Algo visible del panel o las ventanas** | app, el panel de la web (tras `npm run build:web`) y, si se comparte el componente, app web | dibujos de «Cómo funciona», capturas y `demo.gif`, README, portafolio |
+| **Una función nueva o quitada** | — | `src/i18n`, `web/site/i18n.ts` e `index.html` (sección «Cómo funciona»), README, notas de versión, portafolio |
+| **Atajo por defecto** | la app | las teclas y el paso 3 de Windows de la web (`index.html`, `web/site/i18n.ts`) |
+| **Lema o descripción** | — | `src/i18n`, `web/site/i18n.ts` e `index.html` (`og:*`), README, descripción de GitHub, portafolio |
+| **Nueva versión** | botón de descarga de la web, auto-actualización | notas de versión |
+
+## 4. Pendiente para reducir copias
+
+- Unificar los textos de producto que comparten la app y la web en un solo archivo.
+- Que el portafolio use las imágenes publicadas en `rumor.marioyuste.com` en vez de copias propias (está en otro repo).
+- Hecho el 2026-11-30: la web sirve el icono de la app sin copiarlo, y `AGENTS.md` solo remite a `CLAUDE.md`.

@@ -129,13 +129,25 @@ Va en paralelo a las versiones de Windows, una fase cada vez y con los mismos cr
 **Hecho cuando:** se sabe qué variante sigue sonando con la pantalla bloqueada en cada sistema y se decide el camino. Si iOS no lo permite: la PWA sale para Android, en iOS con el aviso de «mantén la pantalla encendida», y la app nativa (Tauri v2 móvil) se adelanta a la W4.
 
 ### Fase W1 — La web de Rumor (`rumor.marioyuste.com/`)
-**Beta publicada el 2026-11-27** (`web/site/`, `npm run build:site`). Falta una ronda de cambios de Mario y hacer capturas en español y en los dos temas.
+**Beta publicada el 2026-11-27** (`web/site/`, `npm run build:site`). El primer rediseño (icono que suena, tema con botón) no convenció: «muy básica, parece hecha por IA». **Segundo rediseño, del 2026-12-08** (SPEC §10.2): oscuro con luz al estilo de Raycast, en gris grafito; los haces de luz de las tres barras; y el panel de verdad en un escritorio de Windows dibujado. Se hace por tandas:
 
+- **Tanda 1, para publicar:**
+  - A. Portada y base: haces de luz, el panel de verdad en el escritorio dibujado, los tres colores.
+  - B. Letra en el móvil (decide Mario).
+  - E. «¿Dónde lo quieres?», `/descargar/` y pie.
+  - F. `/en/` estática, `og:image`, SEO y JSON-LD.
+  - G. `_headers` (CSP), imágenes, Lighthouse y la lista de pruebas del iPhone.
+- **Tanda 2:**
+  - C. La historia del sonido con animaciones de scroll.
+  - D. Funciones con visuales propios (`charts.ts`, `dial.ts`). Adelantada a la tanda 1 en el rediseño del 2026-12-08.
 - Proyecto de Cloudflare Pages con el dominio personalizado.
-- Las secciones de SPEC §10.2: portada, demo, por qué suena mejor, funciones y «¿Dónde lo quieres?», con el dispositivo del visitante marcado.
-- ES/EN, tema claro y oscuro, y `tokens.css`.
 
-**Hecho cuando:** se ve premium en móvil, tablet y escritorio; cada botón lleva a su sitio (el de Windows, a la última release); la demo suena sin clics. Hasta la W2, los botones del móvil dicen «Próximamente».
+**Hecho cuando:**
+- Se ve premium en móvil, tablet y escritorio, en `/` y `/en/`.
+- Cada botón lleva a su sitio (Windows, a `/descargar/`).
+- El panel suena sin clics, también con el interruptor de silencio del iPhone, y la luz de la página le sigue.
+- Lighthouse en móvil: rendimiento ≥ 95; accesibilidad, buenas prácticas y SEO = 100.
+- Hasta la W2, «Abrir en el navegador» y los botones del móvil dicen «Próximamente».
 
 ### Fase W2 — La app del móvil: sonido (`/app/`)
 - Un modo de Vite `pwa`, siguiendo `vite.web.config.ts`.

@@ -298,14 +298,25 @@ function mockBackend(engine?: WebEngine): Backend {
   };
   arm();
   const listeners = { state: [] as ((s: PanelState) => void)[], spectrum: [] as ((b: number[]) => void)[] };
+  // Metido en otra página (la web de Rumor lo enseña dentro de un <iframe>),
+  // el panel le cuenta qué suena y cómo, para que la luz de detrás le siga.
+  // Solo a una página del mismo sitio (`location.origin`): a nadie más.
+  const embedded = !!engine && parent !== window;
+  const toPage = (message: object) => {
+    if (embedded) parent.postMessage(message, location.origin);
+  };
   const emit = () => {
     engine?.setColor(state.color);
     engine?.setVolume(state.volume);
     engine?.setPlaying(state.playing);
     engine?.publish(state);
     listeners.state.forEach((cb) => cb({ ...state }));
+    toPage({ rumorState: { playing: state.playing, color: state.color } });
   };
-  engine?.onBands((bands) => listeners.spectrum.forEach((cb) => cb(bands)));
+  engine?.onBands((bands) => {
+    listeners.spectrum.forEach((cb) => cb(bands));
+    toPage({ rumorBands: bands });
+  });
   const slopes: Record<Color, number> = { pink: -3, brown: -6, white: 0 };
   setInterval(() => {
     if (!state.playing || engine) return;
@@ -466,6 +477,11 @@ function mockBackend(engine?: WebEngine): Backend {
     onHiding: () => {},
   };
   engine?.connect(backend);
+  // El sistema pausó o reanudó el sonido (cascos, pantalla de bloqueo): el
+  // panel lo refleja como si se hubiera pulsado el botón, con el Estudio ligado.
+  engine?.onSystemPlaying((playing) => {
+    if (playing !== state.playing) void backend.toggle();
+  });
   return backend;
 }
 
@@ -474,5 +490,11 @@ function mockBackend(engine?: WebEngine): Backend {
 export const backend: Promise<Backend> = isTauri
   ? tauriBackend()
   : import.meta.env.MODE === "web"
-    ? import("./web-engine").then((m) => mockBackend(m.createWebEngine()))
+    ? Promise.all([import("./web-engine"), import("./web-page")]).then(([m, page]) => {
+        // El tema y los estilos del panel en una página web. Antes los ponía
+        // createWebEngine(); ahora el motor también lo usa la web de Rumor,
+        // que tiene su propio tema, así que se ponen aquí.
+        page.webPage();
+        return mockBackend(m.createWebEngine());
+      })
     : Promise.resolve(mockBackend());

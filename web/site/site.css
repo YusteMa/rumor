@@ -1,6 +1,7 @@
-/* La web de Rumor (SPEC §10.2). Todo color, tamaño y duración sale de
-   src/styles/tokens.css (regla 9): los mismos de la app, más los --site-*.
-   El tema claro u oscuro lo pone el sistema, como en la app. */
+/* La web de Rumor (SPEC §10.2), rediseñada el 2026-12-08: oscura con luz, al
+   estilo de Raycast, pero en gris grafito (--site-ink), no en negro. Todo
+   color, tamaño y duración sale de src/styles/tokens.css (regla 9): los de la
+   app, más los --site-* y los --logo-*. */
 
 *,
 *::before,
@@ -11,21 +12,35 @@
 html {
   scroll-behavior: smooth;
   /* Al saltar a una sección, que no quede debajo de la barra de arriba. */
-  scroll-padding-top: var(--site-nav-height);
+  scroll-padding-top: calc(var(--site-nav-height) + 2 * var(--site-nav-top));
+  background: var(--site-ink);
+  color-scheme: dark;
+}
+
+/* Cada sistema usa su propia letra (system-ui: San Francisco en Apple,
+   Roboto en Android); public/theme.js pone data-os antes de pintar y aquí
+   se ajusta el espaciado de los títulos a esa letra. Windows queda como está. */
+:root[data-os="apple"] {
+  --tracking-display: var(--site-tracking-apple);
+}
+
+:root[data-os="android"],
+:root[data-os="other"] {
+  --tracking-display: var(--site-tracking-android);
 }
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--ink);
+  /* Por si algo se sale por los lados: `clip` lo recorta sin crear un
+     scroll lateral. */
+  overflow-x: clip;
+  /* Una luz muy suave arriba, para que el grafito no sea un plano muerto. */
+  background:
+    radial-gradient(120% 60% at 50% 0%, var(--site-ink-raised), transparent 70%),
+    var(--site-ink);
+  color: var(--site-text);
   font: var(--text-md) / var(--leading-text) var(--font);
   -webkit-font-smoothing: antialiased;
-}
-
-img {
-  display: block;
-  max-width: 100%;
-  height: auto;
 }
 
 a {
@@ -59,108 +74,1211 @@ p {
   text-wrap: pretty;
 }
 
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 /* Enlace para saltar la barra con el teclado: solo se ve al enfocarlo. */
 .skip {
   position: absolute;
   left: var(--space-4);
-  top: calc(-1 * var(--site-nav-height));
+  top: calc(-2 * var(--site-nav-height));
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
-  background: var(--accent);
-  color: var(--on-accent);
-  z-index: 10;
+  background: var(--site-light);
+  color: var(--site-on-light);
+  z-index: 20;
 }
 
 .skip:focus {
   top: var(--space-2);
 }
 
-/* ---------- Barra de arriba ---------- */
+/* ---------- El logo: tesela con tres barras, una por ruido ---------- */
 
-.nav {
-  position: sticky;
-  top: 0;
-  z-index: 5;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
-  backdrop-filter: saturate(1.4) blur(14px);
-  border-bottom: var(--border-width) solid color-mix(in srgb, var(--line) 70%, transparent);
+/* Hecho con HTML (no una imagen) para que siga a los tokens --logo-*. Las
+   medidas son las del icono (scripts/gen-app-icon.mjs): barras del 15 %
+   separadas un 9 %. */
+.logo {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--site-bar-gap);
+  width: var(--site-icon);
+  aspect-ratio: 1;
+  border-radius: var(--site-art-radius);
+  background: var(--logo-tile);
+  border: var(--border-width) solid var(--logo-line);
 }
 
-.nav__inner,
-.footer__inner,
-main {
-  width: min(100% - 2 * var(--site-gutter), var(--site-max));
-  margin-inline: auto;
+.logo > i {
+  width: var(--site-bar-width);
+  border-radius: var(--radius-pill);
+}
+
+.logo > i:nth-child(1) {
+  height: 36%;
+  background: var(--logo-bar-pink);
+}
+
+.logo > i:nth-child(2) {
+  height: 60%;
+  background: var(--logo-bar-brown);
+}
+
+.logo > i:nth-child(3) {
+  height: 43%;
+  background: var(--logo-bar-white);
+}
+
+/* ---------- Botones ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--site-button);
+  padding: 0 var(--space-6);
+  border: var(--border-width) solid var(--site-line-strong);
+  border-radius: var(--radius-pill);
+  background: var(--site-glass);
+  color: var(--site-text);
+  font: var(--weight-semibold) var(--text-md) / 1 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--dur-max) var(--ease-out),
+    transform var(--dur-max) var(--ease-out),
+    box-shadow var(--dur-max) var(--ease-out);
+}
+
+.button:hover {
+  background: var(--site-glass-strong);
+}
+
+/* El botón principal: claro sobre el grafito, como el de Raycast. */
+.button--light {
+  border-color: transparent;
+  background: var(--site-light);
+  color: var(--site-on-light);
+  box-shadow: 0 0 0 0 transparent;
+}
+
+.button--light:hover {
+  background: var(--site-light-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--site-shadow-button);
+}
+
+.button--small {
+  min-height: var(--site-button-small);
+  padding: 0 var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.button__icon {
+  width: var(--site-button-icon);
+  height: var(--site-button-icon);
+  fill: currentColor;
+}
+
+/* ---------- La barra de arriba: una cápsula de cristal ---------- */
+
+.nav {
+  position: fixed;
+  top: var(--site-nav-top);
+  left: 50%;
+  z-index: 10;
+  width: min(var(--site-max), calc(100% - 2 * var(--site-gutter)));
+  translate: -50% 0;
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--site-ink) 72%, transparent);
+  backdrop-filter: blur(var(--site-blur)) saturate(1.4);
+  box-shadow: inset 0 1px 0 var(--site-glass);
 }
 
 .nav__inner {
-  height: var(--site-nav-height);
   display: flex;
   align-items: center;
-  gap: var(--space-6);
+  gap: var(--space-2);
+  height: var(--site-nav-height);
+  padding: 0 var(--space-2) 0 var(--space-4);
 }
 
 .brand {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font: var(--weight-semibold) var(--text-lg) / 1 var(--font-display);
-  letter-spacing: var(--tracking-tight);
+  font: var(--weight-semibold) var(--text-md) / 1 var(--font-display);
   text-decoration: none;
-}
-
-.brand__icon {
-  width: var(--site-icon);
-  height: var(--site-icon);
-  border-radius: var(--radius-control);
-}
-
-.brand--small {
-  font-size: var(--text-md);
-}
-
-.brand--small .brand__icon {
-  width: var(--icon-size);
-  height: var(--icon-size);
 }
 
 .nav__links {
   display: flex;
-  gap: var(--space-6);
-  margin-left: auto;
+  gap: var(--space-1);
+  margin-inline: auto;
 }
 
-.nav__links a {
-  color: var(--muted);
-  text-decoration: none;
-  font-size: var(--text-sm);
-  transition: color var(--dur-open) var(--ease-out);
-}
-
-.nav__links a:hover {
-  color: var(--ink);
-}
-
+.nav__links a,
 .lang {
-  min-width: var(--control-height);
-  height: var(--control-height);
-  padding: 0 var(--space-3);
-  border: var(--border);
+  padding: var(--space-2) var(--space-3);
+  border: 0;
   border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--ink);
-  font: var(--weight-semibold) var(--text-xs) / 1 var(--font);
-  letter-spacing: 0.04em;
+  background: none;
+  color: var(--site-text-dim);
+  font: var(--text-sm) / 1 var(--font);
+  text-decoration: none;
   cursor: pointer;
-  transition: background var(--dur-open) var(--ease-out);
+  transition:
+    color var(--dur-max) var(--ease-out),
+    background var(--dur-max) var(--ease-out);
 }
 
+.nav__links a:hover,
 .lang:hover {
-  background: var(--surface-hover);
+  background: var(--site-glass);
+  color: var(--site-text);
 }
 
-/* En el móvil no caben los enlaces: queda la marca y el idioma. */
-@media (width < 640px) {
+/* ---------- Portada ---------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: min(100svh, var(--site-hero-max));
+  padding: calc(var(--site-nav-height) + 4 * var(--site-nav-top)) var(--site-gutter) var(--space-8);
+  text-align: center;
+  isolation: isolate;
+}
+
+.hero__text {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+  max-width: var(--site-text-max);
+}
+
+.hero h1 {
+  font-size: var(--site-hero-text);
+  /* Una sombra amplia y oscura: el texto se lee encima de los haces. */
+  text-shadow: var(--site-shadow-text);
+}
+
+.lead {
+  max-width: 34ch;
+  color: var(--site-text-dim);
+  font-size: var(--site-lead);
+  line-height: var(--leading);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.facts {
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
+}
+
+/* La entrada de la portada: un solo momento. Primero se encienden los haces,
+   luego aparece el texto, de arriba abajo. */
+.hero__text > * {
+  animation: rise var(--site-reveal) var(--ease-out) both;
+}
+
+.hero__text > :nth-child(2) {
+  animation-delay: var(--site-stagger);
+}
+
+.hero__text > :nth-child(3) {
+  animation-delay: calc(2 * var(--site-stagger));
+}
+
+.hero__text > :nth-child(4) {
+  animation-delay: calc(3 * var(--site-stagger));
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    filter: blur(var(--site-rise-blur));
+    transform: translateY(var(--site-rise));
+  }
+}
+
+/* ---------- Los haces de luz (hero.ts) ---------- */
+
+/* Variables que se pueden animar (@property): el desplazamiento a lo largo
+   del haz y lo que crece al entrar. Sin @property, el navegador no sabría
+   interpolar una variable y saltaría de golpe. */
+@property --drift {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --grow {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+.beams {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  /* Los haces se salen por los lados: se recortan aquí. Recortarlos solo en
+     <body> no basta en el móvil, que alejaría la página para que quepan. */
+  overflow: hidden;
+  pointer-events: none;
+  /* Una máscara: los haces se apagan detrás del texto, para que se lea bien,
+     y brillan alrededor. */
+  mask-image: radial-gradient(var(--site-beam-hole) at 50% 56%, transparent 35%, black 100%);
+}
+
+/* Cada haz: una barra del icono, enorme e inclinada. Se apartan del centro
+   (--off) en el mismo orden que en el icono: rosa, marrón, blanco. El
+   elemento es el resplandor (desenfocado) y ::after, el tubo de luz nítido. */
+.beam {
+  --off: 0px;
+  --color: var(--icon-bar-pink);
+  --level: calc(var(--site-beam-rest) + (1 - var(--site-beam-rest)) * var(--beam-level, 0));
+  position: absolute;
+  top: 44%;
+  left: 60%;
+  width: var(--site-beam-length);
+  height: var(--site-beam-width);
+  transform: translate(-50%, -50%) rotate(var(--site-beam-angle)) translate(var(--drift), var(--off))
+    scaleX(var(--grow));
+  animation:
+    beam-in var(--site-beam-in) var(--ease-out) both,
+    beam-drift var(--site-beam-drift) var(--ease-in-out) infinite alternate;
+}
+
+/* El resplandor: ancho, suave y del color del ruido. --beam-level lo pone
+   hero.ts (0 en reposo, 1 encendido). */
+.beam::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, transparent, var(--color) 35%, var(--color) 60%, transparent);
+  filter: blur(var(--site-beam-blur));
+  opacity: calc(0.55 * var(--level));
+}
+
+/* El tubo: una línea fina y nítida en el centro, que pasa del color al
+   blanco, como un fluorescente. */
+.beam::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - var(--site-beam-core) / 2) 8%;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color) 25%,
+    color-mix(in srgb, var(--color), var(--site-light-hover) 55%) 50%,
+    var(--color) 75%,
+    transparent
+  );
+  box-shadow: 0 0 var(--site-beam-core) var(--color);
+  opacity: var(--level);
+}
+
+.beam--pink {
+  --off: calc(-1 * var(--site-beam-gap));
+  --color: var(--icon-bar-pink);
+}
+
+.beam--brown {
+  --color: var(--icon-bar-brown);
+  animation-delay: var(--site-stagger), calc(var(--site-beam-drift) * -0.3);
+}
+
+.beam--white {
+  --off: var(--site-beam-gap);
+  --color: var(--icon-bar-white);
+  animation-delay: calc(2 * var(--site-stagger)), calc(var(--site-beam-drift) * -0.65);
+}
+
+@keyframes beam-in {
+  from {
+    --grow: 0.1;
+    opacity: 0;
+  }
+}
+
+@keyframes beam-drift {
+  from {
+    --drift: -6%;
+  }
+  to {
+    --drift: 6%;
+  }
+}
+
+/* ---------- Encabezados de sección: frase blanca, y otra gris debajo ---------- */
+
+.heading {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: var(--site-heading-max);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.heading h2 {
+  font-size: var(--site-h2);
+}
+
+.heading p {
+  max-width: 44ch;
+  color: var(--site-text-dim);
+  font-size: var(--site-lead);
+  line-height: var(--leading);
+}
+
+/* ---------- El panel de verdad en un escritorio de Windows ---------- */
+
+.stage {
+  width: min(var(--site-max), 100%);
+  margin: calc(var(--site-section-gap) / 2) auto 0;
+  padding: 0 var(--site-gutter);
+}
+
+.desk {
+  position: relative;
+  height: var(--site-desk-height);
+  margin-top: var(--space-8);
+  overflow: hidden;
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--site-radius-big);
+  /* El fondo de escritorio: luz del color que suena, abajo a la derecha,
+     donde se abre el panel. --accent sigue al ruido (data-noise). */
+  background:
+    radial-gradient(60% 70% at 82% 88%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 70%),
+    radial-gradient(70% 60% at 10% 0%, var(--site-glass-strong), transparent 70%),
+    var(--site-ink);
+  box-shadow:
+    inset 0 1px 0 var(--site-glass-strong),
+    0 50px 120px -50px color-mix(in srgb, var(--accent) 55%, transparent);
+  transition:
+    background var(--dur-breathe) var(--ease-out),
+    box-shadow var(--dur-breathe) var(--ease-out);
+}
+
+/* El fondo de pantalla: las tres barras del icono, enormes y desenfocadas,
+   como los fondos «bloom» de Windows 11. */
+.desk::before {
+  content: "";
+  position: absolute;
+  inset: -10% 30% 0 -10%;
+  background:
+    radial-gradient(14% 38% at 32% 58%, var(--icon-bar-pink), transparent),
+    radial-gradient(14% 50% at 50% 46%, var(--icon-bar-brown), transparent),
+    radial-gradient(14% 42% at 68% 56%, var(--icon-bar-white), transparent);
+  filter: blur(var(--site-beam-blur));
+  opacity: var(--site-wallpaper);
+  transform: rotate(calc(var(--site-beam-angle) / 2));
+}
+
+/* El panel: anclado sobre la bandeja, como el de verdad. */
+.desk__panel {
+  position: absolute;
+  right: var(--space-6);
+  bottom: calc(var(--site-taskbar) + var(--space-3));
+  width: var(--site-panel-width);
+  overflow: hidden;
+  border: var(--border-width) solid var(--site-line-strong);
+  border-radius: var(--radius-card);
+  background: var(--icon-tile);
+  box-shadow:
+    var(--site-shadow-panel);
+}
+
+.desk__panel iframe {
+  display: block;
+  width: 100%;
+  height: var(--site-panel-height);
+  border: 0;
+  color-scheme: dark;
+}
+
+/* Al llegar al escritorio, el panel sube desde la bandeja como en Windows
+   (animación ligada al scroll, sin JavaScript; donde no se puede, ya está). */
+@supports (animation-timeline: view()) {
+  .desk__panel {
+    animation: flyout linear both;
+    animation-timeline: view();
+    animation-range: entry 10% cover 40%;
+  }
+
+  @keyframes flyout {
+    from {
+      opacity: 0;
+      transform: translateY(var(--site-flyout)) scale(0.97);
+    }
+  }
+}
+
+/* La barra de tareas de Windows 11, dibujada. */
+.taskbar {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--site-taskbar);
+  border-top: var(--border-width) solid var(--site-line);
+  background: color-mix(in srgb, var(--site-ink-deep) 70%, transparent);
+  backdrop-filter: blur(var(--site-blur));
+}
+
+.taskbar__apps {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.taskbar__apps > i {
+  width: var(--site-taskbar-app);
+  aspect-ratio: 1;
+  border-radius: var(--radius-control);
+  background: var(--site-glass-strong);
+}
+
+.taskbar__apps > i:first-child {
+  background: var(--site-line-strong);
+}
+
+.taskbar__tray {
+  position: absolute;
+  right: var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--site-text-dim);
+  font-size: var(--text-xs);
+}
+
+/* El icono de Rumor en la bandeja, marcado como pulsado (el panel está abierto). */
+.tray-icon {
+  --site-icon: var(--site-tray-icon);
+  outline: var(--site-tray-ring) solid var(--site-glass-strong);
+  outline-offset: 1px;
+}
+
+/* ---------- Secciones ---------- */
+
+.section {
+  width: min(var(--site-max), 100%);
+  margin: var(--site-section-gap) auto 0;
+  padding: 0 var(--site-gutter);
+}
+
+/* ---------- Los tres colores ---------- */
+
+.noise-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--site-card-min)), 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.noise-card {
+  --color: var(--icon-bar-pink);
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--site-card-pad);
+  overflow: hidden;
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--site-radius-big);
+  background: var(--site-glass);
+  isolation: isolate;
+  transition:
+    border-color var(--dur-max) var(--ease-out),
+    transform var(--dur-max) var(--ease-out);
+}
+
+.noise-card[data-noise-card="brown"] {
+  --color: var(--icon-bar-brown);
+}
+
+.noise-card[data-noise-card="white"] {
+  --color: var(--icon-bar-white);
+}
+
+/* La luz de su color, arriba. Al pasar por encima (o si es el que suena en el
+   panel) se enciende más. */
+.noise-card::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20% auto;
+  z-index: -1;
+  height: 90%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--color) 40%, transparent), transparent);
+  opacity: var(--site-card-glow-rest);
+  transition: opacity var(--dur-breathe) var(--ease-out);
+}
+
+.noise-card:hover::before,
+.noise-card[data-on]::before {
+  opacity: 1;
+  transition-duration: var(--site-reveal);
+}
+
+.noise-card[data-on] {
+  border-color: color-mix(in srgb, var(--color) 55%, transparent);
+}
+
+/* La pendiente del espectro: cuánto caen los agudos en cada color. */
+.noise-card__curve {
+  width: 100%;
+  height: var(--site-curve-height);
+  margin-bottom: var(--space-4);
+  overflow: visible;
+}
+
+.noise-card__curve path {
+  fill: none;
+  stroke: var(--color);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 var(--site-glow-line) var(--color));
+}
+
+.noise-card h3 {
+  font-size: var(--text-xl);
+}
+
+.noise-card__sub {
+  color: var(--color);
+  font-size: var(--text-sm);
+}
+
+.noise-card p:last-child {
+  color: var(--site-text-dim);
+}
+
+/* ---------- Cómo funciona: rejilla de tarjetas («bento») ---------- */
+
+/* Seis columnas: las tarjetas normales ocupan dos, las anchas cuatro y las
+   medias tres. En pantallas más estrechas se reparten en dos y luego en una. */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.tile {
+  grid-column: span 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--site-card-pad);
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--site-radius-big);
+  background: var(--site-glass);
+}
+
+.tile--wide {
+  grid-column: span 4;
+}
+
+.tile--half {
+  grid-column: span 3;
+}
+
+.tile h3 {
+  margin-top: var(--space-2);
+}
+
+.tile p {
+  color: var(--site-text-dim);
+}
+
+.tile__link {
+  color: var(--site-text);
+  text-underline-offset: 0.2em;
+}
+
+/* El hueco del dibujo: una pantallita hundida dentro de la tarjeta. */
+.tile__visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: var(--space-4);
+  min-height: var(--site-tile-visual);
+  margin-bottom: var(--space-2);
+  overflow: hidden;
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--site-ink-deep) 60%, transparent);
+}
+
+/* Grabación frente a Rumor (features.ts). */
+.loops {
+  place-items: stretch;
+  padding: var(--space-3) var(--space-4);
+}
+
+.loops__canvas {
+  display: block;
+  width: 100%;
+  height: var(--site-loops-height);
+}
+
+.loops__label {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-2);
+  z-index: 1;
+  padding: 0 var(--space-2) 0 0;
+  background: color-mix(in srgb, var(--site-ink-deep) 80%, transparent);
+  color: var(--site-text-faint);
+  font-size: var(--text-xs);
+}
+
+.loops__label--live {
+  top: calc(50% + var(--space-1));
+  color: var(--accent);
+}
+
+/* Ni un clic: el escalón (gris, a trazos) y la curva de Rumor (luz). */
+.fade {
+  width: min(100% - 2 * var(--space-4), var(--site-tile-art));
+  overflow: visible;
+}
+
+.fade path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fade__step {
+  stroke: var(--site-text-faint);
+  stroke-width: 2;
+  stroke-dasharray: 4 6;
+}
+
+.fade__curve {
+  stroke: var(--accent);
+  stroke-width: 3;
+  filter: drop-shadow(0 0 var(--site-glow-line) var(--accent));
+}
+
+/* Al llegar, la curva se dibuja de izquierda a derecha (ligado al scroll). */
+@supports (animation-timeline: view()) {
+  .fade__curve {
+    stroke-dasharray: 1;
+    animation: draw linear both;
+    animation-timeline: view();
+    animation-range: entry 20% cover 45%;
+  }
+
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+}
+
+/* El atajo: teclas con relieve. Al pasar por la tarjeta se pulsan, una tras otra. */
+.keys {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--site-key);
+  height: var(--site-key);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--site-line-strong);
+  border-radius: var(--radius-card);
+  background: linear-gradient(var(--site-glass-strong), var(--site-glass)), var(--site-ink-raised);
+  box-shadow:
+    0 var(--site-key-depth) 0 var(--site-ink-deep),
+    inset 0 1px 0 var(--site-glass-strong);
+  color: var(--site-text);
+  font: var(--weight-semibold) var(--text-md) / 1 var(--font);
+}
+
+.tile:hover .keys kbd {
+  animation: press var(--site-press) var(--ease-out) both;
+}
+
+.tile:hover .keys kbd:nth-child(2) {
+  animation-delay: var(--site-stagger);
+}
+
+.tile:hover .keys kbd:nth-child(3) {
+  animation-delay: calc(2 * var(--site-stagger));
+}
+
+@keyframes press {
+  40% {
+    box-shadow:
+      0 0 0 var(--site-ink-deep),
+      inset 0 1px 0 var(--site-glass-strong);
+    transform: translateY(var(--site-key-depth));
+  }
+}
+
+/* Los cascos y el aviso del panel. */
+.headphones {
+  width: var(--site-glyph);
+  fill: none;
+  stroke: var(--site-text-dim);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: calc(100% - 2 * var(--space-3));
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--radius-pill);
+  background: var(--site-glass-strong);
+  font-size: var(--text-xs);
+}
+
+.status-pill > i {
+  flex: none;
+  width: var(--space-2);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--site-text-faint);
+}
+
+/* El temporizador. */
+/* El hueco ocupa todo el ancho, como los demás; lo que se estrecha es su contenido. */
+.timer {
+  padding-inline: var(--space-4);
+}
+
+.timer > * {
+  width: 100%;
+  max-width: var(--site-tile-art);
+}
+
+.timer__presets {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--radius-card);
+  background: var(--site-ink-deep);
+}
+
+.timer__presets > span {
+  flex: 1;
+  padding: var(--space-2) 0;
+  border-radius: var(--radius-control);
+  color: var(--site-text-dim);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.timer__presets > .is-on {
+  background: var(--site-glass-strong);
+  color: var(--site-text);
+}
+
+/* La barra se apaga hacia el final: el fundido de salida. */
+.timer__bar {
+  height: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: linear-gradient(90deg, var(--accent) 55%, transparent);
+}
+
+/* El Estudio: la esfera dibujada y las horas de la semana. */
+.study {
+  display: flex;
+  flex-wrap: wrap; /* si no caben uno al lado del otro, las horas bajan debajo de la esfera */
+  justify-content: center;
+  gap: var(--space-4) var(--space-6);
+  padding: var(--space-4);
+}
+
+.sphere {
+  width: var(--site-sphere);
+  overflow: visible;
+}
+
+.sphere__track,
+.sphere__arc {
+  fill: none;
+  stroke-width: 8;
+}
+
+.sphere__track {
+  stroke: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.sphere__face {
+  fill: var(--site-glass-strong);
+}
+
+.sphere__arc {
+  stroke: var(--accent);
+  stroke-dasharray: 64 100;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 60px 60px;
+  filter: drop-shadow(0 0 var(--site-glow-line) var(--accent));
+}
+
+.sphere__knob {
+  fill: var(--site-text);
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+
+.sphere__time,
+.sphere__sub {
+  text-anchor: middle;
+}
+
+.sphere__time {
+  fill: var(--site-text);
+  font: var(--weight-semibold) 22px var(--font-display);
+}
+
+.sphere__sub {
+  fill: var(--site-text-faint);
+  font: 9px var(--font);
+}
+
+.study__week {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
+}
+
+.study__week b {
+  color: var(--site-text);
+  font: var(--weight-semibold) var(--text-xl) / 1 var(--font-display);
+}
+
+/* Un trozo real del motor, con colores de editor sacados del icono. */
+.code {
+  place-items: stretch;
+  align-content: stretch;
+}
+
+.code pre {
+  margin: 0;
+  padding: var(--space-4);
+  overflow: auto;
+  /* En el móvil el código se desliza de lado: una barra fina y discreta. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--site-line-strong) transparent;
+  color: var(--site-text-dim);
+  font: var(--site-code-text) / 1.65 var(--site-font-mono);
+}
+
+.code .c {
+  color: var(--site-text-faint);
+}
+
+.code .k {
+  color: var(--icon-bar-pink);
+}
+
+.code .f,
+.code .t {
+  color: var(--icon-bar-white);
+}
+
+.code .n {
+  color: var(--icon-bar-brown);
+}
+
+/* ---------- ¿Dónde lo quieres? ---------- */
+
+/* Tres columnas: la tarjeta del visitante ocupa la fila entera (con sus pasos
+   al lado) y las otras tres quedan debajo, en pequeño. */
+.platforms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.platform {
+  position: relative;
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--site-card-pad);
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--site-radius-big);
+  background: var(--site-glass);
+}
+
+.platform__main {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* La del visitante: más grande, con luz del color que suena y sus pasos. */
+.platform--yours {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  padding: calc(var(--site-card-pad) * 1.5);
+  border-color: var(--site-line-strong);
+  background:
+    radial-gradient(70% 90% at 0% 0%, color-mix(in srgb, var(--accent) 22%, transparent), transparent),
+    var(--site-glass);
+}
+
+.platform--yours h3 {
+  font-size: var(--site-h2);
+}
+
+.platform__meta {
+  color: var(--site-text-dim);
+}
+
+.platform__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+.platform__link {
+  color: var(--site-text-dim);
+  font-size: var(--text-sm);
+  text-underline-offset: 0.2em;
+}
+
+.platform__link:hover {
+  color: var(--site-text);
+}
+
+/* Los pasos: solo en la tarjeta del visitante. Son una secuencia de verdad,
+   así que llevan número. */
+.platform__steps {
+  display: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.platform--yours .platform__steps {
+  display: grid;
+  align-content: start;
+  gap: var(--space-5);
+}
+
+.platform__steps > li {
+  position: relative;
+  display: grid;
+  gap: var(--space-1);
+  padding-left: calc(var(--site-step) + var(--space-4));
+  counter-increment: step;
+}
+
+.platform__steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: var(--site-step);
+  aspect-ratio: 1;
+  border: var(--border-width) solid var(--site-line-strong);
+  border-radius: 50%;
+  color: var(--site-text);
+  font: var(--weight-semibold) var(--text-sm) / 1 var(--font);
+}
+
+.platform__steps strong {
+  font-weight: var(--weight-semibold);
+}
+
+.platform__steps span {
+  color: var(--site-text-dim);
+}
+
+/* El aviso de SmartScreen, dibujado en pequeño, con el botón que hay que
+   pulsar marcado con la luz. */
+.smartscreen {
+  display: grid;
+  gap: var(--space-3);
+  max-width: var(--site-smartscreen);
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--radius-control);
+  background: var(--site-smartscreen-bg);
+}
+
+.platform__steps .smartscreen span {
+  color: var(--site-text);
+}
+
+.smartscreen__title {
+  font: var(--weight-semibold) var(--text-md) / 1.2 var(--font-display);
+}
+
+.smartscreen__lines {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.smartscreen__lines > i {
+  height: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--site-glass-strong);
+}
+
+.smartscreen__lines > i:last-child {
+  width: 60%;
+}
+
+.smartscreen__buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.smartscreen__buttons > span {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--site-line-strong);
+  border-radius: var(--space-1);
+  font-size: var(--text-xs);
+}
+
+.platform__steps .smartscreen__run {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 var(--site-ring) color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.badge {
+  padding: var(--space-1) var(--site-badge-pad-x);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+}
+
+.badge--yours {
+  background: var(--site-light);
+  color: var(--site-on-light);
+}
+
+.badge--soon {
+  background: var(--site-glass-strong);
+  color: var(--site-text-dim);
+}
+
+/* ---------- Pie ---------- */
+
+.footer {
+  margin-top: var(--site-section-gap);
+  border-top: var(--border-width) solid var(--site-line);
+}
+
+.footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  width: min(var(--site-max), 100%);
+  margin: 0 auto;
+  padding: var(--space-8) var(--site-gutter);
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
+}
+
+.footer a {
+  text-decoration: none;
+  transition: color var(--dur-max) var(--ease-out);
+}
+
+.footer a:hover {
+  color: var(--site-text);
+}
+
+.brand--small {
+  --site-icon: var(--site-icon-small);
+  color: var(--site-text-dim);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Pantallas estrechas ---------- */
+
+@media (max-width: 960px) {
+  .bento {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tile {
+    grid-column: span 1;
+  }
+
+  .tile--wide,
+  .tile--half {
+    grid-column: span 2;
+  }
+}
+
+@media (max-width: 860px) {
+  .platforms {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .platform--yours {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tile,
+  .tile--wide,
+  .tile--half {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 760px) {
   .nav__links {
     display: none;
   }
@@ -168,494 +1286,46 @@ main {
   .lang {
     margin-left: auto;
   }
-}
 
-/* ---------- Piezas comunes ---------- */
-
-.eyebrow {
-  color: var(--accent);
-  font: var(--weight-semibold) var(--text-sm) / var(--leading) var(--font);
-  letter-spacing: 0.02em;
-  transition: color var(--dur-accent) var(--ease-in-out);
-}
-
-.lead {
-  color: var(--muted);
-  font-size: var(--site-lead);
-  max-width: var(--measure);
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-}
-
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: calc(var(--control-height) + var(--space-4));
-  padding: 0 var(--space-6);
-  border-radius: var(--radius-pill);
-  font: var(--weight-semibold) var(--text-md) / 1 var(--font);
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    transform var(--dur-press) var(--ease-out),
-    background var(--dur-open) var(--ease-out),
-    box-shadow var(--dur-open) var(--ease-out);
-}
-
-.button:active {
-  transform: scale(var(--press-scale));
-}
-
-.button--primary {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.button--primary:hover {
-  box-shadow: var(--site-glow);
-}
-
-.button--ghost {
-  border: var(--border);
-  background: var(--surface);
-  color: var(--ink);
-}
-
-.button--ghost:hover {
-  background: var(--surface-hover);
-}
-
-.section {
-  margin-top: var(--site-section-gap);
-}
-
-.section__head {
-  display: grid;
-  gap: var(--space-3);
-  margin-bottom: var(--space-8);
-}
-
-.section__head h2 {
-  font-size: var(--site-h2);
-}
-
-/* ---------- Portada ---------- */
-
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-8);
-  min-height: calc(88svh - var(--site-nav-height));
-  padding-block: var(--space-8);
-}
-
-.hero__text {
-  display: grid;
-  gap: var(--space-6);
-  justify-items: start;
-}
-
-.hero h1 {
-  font-size: var(--site-hero-text);
-}
-
-.facts {
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
-/* El icono de Rumor en grande: tesela oscura con tres barras (rosa,
-   caramelo y perla) que suben y bajan despacio, cada una a su ritmo. */
-.art {
-  display: grid;
-  place-items: center;
-}
-
-.art__tile {
-  width: var(--site-art);
-  aspect-ratio: 1;
-  border-radius: var(--site-art-radius);
-  background: var(--icon-tile);
-  border: var(--border-width) solid var(--icon-tile-line);
-  box-shadow: var(--site-glow);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--site-bar-gap);
-  transition: box-shadow var(--dur-accent) var(--ease-in-out);
-}
-
-.art__bar {
-  width: var(--site-bar-width);
-  border-radius: var(--radius-pill);
-  transform-origin: center;
-  animation: breathe var(--site-bars) var(--ease-in-out) infinite alternate;
-}
-
-.art__bar--pink {
-  background: var(--icon-bar-pink);
-  height: 36%;
-}
-
-.art__bar--brown {
-  background: var(--icon-bar-brown);
-  height: 60%;
-  animation-duration: calc(var(--site-bars) * 1.31);
-  animation-delay: calc(var(--site-bars) * -0.4);
-}
-
-.art__bar--white {
-  background: var(--icon-bar-white);
-  height: 43%;
-  animation-duration: calc(var(--site-bars) * 0.83);
-  animation-delay: calc(var(--site-bars) * -0.7);
-}
-
-@keyframes breathe {
-  from {
-    transform: scaleY(var(--breathe-min));
-  }
-  to {
-    transform: scaleY(calc(var(--breathe-max) + 0.12));
+  .beam {
+    left: 50%;
+    top: 40%;
   }
 }
 
-@media (width < 860px) {
-  .hero {
-    grid-template-columns: 1fr;
-    min-height: 0;
-    padding-block: var(--space-8) 0;
+/* En el móvil el escritorio no cabe: el panel va solo, centrado, encima de
+   una barra de tareas sin iconos. */
+@media (max-width: 640px) {
+  .desk {
+    height: auto;
+    padding: var(--space-5) var(--space-3) calc(var(--site-taskbar) + var(--space-5));
   }
 
-  .art {
-    order: -1;
-    justify-items: start;
+  .desk__panel {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    width: 100%;
+    max-width: var(--site-panel-width);
+    margin: 0 auto;
   }
 
-  .art__tile {
-    width: calc(var(--site-art) * 0.5);
-  }
-}
-
-/* ---------- La demo ---------- */
-
-.demo__body {
-  display: grid;
-  grid-template-columns: var(--site-panel-width) minmax(0, 1fr);
-  gap: var(--space-8) calc(var(--space-8) * 2);
-  align-items: start;
-}
-
-.window {
-  border-radius: var(--radius-card);
-  overflow: hidden;
-  border: var(--border);
-  background: var(--bg);
-  box-shadow: var(--site-shot-shadow);
-}
-
-.window__panel {
-  display: block;
-  width: 100%;
-  height: var(--site-panel-height);
-  border: 0;
-  background: var(--bg);
-}
-
-.tips {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: tip;
-  display: grid;
-  gap: var(--space-6);
-  align-self: center;
-}
-
-.tips li {
-  counter-increment: tip;
-  display: grid;
-  grid-template-columns: calc(var(--control-height) + var(--space-2)) 1fr;
-  gap: var(--space-1) var(--space-3);
-}
-
-/* El número de cada paso, en un círculo del color del ruido. */
-.tips li::before {
-  content: counter(tip);
-  grid-row: span 2;
-  width: calc(var(--control-height) + var(--space-2));
-  aspect-ratio: 1;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--ink);
-  font: var(--weight-semibold) var(--text-sm) / 1 var(--font);
-  transition: background var(--dur-accent) var(--ease-in-out);
-}
-
-.tips b {
-  font-weight: var(--weight-semibold);
-}
-
-.tips span {
-  color: var(--muted);
-}
-
-@media (width < 860px) {
-  .demo__body {
-    grid-template-columns: minmax(0, var(--site-panel-width));
-    justify-content: center;
+  .taskbar__apps {
+    display: none;
   }
 }
 
-/* ---------- Por qué suena mejor ---------- */
-
-.cards {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min)), 1fr));
-  gap: var(--space-4);
-}
-
-.card {
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
-  padding: var(--site-card-pad);
-  border: var(--border);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-}
-
-.card p {
-  color: var(--muted);
-}
-
-/* ---------- Funciones ---------- */
-
-.features {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-8) var(--space-6);
-  align-items: start;
-}
-
-.feature {
-  margin: 0;
-  display: grid;
-  gap: var(--space-4);
-}
-
-.feature img {
-  border-radius: var(--radius-card);
-  box-shadow: var(--site-shot-shadow);
-  margin-inline: auto;
-  max-height: var(--site-panel-height);
-  width: auto;
-}
-
-.feature--wide {
-  grid-column: 1 / -1;
-}
-
-.feature--wide img {
-  max-height: none;
-  width: 100%;
-}
-
-.feature figcaption {
-  display: grid;
-  gap: var(--space-1);
-  max-width: var(--measure);
-}
-
-.feature figcaption p {
-  color: var(--muted);
-}
-
-.callout {
-  margin-top: var(--space-8);
-  padding: var(--space-4) var(--space-6);
-  border-radius: var(--radius-card);
-  background: var(--accent-soft);
-  font-weight: var(--weight-semibold);
-  transition: background var(--dur-accent) var(--ease-in-out);
-}
-
-@media (width < 640px) {
-  .features {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ---------- ¿Dónde lo quieres? ---------- */
-
-.platforms {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min)), 1fr));
-  gap: var(--space-4);
-}
-
-.platform {
-  position: relative;
-  display: grid;
-  align-content: start;
-  justify-items: start;
-  gap: var(--space-3);
-  padding: var(--site-card-pad);
-  border: var(--border);
-  border-radius: var(--radius-card);
-  background: var(--surface);
-  transition: border-color var(--dur-accent) var(--ease-in-out);
-}
-
-/* La tarjeta del dispositivo del visitante, marcada con el color del ruido. */
-.platform--yours {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 var(--border-width) var(--accent);
-}
-
-.platform__meta {
-  color: var(--muted);
-}
-
-.platform__note {
-  color: var(--muted);
-  font-size: var(--text-xs);
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--pill-pad-y) var(--site-badge-pad-x);
-  border-radius: var(--radius-pill);
-  font: var(--weight-semibold) var(--text-xs) / var(--leading) var(--font);
-}
-
-.badge[hidden] {
-  display: none;
-}
-
-.badge--yours {
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.badge--soon {
-  background: var(--surface-hover);
-  color: var(--muted);
-}
-
-/* ---------- Pie ---------- */
-
-.footer {
-  margin-top: var(--site-section-gap);
-  border-top: var(--border);
-}
-
-.footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-6);
-  padding-block: var(--space-8) calc(var(--space-8) + env(safe-area-inset-bottom));
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
-.footer a {
-  color: var(--muted);
-  text-underline-offset: 3px;
-}
-
-.footer a:hover {
-  color: var(--ink);
-}
-
-/* ---------- Estadísticas de la demo ---------- */
-
-.stats {
-  width: min(100% - 2 * var(--site-gutter), var(--stats-max));
-  height: min(100svh - 2 * var(--site-gutter), var(--site-stats-height));
-  padding: 0;
-  border: var(--border);
-  border-radius: var(--radius-card);
-  background: var(--bg);
-  color: var(--ink);
-  overflow: hidden;
-}
-
-.stats[open] {
-  display: grid;
-  grid-template-rows: auto 1fr;
-}
-
-.stats::backdrop {
-  background: rgb(0 0 0 / var(--site-backdrop));
-  backdrop-filter: blur(4px);
-}
-
-.stats__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
-  border-bottom: var(--border);
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-
-.stats__close {
-  height: var(--control-height);
-  padding: 0 var(--space-4);
-  border: var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--ink);
-  font: var(--weight-semibold) var(--text-sm) / 1 var(--font);
-  cursor: pointer;
-}
-
-.stats__frame {
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
-/* ---------- Entradas al hacer scroll ---------- */
-
-.reveal {
-  opacity: 0;
-  transform: translateY(calc(var(--open-offset) * 2));
-  transition:
-    opacity var(--site-reveal) var(--ease-out),
-    transform var(--site-reveal) var(--ease-out);
-}
-
-.reveal.is-in {
-  opacity: 1;
-  transform: none;
-}
+/* ---------- Menos movimiento ---------- */
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  .art__bar {
-    animation: none;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 1ms !important;
   }
 }

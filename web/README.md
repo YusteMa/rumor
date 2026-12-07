@@ -34,9 +34,13 @@ version noted in `src/components/DemoRuido.astro`.
 ## The Rumor website
 
 `web/site/` is the website at rumor.marioyuste.com (SPEC §10.2). `npm run build:site`
-builds the demo above, then the site into `web/site-dist/`, with the demo copied
-into `demo/`. The Windows button links to the installer of the version in the
-`updater` branch's `latest.json`. To publish:
+builds the panel demo above, then the site into `web/site-dist/`, with the panel
+copied into `panel/`. The site embeds that real panel in an `<iframe>` at `/panel/`;
+it plays through `src/web-engine.ts` (output via `<audio>`, the AudioWorklet in its
+own file, `src/rumor-worklet.js`) and tells the page what it plays with
+`postMessage`, so the homepage light beams follow it (`web/site/hero.ts`). The Windows
+button links to the installer of the version in the `updater` branch's
+`latest.json`. `npm run dev:site` serves it live on port 5177. To publish:
 
 ```sh
 npx wrangler pages deploy web/site-dist --project-name rumor-site --branch main
