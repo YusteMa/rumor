@@ -271,7 +271,15 @@
   --site-rise: 14px;
   --site-rise-blur: 8px;
   --site-blur: 18px;
-  --site-hero-max: 900px;
+  /* La señal de «hay más abajo» de la portada, y cuánto sube el texto al irse. */
+  --site-cue-hit: 44px;
+  --site-cue-length: 48px;
+  --site-cue-fall: 2400ms;
+  --site-hero-out: -6vh;
+  /* La luz que sigue al ratón dentro de las tarjetas. */
+  --site-spot: 340px;
+  --site-spot-fill: 9%;
+  --site-spot-ring: 55%;
   --site-text-max: 820px;
   --site-heading-max: 760px;
   --site-button: 46px;
@@ -316,15 +324,52 @@
   --site-beam-hole: 34% 30%;
   --site-beam-drift: 14s;
   --site-beam-in: 1400ms;
-  /* El escritorio de mentira donde vive el panel de verdad. */
-  --site-desk-height: clamp(560px, 62vw, 640px);
+  /* El monitor de mentira donde vive el panel de verdad: más ancho que el
+     resto de la página, en 16:10, con su marco y la barra de Windows 11.
+     Llega inclinado hacia atrás y se endereza al bajar. */
+  --site-stage-max: 1280px;
+  --site-bezel: 10px;
+  --site-bezel-small: 6px;
+  --site-screen-radius: 10px;
+  --site-camera: 5px;
+  --site-perspective: 1800px;
+  --site-tilt: 24deg;
+  --site-desk-icon: 40px;
+  --site-desk-icon-cell: 84px;
+  --site-search: 168px;
+  --site-tray-glyph: 15px;
+  --site-folder: #f0c35e;
+  --site-folder-back: #d29e3e;
+  --site-app-blue: #4ba3e6;
+  --site-app-dark: #2c2a30;
+  --site-shadow-deep: rgb(0 0 0 / 0.6);
+  /* El fondo de pantalla: cintas de luz con la inclinación de los haces de la
+     portada (152deg en un degradado = -28deg en un giro), y el reflejo del cristal. */
+  --site-wall-angle: 152deg;
+  --site-wall-blur: 12px;
+  --site-glare-angle: 115deg;
+  --site-glare: rgb(255 255 255 / 0.025);
   --site-panel-width: 380px;
-  --site-panel-height: 470px;
+  /* El panel en el monitor dibujado, a escala para que no lo llene (como en una pantalla real). */
+  --site-panel-scale: 0.8;
+  /* Lo que mide el panel la primera vez; luego hero.ts lo ajusta a su contenido. */
+  --site-panel-height: 495px;
   --site-taskbar: 48px;
   --site-taskbar-app: 22px;
   --site-tray-icon: 18px;
-  --site-tray-ring: 6px;
+  /* El icono de la bandeja, copiado de tray_glyph.rs: la altura de cada barra
+     sonando (ACTIVE) y parado (IDLE), en fracción del icono, y su paso de ~400 ms. */
+  --site-tray-bar-1: 0.44;
+  --site-tray-bar-2: 0.81;
+  --site-tray-bar-3: 0.56;
+  --site-tray-bar-4: 0.31;
+  --site-tray-idle: 0.31;
+  --site-tray-idle-opacity: 0.6;
+  --site-tray-anim: 400ms;
   --site-flyout: 40px;
+  /* «Ambientes»: el ancho mínimo de cada tarjeta y el alto de su lluvia. */
+  --site-ambient-min: 220px;
+  --site-rain-height: 120px;
   /* «Cómo funciona»: el hueco del dibujo de cada tarjeta y sus piezas. */
   --site-tile-visual: 168px;
   --site-tile-art: 260px;
@@ -344,12 +389,17 @@
   --site-smartscreen: 340px;
   --site-smartscreen-bg: #1f3d6b;
   /* Cuánto se ve el fondo de pantalla del escritorio (0 a 1). */
-  --site-wallpaper: 0.42;
-  /* Letra de la web en cada sistema (decidido el 2026-11-27): la del propio
-     sistema, sin descargar nada, con el espaciado de los títulos ajustado.
-     --tracking-display (-0.03em) está pensado para Segoe UI Variable. */
-  --site-tracking-apple: -0.02em; /* San Francisco */
-  --site-tracking-android: -0.015em; /* Roboto, y la del sistema en Linux */
+  --site-wallpaper: 0.8;
+  /* Letra de la web (Mario, 2026-12-08): los títulos en Bricolage Grotesque,
+     la misma en todos los sistemas; el texto, en la del sistema, como el
+     panel. Mientras carga, los títulos salen en la del sistema. */
+  --site-font-display: "Bricolage Grotesque Variable", var(--font-display);
+  /* Bricolage cambia de dibujo con el tamaño: en los titulares grandes es más
+     estrecha y sus mayúsculas son más bajas (0,67 em) que las de Segoe, y
+     parece más pequeña; de 20 a 45 px ya sale algo mayor. Por eso solo el
+     titular de la portada se agranda hasta que sus mayúsculas midan esto (en
+     em), lo mismo que en Segoe UI Variable Display. */
+  --site-display-cap: 0.7;
   --tracking-display: -0.03em;
   --leading-display: 1.04;
 

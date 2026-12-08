@@ -13,6 +13,8 @@ Rumor se ve en cinco sitios: la **app de Windows**, la **web** (`rumor.marioyust
 | Lógica de Estudio | `src-tauri/src/study/machine.rs`, `stats.rs` | app, app web vía WASM (W3) |
 | Componentes del panel | `src/ui/` | app, app web, y el panel de verdad de la web (`/panel/`: `npm run build:web` → `web/dist`, que `vite.site.config.ts` sirve y copia) |
 | Última versión y su instalador | `latest.json` de la rama `updater` | auto-actualización de la app, botón de descarga de la web (`vite.site.config.ts`) |
+| Lista de ambientes | `CATALOG` de `src-tauri/src/ambients.rs` | app, y la sección «Ambientes» de la web (`vite.site.config.ts` la lee al compilar) |
+| Nombres de los ambientes | `src/i18n/*.json` (`ambient…`, `hint…`) | panel, y la web (`vite.site.config.ts` los lee al compilar, junto con el catálogo) |
 | Icono de la app | `scripts/gen-app-icon.mjs` → `src-tauri/icons/` | instalador, bandeja, README, y `/icon.png` de la web (lo sirve `vite.site.config.ts`) |
 | Reglas para agentes | `CLAUDE.md` | Claude Code, y Codex vía `AGENTS.md` (solo remite a `CLAUDE.md`) |
 
@@ -27,6 +29,8 @@ Ningún build las actualiza. Cuando cambie su fuente, se revisan una por una.
 | `index.html` de la web (texto en español sin JS y `og:*`) | `web/site/i18n.ts` | al cambiar los textos de la web |
 | Capturas `docs/screenshots/*` y `demo.gif` | la app de verdad | al cambiar algo visible en el panel, Ajustes, Estadísticas o el mini reloj |
 | Dibujos de «Cómo funciona» en `web/site/index.html`: tramos del temporizador (25, 50 y 90 min), la esfera del Estudio, el aviso de cascos y las teclas del atajo | el panel (`src/ui/`), `src/i18n/*.json` y el atajo por defecto de `settings.rs` (`Ctrl+Alt+P`) | al cambiar los tramos, la esfera, ese aviso o el atajo por defecto |
+| Icono de la bandeja dibujado en el monitor de la web (alturas `--site-tray-bar-*` en `tokens.css`) | `src-tauri/src/tray_glyph.rs` (`ACTIVE`, `IDLE`) | al cambiar el dibujo del icono de la bandeja |
+| «Próximamente» de Ambientes (olas, fuego, viento) en `index.html` | SPEC §3.5 | al publicar uno de ellos o cambiar el orden |
 | Trozo de código de «Abierto y tuyo» (`index.html`) | `Pink::sample` en `src-tauri/src/audio/noise.rs` | al cambiar esa función |
 | Diálogo de SmartScreen dibujado (`index.html`) | el aviso real de Windows | si Windows cambia el aviso, o cuando el instalador vaya firmado (entonces sobra el paso 2) |
 | `README.md` (capturas, funciones, enlaces) | la app, `docs/screenshots/` | al añadir o quitar funciones, o al cambiar las capturas |
@@ -45,6 +49,7 @@ Ningún build las actualiza. Cuando cambie su fuente, se revisan una por una.
 | **Una función nueva o quitada** | — | `src/i18n`, `web/site/i18n.ts` e `index.html` (sección «Cómo funciona»), README, notas de versión, portafolio |
 | **Atajo por defecto** | la app | las teclas y el paso 3 de Windows de la web (`index.html`, `web/site/i18n.ts`) |
 | **Lema o descripción** | — | `src/i18n`, `web/site/i18n.ts` e `index.html` (`og:*`), README, descripción de GitHub, portafolio |
+| **Un ambiente nuevo** | la web (tarjeta con lluvia genérica) | su nombre y pista en `src/i18n`, su dibujo en `web/site/ambients.ts` (`WEATHER`) si no es lluvia, quitarlo de «Próximamente», README (créditos) |
 | **Nueva versión** | botón de descarga de la web, auto-actualización | notas de versión |
 
 ## 4. Pendiente para reducir copias

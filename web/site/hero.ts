@@ -136,15 +136,40 @@ export function initHero(): Hero | null {
   // El <iframe> no sabe lo que mide su contenido. Como es del mismo sitio, la
   // página puede mirar dentro y ajustarlo a la altura real del panel, también
   // cuando cambia (por ejemplo, al abrir la pestaña de ambientes).
+  //
+  // No vale `body.scrollHeight`: el panel (src/styles/panel.css) ocupa el
+  // 100 % de su ventana y recorta lo que sobra, así que siempre mediría lo
+  // mismo que el <iframe>. Lo que cuenta es dónde acaba su último bloque.
   let sizer: ResizeObserver | null = null;
+  let watcher: MutationObserver | null = null;
+
+  /** Lo que mide el contenido del panel: hasta el final de su último bloque, más el margen de abajo. */
+  function contentHeight(main: HTMLElement): number {
+    const top = main.getBoundingClientRect().top;
+    let bottom = 0;
+    for (const child of main.children) bottom = Math.max(bottom, child.getBoundingClientRect().bottom - top);
+    return Math.ceil(bottom + parseFloat(getComputedStyle(main).paddingBottom));
+  }
+
   panel.addEventListener("load", () => {
     sizer?.disconnect();
-    const body = panel.contentDocument?.body;
-    if (!body) return;
-    sizer = new ResizeObserver(() => {
-      panel.style.height = `${Math.ceil(body.scrollHeight)}px`;
-    });
-    sizer.observe(body);
+    watcher?.disconnect();
+    const main = panel.contentDocument?.querySelector<HTMLElement>(".panel");
+    if (!main) return;
+    const fit = () => {
+      panel.style.height = `${contentHeight(main)}px`;
+    };
+    // Se vigila cada bloque: si uno crece, encoge, aparece o se oculta, se vuelve a medir.
+    sizer = new ResizeObserver(fit);
+    const watchAll = () => {
+      sizer?.disconnect();
+      for (const child of main.children) sizer?.observe(child);
+      fit();
+    };
+    // Y si el panel añade o quita bloques, se vigilan los nuevos.
+    watcher = new MutationObserver(watchAll);
+    watcher.observe(main, { childList: true });
+    watchAll();
   });
 
   reduced.addEventListener("change", start);

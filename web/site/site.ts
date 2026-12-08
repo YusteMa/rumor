@@ -3,10 +3,16 @@
 // solo el DOM.
 
 import "../../src/styles/tokens.css";
+// La letra de los títulos (Bricolage Grotesque), servida por la propia web:
+// Vite copia su archivo a /assets, sin pedir nada a otros sitios (regla 8).
+// «opsz» es la versión que cambia el dibujo según el tamaño: más apretada y
+// con más carácter en los titulares, más abierta en los títulos pequeños.
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
 import "./site.css";
 import { en, es, type Key, type Lang } from "./i18n";
 import { initHero } from "./hero";
-import { initFeatures } from "./features";
+import { initFeatures, initSpotlight } from "./features";
+import { initAmbients } from "./ambients";
 
 /**
  * La última versión de Windows, leída al compilar (vite.site.config.ts).
@@ -67,6 +73,8 @@ function applyLang() {
     toggle.setAttribute("aria-label", t("langToggle"));
   }
   hero?.setLang(lang);
+  ambients?.setLang(lang);
+  showClock();
   showDevice();
   showRelease();
 }
@@ -122,9 +130,35 @@ function showRelease() {
   if (meta && __RUMOR_RELEASE__) meta.textContent = t("windowsMeta").replace("{version}", __RUMOR_RELEASE__.version);
 }
 
+// ---------- La hora de la barra de tareas ----------
+
+let clockTimer = 0;
+
+/**
+ * La barra de tareas dibujada enseña la hora y la fecha de quien mira, en el
+ * idioma de la página, como la de verdad. Se vuelve a llamar sola justo al
+ * cambiar el minuto.
+ */
+function showClock() {
+  const time = document.querySelector<HTMLElement>("[data-clock-time]");
+  const date = document.querySelector<HTMLElement>("[data-clock-date]");
+  if (!time || !date) return;
+  // El formato del navegador si es del mismo idioma (en-GB pone el día
+  // primero, en-US el mes); si no, el genérico del idioma de la página.
+  const locale = navigator.language.toLowerCase().startsWith(lang) ? navigator.language : lang;
+  const now = new Date();
+  time.textContent = now.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+  // Con dos cifras (08/12/2026), como la barra de Windows.
+  date.textContent = now.toLocaleDateString(locale, { day: "2-digit", month: "2-digit", year: "numeric" });
+  clearTimeout(clockTimer);
+  clockTimer = window.setTimeout(showClock, 60_000 - (now.getSeconds() * 1000 + now.getMilliseconds()));
+}
+
 // ---------- Portada y panel ----------
 
 const hero = initHero();
+const ambients = initAmbients();
 initFeatures();
+initSpotlight();
 
 applyLang();

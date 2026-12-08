@@ -4,9 +4,9 @@ import { extname, join, normalize, resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 
 // La web de Rumor (SPEC §10.2), en web/site/. Se compila con
-// `npm run build:site`, que antes compila el motor a WebAssembly (`build:web`):
-// el icono de la portada suena con él. Sale en web/site-dist/, lista para
-// subir a Cloudflare Pages.
+// `npm run build:site`, que antes compila el panel para el navegador, con el
+// motor en WebAssembly (`build:web`): el panel de la web suena con él. Sale en
+// web/site-dist/, lista para subir a Cloudflare Pages.
 
 /**
  * La última versión publicada, leída del `latest.json` de la rama `updater`
@@ -25,6 +25,46 @@ function latestRelease(): { version: string; url: string } | null {
   } catch {
     return null;
   }
+}
+
+/**
+ * Los ambientes del catálogo de la app (src-tauri/src/ambients.rs, SPEC §3.5),
+ * leídos al compilar: su id, su nombre y su pista. Una sola fuente: si se añade un ambiente a la app, la web lo enseña sola
+ * (docs/SURFACES.md). Su nombre y su pista («en el bosque») se leen de los
+ * textos de la app (src/i18n/*.json): así la web no tiene que cargar todos
+ * los textos del panel para enseñar cuatro nombres.
+ */
+type Texts = { es: string; en: string };
+function ambientCatalog(): { id: string; name: Texts; hint: Texts }[] {
+  const rs = readFileSync(resolve(import.meta.dirname, "src-tauri/src/ambients.rs"), "utf8");
+  const app = (lang: string): Record<string, unknown> =>
+    JSON.parse(readFileSync(resolve(import.meta.dirname, `src/i18n/${lang}.json`), "utf8"));
+  const es = app("es");
+  const en = app("en");
+  // "rain-soft" → "RainSoft": así se llaman sus textos en la app (ambientRainSoft, hintRainSoft).
+  const pascal = (id: string) =>
+    id
+      .split("-")
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join("");
+  // El texto en los dos idiomas; si aún no existe (un ambiente sin traducir), lo que se indique.
+  const texts = (key: string, fallback: string): Texts => ({
+    es: typeof es[key] === "string" ? (es[key] as string) : fallback,
+    en: typeof en[key] === "string" ? (en[key] as string) : fallback,
+  });
+  // Cada ambiente es un bloque `Ambient { id: "…", … }`.
+  const list = rs
+    .split("Ambient {")
+    .slice(1)
+    .flatMap((block) => {
+      const id = /\bid:\s*"([\w-]+)"/.exec(block)?.[1];
+      if (!id) return [];
+      const key = pascal(id);
+      return [{ id, name: texts(`ambient${key}`, id), hint: texts(`hint${key}`, "") }];
+    });
+  // Mejor un error al compilar que una web sin ambientes sin que nadie se entere.
+  if (list.length === 0) throw new Error("vite.site.config.ts: no se pudo leer el catálogo de ambients.rs");
+  return list;
 }
 
 /**
@@ -93,6 +133,7 @@ export default defineConfig({
   base: "/",
   define: {
     __RUMOR_RELEASE__: JSON.stringify(latestRelease()),
+    __RUMOR_AMBIENTS__: JSON.stringify(ambientCatalog()),
   },
   plugins: [appIcon(), panelDemo()],
   build: {

@@ -124,3 +124,26 @@ export function initFeatures(): void {
   addEventListener("resize", () => draw());
   reduced.addEventListener("change", start);
 }
+
+/**
+ * La luz que sigue al ratón dentro de las tarjetas (site.css, «La luz que
+ * sigue al ratón»). Aquí solo se apunta dónde está el ratón dentro de la
+ * tarjeta que tiene debajo; el dibujo y el fundido los hace el CSS.
+ */
+export function initSpotlight(): void {
+  // Sin ratón (pantalla táctil) no hay nada que seguir.
+  if (!matchMedia("(hover: hover)").matches) return;
+  addEventListener(
+    "pointermove",
+    (e) => {
+      // `closest` sube por los padres hasta dar con una tarjeta (o null).
+      const card = (e.target as Element).closest<HTMLElement>(".tile, .noise-card, .ambient-card, .platform");
+      if (!card) return;
+      const box = card.getBoundingClientRect();
+      card.style.setProperty("--spot-x", `${Math.round(e.clientX - box.left)}px`);
+      card.style.setProperty("--spot-y", `${Math.round(e.clientY - box.top)}px`);
+    },
+    // `passive`: el navegador no tiene que esperar a esta función para mover la página.
+    { passive: true },
+  );
+}

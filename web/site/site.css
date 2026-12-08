@@ -17,18 +17,6 @@ html {
   color-scheme: dark;
 }
 
-/* Cada sistema usa su propia letra (system-ui: San Francisco en Apple,
-   Roboto en Android); public/theme.js pone data-os antes de pintar y aquí
-   se ajusta el espaciado de los títulos a esa letra. Windows queda como está. */
-:root[data-os="apple"] {
-  --tracking-display: var(--site-tracking-apple);
-}
-
-:root[data-os="android"],
-:root[data-os="other"] {
-  --tracking-display: var(--site-tracking-android);
-}
-
 body {
   margin: 0;
   /* Por si algo se sale por los lados: `clip` lo recorta sin crear un
@@ -52,11 +40,14 @@ a {
   outline-offset: var(--focus-offset);
 }
 
+/* Dos letras, cada una con su papel: Bricolage es la voz de la web (títulos
+   y marca) y la del sistema, la de la app (el texto y los dibujos del panel,
+   la esfera o SmartScreen, que imitan a Windows). */
 h1,
 h2,
 h3 {
   margin: 0;
-  font-family: var(--font-display);
+  font-family: var(--site-font-display);
   font-weight: var(--weight-semibold);
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-display);
@@ -214,7 +205,7 @@ ul {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  font: var(--weight-semibold) var(--text-md) / 1 var(--font-display);
+  font: var(--weight-semibold) var(--text-md) / 1 var(--site-font-display);
   text-decoration: none;
 }
 
@@ -247,14 +238,19 @@ ul {
 
 /* ---------- Portada ---------- */
 
+/* La portada ocupa la pantalla entera: al llegar solo se ve ella, como una
+   página aparte. Lo demás empieza al bajar. */
 .hero {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: min(100svh, var(--site-hero-max));
+  min-height: 100svh;
   padding: calc(var(--site-nav-height) + 4 * var(--site-nav-top)) var(--site-gutter) var(--space-8);
   text-align: center;
   isolation: isolate;
+  /* Una línea de tiempo con nombre: lo que avanza mientras la portada sale
+     de la pantalla. La usan sus hijos para desvanecerse al bajar. */
+  view-timeline: --hero;
 }
 
 .hero__text {
@@ -268,6 +264,8 @@ ul {
 
 .hero h1 {
   font-size: var(--site-hero-text);
+  /* Tan grande como se veía con la letra de antes (ver --site-display-cap). */
+  font-size-adjust: cap-height var(--site-display-cap);
   /* Una sombra amplia y oscura: el texto se lee encima de los haces. */
   text-shadow: var(--site-shadow-text);
 }
@@ -315,6 +313,74 @@ ul {
     opacity: 0;
     filter: blur(var(--site-rise-blur));
     transform: translateY(var(--site-rise));
+  }
+}
+
+/* La señal de que hay más abajo: una línea fina por la que cae una luz.
+   Aparece cuando ya ha entrado el texto. */
+.scroll-cue {
+  position: absolute;
+  bottom: var(--space-6);
+  left: 50%;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--site-cue-hit);
+  height: calc(var(--site-cue-length) + var(--space-4));
+  translate: -50% 0;
+}
+
+.scroll-cue > span {
+  position: relative;
+  width: var(--border-width);
+  height: var(--site-cue-length);
+  overflow: hidden;
+  background: var(--site-line);
+  animation: rise var(--site-reveal) var(--ease-out) calc(4 * var(--site-stagger)) both;
+}
+
+.scroll-cue > span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, var(--accent));
+  transform: translateY(-100%);
+  animation: cue-fall var(--site-cue-fall) var(--ease-in-out) infinite;
+}
+
+@keyframes cue-fall {
+  to {
+    transform: translateY(100%);
+  }
+}
+
+/* Al bajar, la portada se va: el texto sube un poco y se apaga, y los haces
+   se funden. Ligado al scroll; donde no se puede, simplemente se queda. */
+@supports (animation-timeline: view()) {
+  .hero__text,
+  .beams,
+  .scroll-cue {
+    animation: hero-out linear both;
+    animation-timeline: --hero;
+    animation-range: exit 0% exit 70%;
+  }
+
+  @keyframes hero-out {
+    to {
+      opacity: 0;
+      transform: translateY(var(--site-hero-out)) scale(0.97);
+    }
+  }
+
+  /* Los haces solo se apagan: moverlos descolocaría la máscara del texto. */
+  .beams {
+    animation-name: fade-out;
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
   }
 }
 
@@ -455,59 +521,171 @@ ul {
 /* ---------- El panel de verdad en un escritorio de Windows ---------- */
 
 .stage {
-  width: min(var(--site-max), 100%);
+  width: min(var(--site-stage-max), 100%);
   margin: calc(var(--site-section-gap) / 2) auto 0;
   padding: 0 var(--site-gutter);
 }
 
-.desk {
+/* El monitor: un marco oscuro con un brillo arriba y, debajo, la luz del
+   color que suena (--accent sigue al ruido, data-noise). */
+.monitor {
   position: relative;
-  height: var(--site-desk-height);
+  /* Es un «contenedor»: así la pantalla de dentro puede medir su alto en
+     función del ancho del monitor (las unidades cqw, abajo). */
+  container-type: inline-size;
   margin-top: var(--space-8);
-  overflow: hidden;
-  border: var(--border-width) solid var(--site-line);
-  border-radius: var(--site-radius-big);
-  /* El fondo de escritorio: luz del color que suena, abajo a la derecha,
-     donde se abre el panel. --accent sigue al ruido (data-noise). */
-  background:
-    radial-gradient(60% 70% at 82% 88%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 70%),
-    radial-gradient(70% 60% at 10% 0%, var(--site-glass-strong), transparent 70%),
-    var(--site-ink);
+  padding: var(--site-bezel);
+  border: var(--border-width) solid var(--site-line-strong);
+  border-radius: calc(var(--site-screen-radius) + var(--site-bezel));
+  background: linear-gradient(var(--site-ink-raised), var(--site-ink-deep));
   box-shadow:
     inset 0 1px 0 var(--site-glass-strong),
-    0 50px 120px -50px color-mix(in srgb, var(--accent) 55%, transparent);
-  transition:
-    background var(--dur-breathe) var(--ease-out),
-    box-shadow var(--dur-breathe) var(--ease-out);
+    0 60px 140px -60px color-mix(in srgb, var(--accent) 60%, transparent),
+    0 30px 60px -30px var(--site-shadow-deep);
+  transition: box-shadow var(--dur-breathe) var(--ease-out);
 }
 
-/* El fondo de pantalla: las tres barras del icono, enormes y desenfocadas,
-   como los fondos «bloom» de Windows 11. */
+/* La cámara: un punto en el centro del marco de arriba. */
+.monitor::before {
+  content: "";
+  position: absolute;
+  top: calc((var(--site-bezel) - var(--site-camera)) / 2);
+  left: 50%;
+  width: var(--site-camera);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: var(--site-ink);
+  box-shadow: inset 0 0 0 var(--border-width) var(--site-line);
+}
+
+/* Al llegar, el monitor viene inclinado hacia atrás, como visto desde la
+   mesa, y se endereza mientras bajas (ligado al scroll, sin JavaScript;
+   donde no se puede, ya está derecho). */
+@supports (animation-timeline: view()) {
+  .monitor {
+    transform-origin: 50% 100%;
+    animation: tilt-in linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+
+  @keyframes tilt-in {
+    from {
+      opacity: 0.5;
+      transform: perspective(var(--site-perspective)) rotateX(var(--site-tilt)) scale(0.9);
+    }
+  }
+}
+
+/* La pantalla, en 16:10: su alto es el 62,5 % de su ancho (100cqw es el
+   ancho del monitor por dentro). Nunca más baja de lo que mide el panel.
+   No se usa aspect-ratio porque, con un alto mínimo, el navegador
+   ensancharía la pantalla en vez de dejarla más alta. */
+.desk {
+  position: relative;
+  height: max(
+    62.5cqw,
+    calc(var(--site-panel-height) * var(--site-panel-scale) + var(--site-taskbar) + 2 * var(--space-6))
+  );
+  overflow: hidden;
+  border-radius: var(--site-screen-radius);
+  /* El fondo: luz del color que suena abajo a la derecha, donde se abre el
+     panel, sobre un grafito que se aclara hacia arriba a la izquierda. */
+  background:
+    radial-gradient(55% 65% at 85% 90%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--site-ink-raised), var(--site-ink-deep));
+  transition: background var(--dur-breathe) var(--ease-out);
+}
+
+/* El fondo de pantalla: las tres barras del icono como cintas de luz
+   suaves, a la manera de los fondos de Windows 11. */
 .desk::before {
   content: "";
   position: absolute;
-  inset: -10% 30% 0 -10%;
+  inset: 0;
   background:
-    radial-gradient(14% 38% at 32% 58%, var(--icon-bar-pink), transparent),
-    radial-gradient(14% 50% at 50% 46%, var(--icon-bar-brown), transparent),
-    radial-gradient(14% 42% at 68% 56%, var(--icon-bar-white), transparent);
-  filter: blur(var(--site-beam-blur));
+    linear-gradient(
+      var(--site-wall-angle),
+      transparent 34%,
+      color-mix(in srgb, var(--icon-bar-pink) 75%, transparent) 39% 44%,
+      transparent 49%
+    ),
+    linear-gradient(
+      var(--site-wall-angle),
+      transparent 47%,
+      color-mix(in srgb, var(--icon-bar-brown) 75%, transparent) 52% 57%,
+      transparent 62%
+    ),
+    linear-gradient(
+      var(--site-wall-angle),
+      transparent 60%,
+      color-mix(in srgb, var(--icon-bar-white) 65%, transparent) 65% 69%,
+      transparent 74%
+    );
+  filter: blur(var(--site-wall-blur));
+  /* Las cintas se apagan hacia los bordes. */
+  mask-image: radial-gradient(55% 75% at 34% 42%, black, transparent 80%);
   opacity: var(--site-wallpaper);
-  transform: rotate(calc(var(--site-beam-angle) / 2));
 }
 
-/* El panel: anclado sobre la bandeja, como el de verdad. */
+/* Un reflejo muy suave en el cristal, por encima de todo (no se puede pulsar). */
+.desk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(var(--site-glare-angle), var(--site-glare) 0 26%, transparent 40%);
+  pointer-events: none;
+}
+
+/* Los iconos del escritorio, arriba a la izquierda. */
+.desk__icons {
+  position: absolute;
+  top: var(--space-4);
+  left: var(--space-3);
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.desk__icons li {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  width: var(--site-desk-icon-cell);
+  color: var(--site-text);
+  font-size: var(--text-xs);
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 1px 3px var(--site-shadow-deep);
+}
+
+.desk__icons svg {
+  width: var(--site-desk-icon);
+  filter: drop-shadow(0 2px 4px var(--site-shadow-deep));
+}
+
+/* El panel: anclado sobre la bandeja, como el de verdad. Un poco más
+   pequeño que en la realidad (--site-panel-scale) para que guarde la
+   proporción de una pantalla de verdad, donde ocupa más o menos la mitad
+   del alto. Encoge hacia la bandeja; se sigue pudiendo tocar igual. */
 .desk__panel {
   position: absolute;
-  right: var(--space-6);
+  right: var(--space-3);
   bottom: calc(var(--site-taskbar) + var(--space-3));
+  z-index: 1;
   width: var(--site-panel-width);
+  /* `scale` va aparte de `transform`, que usa la animación de subida. */
+  scale: var(--site-panel-scale);
+  transform-origin: 100% 100%;
   overflow: hidden;
   border: var(--border-width) solid var(--site-line-strong);
   border-radius: var(--radius-card);
   background: var(--icon-tile);
-  box-shadow:
-    var(--site-shadow-panel);
+  box-shadow: var(--site-shadow-panel);
 }
 
 .desk__panel iframe {
@@ -518,13 +696,13 @@ ul {
   color-scheme: dark;
 }
 
-/* Al llegar al escritorio, el panel sube desde la bandeja como en Windows
-   (animación ligada al scroll, sin JavaScript; donde no se puede, ya está). */
+/* El panel sube desde la bandeja como en Windows, justo cuando el monitor
+   termina de enderezarse. */
 @supports (animation-timeline: view()) {
   .desk__panel {
     animation: flyout linear both;
     animation-timeline: view();
-    animation-range: entry 10% cover 40%;
+    animation-range: entry 30% cover 45%;
   }
 
   @keyframes flyout {
@@ -535,50 +713,202 @@ ul {
   }
 }
 
-/* La barra de tareas de Windows 11, dibujada. */
+/* ---------- Los dibujos del escritorio y de la barra ---------- */
+
+.g-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.g-dot {
+  fill: currentColor;
+  stroke: none;
+}
+
+.g-blue {
+  color: var(--site-app-blue);
+}
+
+.g-start {
+  fill: var(--site-app-blue);
+}
+
+.g-folder {
+  fill: var(--site-folder);
+}
+
+.g-folder-back {
+  fill: var(--site-folder-back);
+}
+
+.g-bin {
+  fill: color-mix(in srgb, var(--site-light) 22%, transparent);
+  stroke: color-mix(in srgb, var(--site-light) 70%, transparent);
+  stroke-width: 1.2;
+}
+
+.g-bin-lid {
+  fill: none;
+  stroke: color-mix(in srgb, var(--site-light) 70%, transparent);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.g-doc {
+  fill: var(--site-light);
+}
+
+.g-doc-lines {
+  fill: none;
+  stroke: var(--site-app-blue);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.g-term {
+  fill: var(--site-app-dark);
+  stroke: var(--site-line-strong);
+}
+
+.g-term-prompt {
+  fill: none;
+  stroke: var(--site-light);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- La barra de tareas de Windows 11 ---------- */
+
 .taskbar {
   position: absolute;
   inset: auto 0 0;
+  z-index: 2;
   display: flex;
   align-items: center;
   justify-content: center;
   height: var(--site-taskbar);
   border-top: var(--border-width) solid var(--site-line);
-  background: color-mix(in srgb, var(--site-ink-deep) 70%, transparent);
-  backdrop-filter: blur(var(--site-blur));
+  background: color-mix(in srgb, var(--site-ink-deep) 80%, transparent);
+  backdrop-filter: blur(var(--site-blur)) saturate(1.4);
 }
 
 .taskbar__apps {
   display: flex;
-  gap: var(--space-3);
+  align-items: center;
+  gap: var(--space-1);
 }
 
-.taskbar__apps > i {
+.taskbar__apps > svg {
+  box-sizing: content-box;
   width: var(--site-taskbar-app);
-  aspect-ratio: 1;
+  padding: var(--space-2);
   border-radius: var(--radius-control);
-  background: var(--site-glass-strong);
 }
 
-.taskbar__apps > i:first-child {
-  background: var(--site-line-strong);
+/* Las apps abiertas: un fondo suave y la rayita de debajo. */
+.taskbar__apps > .is-open {
+  background:
+    linear-gradient(var(--site-text-faint), var(--site-text-faint)) 50% calc(100% - 2px) /
+      var(--space-2) 3px no-repeat,
+    var(--site-glass);
+}
+
+.taskbar__search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: var(--site-search);
+  height: calc(var(--site-taskbar) - 2 * var(--space-2));
+  margin: 0 var(--space-1);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--radius-pill);
+  background: var(--site-glass);
+  color: var(--site-text-faint);
+  font-size: var(--text-xs);
+}
+
+.taskbar__search svg {
+  flex: none;
+  width: var(--site-tray-glyph);
 }
 
 .taskbar__tray {
   position: absolute;
-  right: var(--space-4);
+  right: var(--space-3);
   display: flex;
   align-items: center;
-  gap: var(--space-3);
-  color: var(--site-text-dim);
+  gap: var(--space-2);
+  color: var(--site-text);
   font-size: var(--text-xs);
 }
 
-/* El icono de Rumor en la bandeja, marcado como pulsado (el panel está abierto). */
-.tray-icon {
-  --site-icon: var(--site-tray-icon);
-  outline: var(--site-tray-ring) solid var(--site-glass-strong);
-  outline-offset: 1px;
+.taskbar__tray svg {
+  width: var(--site-tray-glyph);
+}
+
+.taskbar__status {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+}
+
+/* La hora y la fecha de quien mira (site.ts), una encima de otra. */
+.taskbar__clock {
+  display: grid;
+  justify-items: end;
+  padding: 0 var(--space-1);
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+/* El icono de Rumor en la bandeja, el mismo que dibuja la app (tray_glyph.rs):
+   cuatro barras blancas. Con el fondo de «pulsado», porque el panel está
+   abierto. Parado, las cuatro bajas y atenuadas; sonando (data-playing, que
+   pone hero.ts), cada una a su altura, con el mismo paso que en la app. */
+.tray-glyph {
+  box-sizing: content-box;
+  width: var(--site-tray-icon);
+  padding: var(--space-1);
+  border-radius: var(--radius-control);
+  background: var(--site-glass-strong);
+  fill: var(--site-text);
+}
+
+.tray-glyph rect {
+  --bar: var(--site-tray-idle);
+  /* Cada barra crece y encoge desde su centro. */
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scaleY(var(--bar));
+  opacity: var(--site-tray-idle-opacity);
+  transition:
+    transform var(--site-tray-anim) var(--ease-in-out),
+    opacity var(--site-tray-anim) var(--ease-in-out);
+}
+
+:root[data-playing] .tray-glyph rect {
+  opacity: 1;
+}
+
+:root[data-playing] .tray-glyph rect:nth-child(1) {
+  --bar: var(--site-tray-bar-1);
+}
+
+:root[data-playing] .tray-glyph rect:nth-child(2) {
+  --bar: var(--site-tray-bar-2);
+}
+
+:root[data-playing] .tray-glyph rect:nth-child(3) {
+  --bar: var(--site-tray-bar-3);
+}
+
+:root[data-playing] .tray-glyph rect:nth-child(4) {
+  --bar: var(--site-tray-bar-4);
 }
 
 /* ---------- Secciones ---------- */
@@ -672,6 +1002,80 @@ ul {
 }
 
 .noise-card p:last-child {
+  color: var(--site-text-dim);
+}
+
+/* ---------- Ambientes ---------- */
+
+/* Una tarjeta por grabación (ambients.ts). En ellas el acento es el de los
+   ambientes en el panel (--accent-ambient), también para la luz del ratón. */
+.ambient-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--site-ambient-min)), 1fr));
+  gap: var(--space-4);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ambient-card {
+  --accent: var(--accent-ambient);
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--site-card-pad);
+  overflow: hidden;
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--site-radius-big);
+  background: var(--site-glass);
+  isolation: isolate;
+}
+
+/* La lluvia: cae sobre un cielo que se aclara arriba. */
+.ambient-card__rain {
+  display: block;
+  width: 100%;
+  height: var(--site-rain-height);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-card);
+  background: linear-gradient(color-mix(in srgb, var(--accent-ambient) 14%, transparent), transparent);
+}
+
+.ambient-card h3 {
+  font-size: var(--text-xl);
+}
+
+.ambient-card__sub {
+  color: var(--accent-ambient);
+  font-size: var(--text-sm);
+}
+
+/* Los que vendrán: cápsulas a trazos, como un hueco aún por llenar. */
+.ambient-soon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
+}
+
+.ambient-soon ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ambient-soon li {
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) dashed var(--site-line-strong);
+  border-radius: var(--radius-pill);
   color: var(--site-text-dim);
 }
 
@@ -1239,6 +1643,74 @@ ul {
   font-size: var(--text-sm);
 }
 
+/* ---------- La luz que sigue al ratón ---------- */
+
+/* Al pasar el ratón por una tarjeta, una luz del color que suena la sigue
+   por dentro y enciende el borde a su paso. features.ts solo apunta dónde
+   está el ratón (--spot-x, --spot-y); el dibujo es esto. Solo con ratón:
+   en una pantalla táctil no hay nada que seguir. */
+@media (hover: hover) {
+  .tile,
+  .platform {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* La luz de dentro, detrás del texto (z-index -1 dentro de la tarjeta). */
+  .tile::before,
+  .platform::before,
+  .ambient-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(
+      var(--site-spot) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in srgb, var(--accent) var(--site-spot-fill), transparent),
+      transparent 70%
+    );
+    opacity: 0;
+    transition: opacity var(--dur-breathe) var(--ease-out);
+    pointer-events: none;
+  }
+
+  /* El borde: la misma luz, pero la máscara solo deja ver la línea del
+     borde (todo menos el interior: «exclude»). */
+  .tile::after,
+  .platform::after,
+  .noise-card::after,
+  .ambient-card::after {
+    content: "";
+    position: absolute;
+    inset: calc(-1 * var(--border-width));
+    padding: var(--border-width);
+    border-radius: inherit;
+    background: radial-gradient(
+      var(--site-spot) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in srgb, var(--accent) var(--site-spot-ring), transparent),
+      transparent 70%
+    );
+    mask:
+      linear-gradient(black 0 0) content-box exclude,
+      linear-gradient(black 0 0);
+    opacity: 0;
+    transition: opacity var(--dur-breathe) var(--ease-out);
+    pointer-events: none;
+  }
+
+  .tile:hover::before,
+  .tile:hover::after,
+  .platform:hover::before,
+  .platform:hover::after,
+  .ambient-card:hover::before,
+  .ambient-card:hover::after,
+  .noise-card:hover::after {
+    opacity: 1;
+    transition-duration: var(--dur-max);
+  }
+}
+
 /* ---------- Pantallas estrechas ---------- */
 
 @media (max-width: 960px) {
@@ -1253,6 +1725,11 @@ ul {
   .tile--wide,
   .tile--half {
     grid-column: span 2;
+  }
+
+  /* La búsqueda de la barra ya no cabe junto a la bandeja. */
+  .taskbar__search {
+    display: none;
   }
 }
 
@@ -1296,6 +1773,15 @@ ul {
 /* En el móvil el escritorio no cabe: el panel va solo, centrado, encima de
    una barra de tareas sin iconos. */
 @media (max-width: 640px) {
+  .monitor {
+    padding: var(--site-bezel-small);
+    border-radius: calc(var(--site-screen-radius) + var(--site-bezel-small));
+  }
+
+  .monitor::before {
+    top: calc((var(--site-bezel-small) - var(--site-camera)) / 2);
+  }
+
   .desk {
     height: auto;
     padding: var(--space-5) var(--space-3) calc(var(--site-taskbar) + var(--space-5));
@@ -1308,9 +1794,12 @@ ul {
     width: 100%;
     max-width: var(--site-panel-width);
     margin: 0 auto;
+    /* En el móvil no hay pantalla que imitar: el panel, a su tamaño. */
+    scale: none;
   }
 
-  .taskbar__apps {
+  .taskbar__apps,
+  .desk__icons {
     display: none;
   }
 }

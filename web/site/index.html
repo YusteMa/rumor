@@ -5,8 +5,6 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <!-- El sistema del visitante, antes de pintar nada (public/theme.js). -->
-    <script src="/theme.js"></script>
     <title>Rumor · Ruido para concentrarte, calculado en directo</title>
     <meta
       name="description"
@@ -35,6 +33,7 @@
         <nav class="nav__links" aria-label="Secciones" data-i18n-aria="navLabel">
           <a href="#panel" data-i18n="navPanel">Pruébalo</a>
           <a href="#colores" data-i18n="navColors">Los colores</a>
+          <a href="#ambientes" data-i18n="navAmbients">Ambientes</a>
           <a href="#como-funciona" data-i18n="navHow">Cómo funciona</a>
         </nav>
         <button class="lang" type="button" data-lang-toggle aria-label="Read in English">EN</button>
@@ -68,6 +67,9 @@
           </div>
           <p class="facts" data-i18n="heroFacts">Gratis y de código abierto. Windows 10 y 11.</p>
         </div>
+
+        <!-- La señal de que la página sigue abajo (lleva al panel). -->
+        <a class="scroll-cue" href="#panel" aria-label="Bajar al panel" data-i18n-aria="scrollCue"><span></span></a>
       </section>
 
       <!-- ---------- El panel de verdad, en un escritorio de Windows ---------- -->
@@ -77,28 +79,101 @@
           <p data-i18n="stageLead">Un clic en el icono y aparece. Este panel es el de verdad: dale al play.</p>
         </div>
 
-        <div class="desk">
-          <!-- El panel de la app, compilado para el navegador (web/dist, servido
-               como /panel/). Suena con el mismo motor que la app de Windows. -->
-          <div class="desk__panel">
-            <!-- Sin src: site.ts lo pone con el idioma de la página (`?lang=`). -->
-            <iframe
-              data-src="/panel/index.html"
-              title="El panel de Rumor"
-              data-i18n-title="panelFrame"
-              loading="lazy"
-              data-panel
-            ></iframe>
-          </div>
+        <!-- Un monitor: el marco con su cámara y, dentro, la pantalla (.desk). -->
+        <div class="monitor">
+          <div class="desk">
+            <!-- Dos iconos de escritorio, para que se lea como una pantalla de verdad. -->
+            <ul class="desk__icons" aria-hidden="true">
+              <li>
+                <svg viewBox="0 0 24 24">
+                  <path class="g-bin" d="M5 7h14l-1.3 12.6a2 2 0 0 1-2 1.8H8.3a2 2 0 0 1-2-1.8z" />
+                  <path class="g-bin-lid" d="M4 7h16M9.5 4.5h5" />
+                </svg>
+                <span data-i18n="deskBin">Papelera de reciclaje</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24">
+                  <path class="g-folder-back" d="M2 6.5a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2V10H2z" />
+                  <path class="g-folder" d="M2 9h20v9.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" />
+                </svg>
+                <span data-i18n="deskNotes">Apuntes</span>
+              </li>
+            </ul>
 
-          <!-- La barra de tareas de Windows 11, dibujada: iconos en el centro,
-               la bandeja a la derecha con el icono de Rumor encendido. -->
-          <div class="taskbar" aria-hidden="true">
-            <span class="taskbar__apps"><i></i><i></i><i></i><i></i><i></i></span>
-            <span class="taskbar__tray">
-              <span class="tray-icon logo"><i></i><i></i><i></i></span>
-              <span class="taskbar__clock">21:30</span>
-            </span>
+            <!-- El panel de la app, compilado para el navegador (web/dist, servido
+                 como /panel/). Suena con el mismo motor que la app de Windows. -->
+            <div class="desk__panel">
+              <!-- Sin src: site.ts lo pone con el idioma de la página (`?lang=`). -->
+              <iframe
+                data-src="/panel/index.html"
+                title="El panel de Rumor"
+                data-i18n-title="panelFrame"
+                loading="lazy"
+                data-panel
+              ></iframe>
+            </div>
+
+            <!-- La barra de tareas de Windows 11, dibujada: Inicio, la búsqueda y
+                 unas apps en el centro; a la derecha, la bandeja con el icono de
+                 Rumor encendido, la red, el sonido, la batería y la hora de
+                 verdad (site.ts). -->
+            <div class="taskbar" aria-hidden="true">
+              <span class="taskbar__apps">
+                <svg class="g-start" viewBox="0 0 16 16">
+                  <path d="M1 1h6.6v6.6H1zM8.4 1H15v6.6H8.4zM1 8.4h6.6V15H1zM8.4 8.4H15V15H8.4z" />
+                </svg>
+                <span class="taskbar__search">
+                  <svg class="g-line" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg>
+                  <span data-i18n="taskbarSearch">Buscar</span>
+                </span>
+                <svg viewBox="0 0 24 24">
+                  <path class="g-folder-back" d="M2 6.5a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2V10H2z" />
+                  <path class="g-folder" d="M2 9h20v9.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" />
+                </svg>
+                <svg class="g-line g-blue is-open" viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="9" />
+                  <path d="M3 12h18M12 3c3.5 3.2 3.5 14.8 0 18M12 3c-3.5 3.2-3.5 14.8 0 18" />
+                </svg>
+                <svg class="is-open" viewBox="0 0 24 24">
+                  <rect class="g-doc" x="5" y="2.5" width="14" height="19" rx="2" />
+                  <path class="g-doc-lines" d="M8.5 8h7M8.5 12h7M8.5 16h4" />
+                </svg>
+                <svg viewBox="0 0 24 24">
+                  <rect class="g-term" x="2" y="4" width="20" height="16" rx="3" />
+                  <path class="g-term-prompt" d="m6.5 9.5 2.5 2.5-2.5 2.5M11 15h5" />
+                </svg>
+              </span>
+              <span class="taskbar__tray">
+                <svg class="g-line" viewBox="0 0 24 24"><path d="m7 14 5-5 5 5" /></svg>
+                <!-- El icono de Rumor, como lo dibuja la app (tray_glyph.rs): cuatro
+                     barras blancas que suben cuando suena. Las alturas, en tokens.css. -->
+                <svg class="tray-glyph" viewBox="0 0 16 16">
+                  <rect x="1.6" width="2" height="16" rx="1" />
+                  <rect x="5.2" width="2" height="16" rx="1" />
+                  <rect x="8.8" width="2" height="16" rx="1" />
+                  <rect x="12.4" width="2" height="16" rx="1" />
+                </svg>
+                <span class="taskbar__status">
+                  <svg class="g-line" viewBox="0 0 24 24">
+                    <path d="M2.5 9.5a14 14 0 0 1 19 0M5.8 13a9.5 9.5 0 0 1 12.4 0M9 16.5a5 5 0 0 1 6 0" />
+                    <circle class="g-dot" cx="12" cy="19.5" r="1.2" />
+                  </svg>
+                  <svg class="g-line" viewBox="0 0 24 24">
+                    <path d="M3.5 9.5h3.5l5-4v13l-5-4H3.5z" />
+                    <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+                  </svg>
+                  <svg class="g-line" viewBox="0 0 24 24">
+                    <rect x="2" y="7" width="18" height="10" rx="2.5" />
+                    <path d="M22.5 10.5v3" />
+                    <rect class="g-dot" x="4.5" y="9.5" width="10" height="5" rx="1" />
+                  </svg>
+                </span>
+                <span class="taskbar__clock">
+                  <span data-clock-time>21:30</span>
+                  <span data-clock-date>8/12/2026</span>
+                </span>
+              </span>
+            </div>
           </div>
         </div>
       </section>
@@ -136,6 +211,31 @@
             <p data-i18n="whiteText">Como una radio sin sintonizar. El que más tapa, para sitios con mucho ruido.</p>
           </li>
         </ul>
+      </section>
+
+      <!-- ---------- Ambientes: las grabaciones de la app, y las que vendrán ---------- -->
+      <section class="section" id="ambientes" aria-labelledby="ambients-title">
+        <div class="heading">
+          <h2 id="ambients-title" data-i18n="ambientsTitle">Ambientes de verdad.</h2>
+          <p data-i18n="ambientsLead">
+            Lluvia y tormentas grabadas en el campo, sin pérdida de calidad y sin un bucle que se note. Están en la
+            app de Windows y se descargan solo si las eliges.
+          </p>
+        </div>
+
+        <!-- Las tarjetas las pone ambients.ts: una por ambiente del catálogo de la
+             app (src-tauri/src/ambients.rs), con sus nombres de src/i18n. -->
+        <ul class="ambient-cards" data-ambients></ul>
+
+        <!-- Los que vendrán (SPEC §3.5: primero lluvia; después olas, fuego y viento). -->
+        <div class="ambient-soon">
+          <span data-i18n="soon">Próximamente</span>
+          <ul>
+            <li data-i18n="soonWaves">Olas</li>
+            <li data-i18n="soonFire">Fuego</li>
+            <li data-i18n="soonWind">Viento</li>
+          </ul>
+        </div>
       </section>
 
       <!-- ---------- Cómo funciona: una tarjeta por idea, cada una con su dibujo ---------- -->

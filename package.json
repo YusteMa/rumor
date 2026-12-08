@@ -15,6 +15,7 @@
     "build:site": "npm run build:web && vite build --config vite.site.config.ts"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@tauri-apps/api": "^2.12.5"
   },
   "devDependencies": {

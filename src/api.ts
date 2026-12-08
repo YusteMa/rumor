@@ -203,7 +203,9 @@ function mockBackend(engine?: WebEngine): Backend {
       ["downpour", 84e6],
     ].map(([id, bytes], i) => ({
       id: id as string,
-      status: params.get("get") || i === 3 ? "missing" : "ready",
+      // En la web (con motor) los ambientes aún no suenan: el motor WASM solo
+      // hace ruido. Salen como «pronto», sin poder elegirlos (SPEC §10.2).
+      status: engine ? "unavailable" : params.get("get") || i === 3 ? "missing" : "ready",
       progress: 0,
       bytes: bytes as number,
     })),
