@@ -4,11 +4,11 @@
 //
 // Qué dibuja (SPEC §4.1): una tesela oscura y cálida con tres barras, una por
 // ruido y en su acento (rosa, caramelo y perla), con relieve suave. La luz
-// viene de arriba a la izquierda: la tesela tiene un bisel y las barras, que
-// son planas, se aclaran un poco arriba, dejan una sombra corta y un
-// resplandor de su color. Sin abombarlas ni darles brillo, que las hacía
-// parecer pastillas. El relieve crece con el tamaño: a 48 px o menos
-// emborronaría las barras, así que ahí el icono es plano y nítido.
+// viene de arriba a la izquierda: la tesela tiene un bisel y las barras se
+// curvan solo cerca del borde (planas en el centro y sin brillo, que las
+// hacía parecer pastillas), se aclaran un poco arriba, dejan una sombra
+// corta y un resplandor de su color. El relieve crece con el tamaño: a 48 px
+// o menos emborronaría las barras, así que ahí el icono es plano y nítido.
 //
 // Cómo evita que se vea pixelado:
 // - Cada tamaño se dibuja desde cero en su propia rejilla de píxeles (barras
@@ -61,7 +61,11 @@ const BAR_AREA_SMALL = 0.76; // a 24 px o menos, para que las cortas no se quede
 const LIGHT = normalize([-0.35, -0.75, 0.75]);
 // Cuánto se aclara cada barra arriba y se oscurece abajo (0 = nada); en
 // medio queda su acento exacto.
-const BAR_LIGHT = 0.1;
+const BAR_LIGHT = 0.08;
+// Las barras son planas en el centro y se curvan en este último tanto de su
+// radio, donde cambian de color según miren o no a la luz (y cuánto).
+const BAR_EDGE = 0.4;
+const BAR_SHADE = 0.4;
 const TILE_BEVEL = 0.045; // ancho del bisel de la tesela
 const TILE_BEVEL_LIGHT = 0.55;
 const SHADOW = { offset: 0.022, blur: 0.03, opacity: 0.5 }; // sombra de las barras
@@ -236,10 +240,11 @@ function squircle(px, py, c, half) {
 }
 
 // Barra vertical con extremos redondos: distancia firmada al borde
-// (negativa dentro).
+// (negativa dentro) y el punto más cercano de su eje, que da la dirección
+// hacia la que mira la curva del borde.
 function capsule(px, py, bar) {
   const qy = Math.min(bar.y1, Math.max(bar.y0, py));
-  return Math.hypot(px - bar.x, py - qy) - bar.r;
+  return { d: Math.hypot(px - bar.x, py - qy) - bar.r, ax: px - bar.x, ay: py - qy };
 }
 
 function layout(size) {
@@ -270,14 +275,27 @@ function layout(size) {
 
 // --- Dibujo --------------------------------------------------------------------
 
-// Color de una barra a la altura `y`: plana, con la luz de arriba. Se aclara
-// un poco en la tapa de arriba y se oscurece otro poco en la de abajo, como
-// la tesela; en medio, su acento exacto.
-function shadeBar(bar, y, relief) {
+// Color de una barra en un punto (`hit`, de capsule): con la luz de arriba,
+// un poco más clara arriba y más oscura abajo, como la tesela. En el centro
+// es plana; cerca del borde se curva, así que la parte que mira a la luz se
+// aclara y la de enfrente se oscurece. Sin brillo: con él parecían pastillas.
+function shadeBar(bar, y, relief, hit) {
   if (relief === 0) return bar.color;
   const top = bar.y0 - bar.r;
   const t = (y - top) / (bar.y1 + bar.r - top); // 0 arriba, 1 abajo
-  return lit(bar.color, 1 + BAR_LIGHT * (1 - 2 * t) * relief);
+  const base = lit(bar.color, 1 + BAR_LIGHT * (1 - 2 * t) * relief);
+  // Cuánto se ha curvado ya el borde: 0 en la parte plana, 1 en el filo.
+  const fromAxis = (hit.d + bar.r) / bar.r; // 0 en el eje, 1 en el borde
+  const s = clamp01((fromAxis - (1 - BAR_EDGE)) / BAR_EDGE);
+  const sin = Math.sin((s * Math.PI) / 2);
+  // La normal de la superficie: hacia fuera en el borde, hacia quien mira en el centro.
+  const len = Math.hypot(hit.ax, hit.ay) || 1;
+  const nx = (hit.ax / len) * sin;
+  const ny = (hit.ay / len) * sin;
+  const nz = Math.sqrt(1 - sin * sin);
+  // Iluminación difusa, medida respecto a la parte plana (que se queda igual).
+  const diffuse = Math.max(0, nx * LIGHT[0] + ny * LIGHT[1] + nz * LIGHT[2]);
+  return lit(base, 1 + BAR_SHADE * (diffuse - LIGHT[2]) * relief);
 }
 
 function draw(size) {
@@ -285,8 +303,8 @@ function draw(size) {
   const c = size / 2;
   const half = tile / 2;
   // 0 a 48 px o menos (ahí el resplandor y la sombra emborronan las barras),
-  // 1 desde 96 px, y en medio crece poco a poco.
-  const relief = clamp01((size - 48) / 48);
+  // 1 desde 80 px, y en medio crece poco a poco.
+  const relief = clamp01((size - 48) / 32);
   // A 1 px rim keeps the tile from melting into dark backgrounds; 2 px on the
   // 512 px master, which is only ever shown at half size or less.
   const rim = Math.max(1, size / 256);
@@ -338,11 +356,12 @@ function draw(size) {
 
           for (let i = 0; i < bars.length; i++) {
             const bar = bars[i];
-            if (capsule(x, y, bar) <= 0) {
-              col = shadeBar(bar, y, relief);
+            const hit = capsule(x, y, bar);
+            if (hit.d <= 0) {
+              col = shadeBar(bar, y, relief, hit);
               barCover[i][j] += 1;
             }
-            if (shadowOffset > 0 && capsule(x, y - shadowOffset, bar) <= 0) shadowCover[j] += 1;
+            if (shadowOffset > 0 && capsule(x, y - shadowOffset, bar).d <= 0) shadowCover[j] += 1;
           }
 
           r += toLinear(col[0]);
