@@ -31,6 +31,8 @@ export interface RumorControl {
   toggle(): void;
   /** Que suene este color: si ya sonaba otro, cambia; si estaba parado, arranca. */
   playColor(color: Color): void;
+  /** Muestras por segundo de cada oído (las de la tarjeta de sonido), o `null` si aún no ha sonado. */
+  sampleRate(): number | null;
 }
 
 /** Lo que sale en la pantalla de bloqueo y en los controles multimedia del sistema. */
@@ -195,6 +197,7 @@ export function createWebEngine(options: WebEngineOptions = {}): WebEngine {
           if (current?.color !== color || current.ambient) void backend.setColor(color);
           if (!current?.playing) void backend.toggle();
         },
+        sampleRate: () => context?.sampleRate ?? null,
       };
       (window as Window & { rumorControl?: RumorControl }).rumorControl = control;
       addEventListener("message", async (e) => {

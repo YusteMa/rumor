@@ -17,6 +17,10 @@ import { initDock } from "./dock";
 import { initFeatures, initSpotlight } from "./features";
 import { initAmbients } from "./ambients";
 import { initReveal } from "./reveal";
+import { initStory } from "./story";
+import { initGuide } from "./guide";
+import { initKeys } from "./keys";
+import { initTab } from "./tab";
 
 /**
  * La última versión de Windows, leída al compilar (vite.site.config.ts).
@@ -83,6 +87,9 @@ function applyLang() {
   ambients?.setLang(lang);
   colors?.render();
   dock?.render();
+  story?.render();
+  guide?.render();
+  tab?.render();
   showClock();
   showDevice();
   showActions();
@@ -260,7 +267,27 @@ function showRelease() {
   if (link) link.href = windowsUrl();
   const meta = document.querySelector<HTMLElement>("[data-windows-meta]");
   if (meta && __RUMOR_RELEASE__) meta.textContent = t("windowsMeta").replace("{version}", __RUMOR_RELEASE__.version);
+  // La versión, también en el pie (si al compilar no se supo, no se enseña).
+  const footer = document.querySelector<HTMLElement>("[data-footer-version]");
+  if (footer && __RUMOR_RELEASE__) {
+    footer.textContent = t("footerVersion").replace("{version}", __RUMOR_RELEASE__.version);
+    footer.hidden = false;
+  }
 }
+
+// ---------- Enlaces a una pregunta ----------
+
+/**
+ * Un enlace a una pregunta (#faq-privacidad, en el pie) la abre, además de
+ * bajar hasta ella: si no, se llegaría a una pregunta cerrada.
+ */
+function openLinkedQuestion() {
+  const id = decodeURIComponent(location.hash.slice(1));
+  const target = id ? document.getElementById(id) : null;
+  if (target instanceof HTMLDetailsElement) target.open = true;
+}
+addEventListener("hashchange", openLinkedQuestion);
+openLinkedQuestion();
 
 // ---------- La hora de la barra de tareas ----------
 
@@ -295,6 +322,12 @@ if (player) {
 }
 const colors = player ? initColors(player) : null;
 const dock = player ? initDock(player, t) : null;
+// La historia escribe las cifras en el formato del idioma (48 000 o 48,000).
+const story = player ? initStory(player, t, () => lang) : null;
+// Al cambiar de respuesta, su botón de escuchar cambia de color: colors.ts lo pone al día.
+const guide = initGuide(t, () => colors?.render());
+const tab = player ? initTab(player, t) : null;
+if (player) initKeys(player);
 const ambients = initAmbients();
 initFeatures();
 initSpotlight();

@@ -139,8 +139,9 @@ Va en paralelo a las versiones de Windows, una fase cada vez y con los mismos cr
   - G. `_headers` (CSP), imágenes, Lighthouse y la lista de pruebas del iPhone.
 - **Tanda 1b, el móvil y el tema claro (2026-12-08, hecha):** el panel solo, sin monitor, en el móvil; «Escúchalo ya» y «Envíalo a tu PC»; el reproductor de abajo; las tarjetas de colores que suenan; filas que se deslizan; la descarga pensada para el móvil; el logo con la tesela oscura; el tema claro con su botón; y más movimiento (luz al bajar en el móvil, rayas vivas, aparecer al bajar).
 - **Tanda 2:**
-  - C. La historia del sonido con animaciones de scroll (Mario la pidió el 2026-12-08: es lo siguiente).
+  - C. La historia del sonido con animaciones de scroll (hecha el 2026-12-08: «Cómo nace el ruido», con su contador en directo).
   - D. Funciones con visuales propios (`charts.ts`, `dial.ts`). Adelantada a la tanda 1 en el rediseño del 2026-12-08.
+- **Tanda 2b, más información y detalles (2026-12-08, hecha):** «¿Cuál elijo?», la tabla frente a YouTube y el streaming, las preguntas frecuentes, el pie de verdad, la descarga compacta en el móvil, la pestaña que suena, los atajos de teclado, el tiempo en el reproductor de abajo y rayas de color con más movimiento.
 - Proyecto de Cloudflare Pages con el dominio personalizado.
 
 **Hecho cuando:**

@@ -1,9 +1,9 @@
 // Los tres colores (SPEC §10.2). Cada tarjeta:
 //   - suena al tocarla (o se para, si ya sonaba ese color), con el panel de
 //     verdad (player.ts);
-//   - y su raya, la pendiente del espectro, está viva: en reposo la recorren
-//     dos olas lentas, y cuando suena su color se mueve con el sonido que
-//     sale del panel.
+//   - y su raya, la pendiente del espectro, está viva: siempre la recorren
+//     tres olas, y cuando suena su color las olas se aceleran y crecen, y
+//     encima se mueve con el sonido que sale del panel.
 //
 // La raya es un dibujo encima de la pendiente teórica de cada color, no el
 // análisis completo: lo que cambia con el sonido es el «pulso» de cada punto,
@@ -19,19 +19,21 @@ const SLOPE: Record<Color, [number, number]> = { pink: [22, 58], brown: [8, 72],
 /** Puntos de la raya, de graves (izquierda) a agudos (derecha). Entre uno y otro, una curva. */
 const POINTS = 32;
 /**
- * Las dos olas de reposo, que avanzan por la raya: largo (unidades del dibujo),
- * alto (la tarjeta mide 80 de alto) y segundos por vuelta. La segunda va al
- * revés (periodo negativo): al cruzarse, la raya nunca repite la misma forma.
+ * Las olas que recorren la raya: largo (unidades del dibujo), alto (la
+ * tarjeta mide 80 de alto) y segundos por vuelta. No son el sonido, son
+ * dibujo: dan vida a la raya también en reposo. La del medio va al revés
+ * (periodo negativo): al cruzarse, la raya nunca repite la misma forma.
  */
 const WAVES = [
-  { length: 150, height: 2.4, period: 7.5 },
-  { length: 64, height: 1.1, period: -4.6 },
+  { length: 180, height: 4.5, period: 6 },
+  { length: 90, height: 2.4, period: -3.8 },
+  { length: 46, height: 1.1, period: 2.3 },
 ];
 /** Cada color empieza sus olas en otro punto, para que las tres no vayan a la par. */
 const PHASE: Record<Color, number> = { pink: 0, brown: 2.1, white: 4.2 };
 /** Sonando: unidades por cada desviación típica del pulso (pulse.ts), y el tope. */
-const LIVE_GAIN = 6;
-const LIVE_MAX = 12;
+const LIVE_GAIN = 8;
+const LIVE_MAX = 14;
 /**
  * Cuánto tarda la raya en seguir al sonido (ms). Se suaviza dos veces
  * seguidas, como un muelle: así no tiembla, se mueve con inercia.
@@ -39,8 +41,9 @@ const LIVE_MAX = 12;
 const FOLLOW_MS = 180;
 /** Cuánto tarda en pasar de las olas al sonido, y al revés (ms). */
 const BLEND_MS = 600;
-/** Lo que queda de las olas mientras suena (1 = todo). */
-const LIVE_CALM = 0.35;
+/** Sonando, las olas van más deprisa (veces) y crecen (veces). */
+const LIVE_SPEED = 2.2;
+const LIVE_SWELL = 1.5;
 /** Cuántas bandas de cada lado escucha cada punto, y lo ancha que es su campana. */
 const SPREAD = 8;
 const SIGMA = 3.2;
@@ -51,8 +54,13 @@ interface Line {
   /** Lo que el sonido mueve cada punto: el primer suavizado y el segundo (lo que se dibuja). */
   lag: number[];
   live: number[];
-  /** De 0 (solo olas) a 1 (sonando): para pasar de uno a otro sin saltos. */
+  /** De 0 (reposo) a 1 (sonando): para pasar de uno a otro sin saltos. */
   mix: number;
+  /**
+   * El reloj de sus olas (s). No es la hora: corre más deprisa mientras
+   * suena. Si las olas usaran la hora y cambiaran de velocidad, saltarían.
+   */
+  clock: number;
   visible: boolean;
 }
 
@@ -89,6 +97,7 @@ export function initColors(player: Player): Colors {
       lag: Array.from({ length: POINTS }, () => 0),
       live: Array.from({ length: POINTS }, () => 0),
       mix: 0,
+      clock: 0,
       visible: false,
     });
   });
@@ -168,7 +177,6 @@ export function initColors(player: Player): Colors {
     raf = 0;
     const dt = last ? Math.min(now - last, 100) : 16;
     last = now;
-    const t = now / 1000;
     const follow = 1 - Math.exp(-dt / FOLLOW_MS);
     const blend = 1 - Math.exp(-dt / BLEND_MS);
     const s = player.state();
@@ -178,8 +186,9 @@ export function initColors(player: Player): Colors {
       if (!line.visible) continue;
       const live = fresh && line.color === s.color;
       line.mix += ((live ? 1 : 0) - line.mix) * blend;
-      // Mientras suena, las olas se calman y manda el sonido.
-      const calm = 1 - line.mix * (1 - LIVE_CALM);
+      // Mientras suena, las olas corren más y crecen; encima, el sonido.
+      line.clock += (dt / 1000) * (1 + line.mix * (LIVE_SPEED - 1));
+      const swell = 1 + line.mix * (LIVE_SWELL - 1);
       const [y0, y1] = SLOPE[line.color];
       for (let i = 0; i < POINTS; i++) {
         const x = i * STEP;
@@ -187,7 +196,7 @@ export function initColors(player: Player): Colors {
         const goal = live ? -Math.max(-LIVE_MAX, Math.min(LIVE_MAX, pulse.z[i] * LIVE_GAIN)) : 0;
         line.lag[i] += (goal - line.lag[i]) * follow;
         line.live[i] += (line.lag[i] - line.live[i]) * follow;
-        ys[i] = y0 + ((y1 - y0) * x) / 200 + waves(x, t, PHASE[line.color]) * calm + line.live[i];
+        ys[i] = y0 + ((y1 - y0) * x) / 200 + waves(x, line.clock, PHASE[line.color]) * swell + line.live[i];
       }
       draw(line);
     }

@@ -15,6 +15,8 @@ html {
   scroll-padding-top: calc(var(--site-nav-height) + 2 * var(--site-nav-top));
   background: var(--site-ink);
   color-scheme: var(--site-scheme);
+  /* Deja animar hasta una altura «auto» (las preguntas al abrirse), donde se puede. */
+  interpolate-size: allow-keywords;
 }
 
 body {
@@ -75,6 +77,20 @@ ul {
    `display` (los botones son inline-flex). */
 [hidden] {
   display: none !important;
+}
+
+/* Solo para lectores de pantalla: no se ve, pero se lee (por ejemplo, «Bien»
+   o «Mal» junto a los iconos de la comparación). */
+.visually-hidden {
+  position: absolute;
+  width: var(--border-width);
+  height: var(--border-width);
+  margin: calc(-1 * var(--border-width));
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 /* Textos que cambian con el ancho: con el escritorio dibujado y sin él (móvil). */
@@ -258,6 +274,7 @@ ul {
 .nav__links a,
 .lang {
   padding: var(--space-2) var(--space-3);
+  white-space: nowrap;
   border: 0;
   border-radius: var(--radius-pill);
   background: none;
@@ -361,6 +378,44 @@ ul {
   font-size: var(--text-sm);
 }
 
+/* Los atajos de la web (keys.ts): solo con ratón y teclado; en una pantalla
+   táctil no sirven y no se enseñan. */
+.hero__keys {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-5);
+  margin-top: calc(-1 * var(--space-3));
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero__keys {
+    display: flex;
+  }
+}
+
+.hero__keys > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.hero__keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--site-kbd);
+  height: var(--site-kbd);
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--site-line-strong);
+  border-bottom-width: calc(2 * var(--border-width));
+  border-radius: var(--radius-control);
+  background: var(--site-glass);
+  color: var(--site-text-dim);
+  font: var(--weight-semibold) var(--text-xs) / 1 var(--font);
+}
+
 /* La entrada de la portada: un solo momento. Primero se encienden los haces,
    luego aparece el texto, de arriba abajo. */
 .hero__text > * {
@@ -377,6 +432,10 @@ ul {
 
 .hero__text > :nth-child(4) {
   animation-delay: calc(3 * var(--site-stagger));
+}
+
+.hero__text > :nth-child(5) {
+  animation-delay: calc(4 * var(--site-stagger));
 }
 
 @keyframes rise {
@@ -587,6 +646,29 @@ ul {
   color: var(--site-text-dim);
   font-size: var(--site-lead);
   line-height: var(--leading);
+}
+
+/* No todas las secciones empiezan igual: la historia y las preguntas llevan
+   el título a la izquierda, y la comparación lo parte en dos (título a un
+   lado, frase al otro). Así la página tiene ritmo. */
+.heading--left {
+  justify-items: start;
+  max-width: none;
+  margin: 0;
+  text-align: left;
+}
+
+.heading--split {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: end;
+  justify-items: start;
+  gap: var(--space-4) var(--space-8);
+  max-width: none;
+  text-align: left;
+}
+
+.heading--split p {
+  max-width: 40ch;
 }
 
 /* ---------- El panel de verdad en un escritorio de Windows ---------- */
@@ -1155,6 +1237,345 @@ ul {
   fill: var(--site-on-light);
 }
 
+/* ---------- ¿Cuál elijo? (guide.ts) ---------- */
+
+/* Debajo de los colores: a la izquierda, para qué lo quieres; a la derecha,
+   qué color probar y por qué, con la luz de ese color. */
+.guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6) var(--space-8);
+  margin-top: var(--space-4);
+  padding: var(--site-card-pad);
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--site-radius-big);
+  background: var(--site-glass);
+}
+
+.guide__ask {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.guide__ask h3 {
+  font-size: var(--text-xl);
+}
+
+.guide__ask > p {
+  color: var(--site-text-dim);
+}
+
+.guide__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* Una opción: una píldora con borde; la elegida, rellena. */
+.chip {
+  height: var(--site-chip);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--site-line-strong);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--site-text-dim);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    background var(--dur-max) var(--ease-out),
+    border-color var(--dur-max) var(--ease-out),
+    color var(--dur-max) var(--ease-out);
+}
+
+.chip:hover {
+  border-color: var(--site-text-faint);
+  color: var(--site-text);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--site-primary);
+  background: var(--site-primary);
+  color: var(--site-on-primary);
+}
+
+.guide__answer {
+  --color: var(--accent-pink);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--site-card-pad);
+  border: var(--border-width) solid color-mix(in srgb, var(--color) 35%, transparent);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--color) 22%, transparent), transparent),
+    color-mix(in srgb, var(--site-ink-deep) 45%, transparent);
+  transition: border-color var(--dur-max) var(--ease-out);
+}
+
+.guide__answer[data-color="brown"] {
+  --color: var(--accent-brown);
+}
+
+.guide__answer[data-color="white"] {
+  --color: var(--accent-white);
+}
+
+/* Al cambiar de respuesta, entra con un gesto corto (guide.ts pone la clase). */
+.guide__answer.is-new > * {
+  animation: answer-in var(--site-reveal) var(--ease-out) both;
+}
+
+@keyframes answer-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--site-answer-rise));
+  }
+}
+
+.guide__pick {
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
+}
+
+.guide__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: var(--weight-semibold) var(--text-xl) / var(--leading) var(--site-font-display);
+  letter-spacing: var(--tracking-tight);
+}
+
+.guide__name i {
+  width: var(--site-swatch);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color);
+  box-shadow: 0 0 var(--site-glow-line) var(--color);
+}
+
+.guide__why {
+  max-width: 46ch;
+  color: var(--site-text-dim);
+}
+
+/* Escuchar desde el texto (la historia, «¿Cuál elijo?», el contador): un
+   botón pequeño con play, que pasa a pausa mientras suena. */
+.pill-play {
+  justify-self: start;
+  margin-top: var(--space-2);
+}
+
+/* ---------- La historia del sonido (story.ts) ---------- */
+
+/* El color del dibujo, registrado para que pueda pasar de uno a otro poco a
+   poco (una variable normal cambiaría de golpe). */
+@property --story-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* Dos columnas: los pasos a la izquierda y, a la derecha, el dibujo, que se
+   queda quieto arriba mientras pasan. */
+.story__body {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--space-8) var(--site-story-gap);
+  margin-top: var(--space-8);
+}
+
+.story__stage {
+  --story-color: var(--site-text-dim);
+  position: sticky;
+  top: calc(var(--site-nav-height) + 2 * var(--site-nav-top) + var(--space-8));
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: var(--site-card-pad);
+  overflow: hidden;
+  border: var(--border-width) solid color-mix(in srgb, var(--story-color) 30%, var(--site-line));
+  border-radius: var(--site-radius-big);
+  background: var(--site-glass);
+  isolation: isolate;
+  transition: --story-color var(--site-reveal) var(--ease-out);
+}
+
+.story__stage[data-ink="white"] {
+  --story-color: var(--accent-white);
+}
+
+.story__stage[data-ink="pink"] {
+  --story-color: var(--accent-pink);
+}
+
+.story__stage[data-ink="brown"] {
+  --story-color: var(--accent-brown);
+}
+
+/* Su luz, arriba, del color del paso. */
+.story__stage::before {
+  content: "";
+  position: absolute;
+  inset: -45% -20% auto;
+  z-index: -1;
+  height: 90%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--story-color) 30%, transparent), transparent);
+}
+
+.story__pane {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.story__tag,
+.story__axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--site-text-faint);
+  font-size: var(--text-xs);
+}
+
+.story__tag b {
+  color: var(--story-color);
+  font-weight: var(--weight-semibold);
+}
+
+.story__wave,
+.story__spectrum {
+  display: block;
+  width: 100%;
+}
+
+.story__wave {
+  height: var(--site-story-wave);
+}
+
+.story__spectrum {
+  height: var(--site-story-spectrum);
+}
+
+/* Los pasos, con un raíl a la izquierda: una línea con un punto por paso, y
+   el del paso que toca, encendido de su color. */
+.story__steps {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  padding: 0 0 0 calc(var(--site-story-dot) + var(--space-6));
+  list-style: none;
+}
+
+.story__steps::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc((var(--site-story-dot) - var(--border-width)) / 2);
+  width: var(--border-width);
+  background: linear-gradient(transparent, var(--site-line-strong) 20%, var(--site-line-strong) 80%, transparent);
+}
+
+.story__step {
+  --step-color: var(--site-text-dim);
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--space-3);
+  min-height: var(--site-story-step);
+  opacity: var(--site-story-dim);
+  transition: opacity var(--site-reveal) var(--ease-out);
+}
+
+.story__step[data-step="white"] {
+  --step-color: var(--accent-white);
+}
+
+.story__step[data-step="pink"] {
+  --step-color: var(--accent-pink);
+}
+
+.story__step[data-step="brown"] {
+  --step-color: var(--accent-brown);
+}
+
+.story__step[data-step="never"] {
+  --step-color: var(--accent);
+}
+
+.story__step.is-active {
+  opacity: 1;
+}
+
+.story__step::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * (var(--site-story-dot) + var(--space-6)));
+  width: var(--site-story-dot);
+  aspect-ratio: 1;
+  border: var(--border-width) solid var(--site-line-strong);
+  border-radius: 50%;
+  background: var(--site-ink);
+  translate: 0 -50%;
+  transition:
+    background var(--site-reveal) var(--ease-out),
+    border-color var(--site-reveal) var(--ease-out),
+    box-shadow var(--site-reveal) var(--ease-out);
+}
+
+.story__step.is-active::before {
+  border-color: var(--step-color);
+  background: var(--step-color);
+  box-shadow: 0 0 0 var(--site-story-halo) color-mix(in srgb, var(--step-color) 25%, transparent);
+}
+
+.story__step h3 {
+  font-size: var(--text-xl);
+}
+
+.story__step p {
+  max-width: 42ch;
+  color: var(--site-text-dim);
+}
+
+/* El contador: las muestras nuevas, en grande, con cifras del mismo ancho
+   (si no, el número bailaría al cambiar). */
+.story__count {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.story__count > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--site-text-dim);
+}
+
+.story__count strong {
+  color: var(--site-text);
+  font: var(--weight-semibold) var(--site-story-count) / 1 var(--site-font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-display);
+}
+
+.story__count-text {
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
+}
+
 /* ---------- Ambientes ---------- */
 
 /* Una tarjeta por grabación (ambients.ts). En ellas el acento es el de los
@@ -1227,6 +1648,92 @@ ul {
   border: var(--border-width) dashed var(--site-line-strong);
   border-radius: var(--radius-pill);
   color: var(--site-text-dim);
+}
+
+/* ---------- Frente a un vídeo o una lista en streaming ---------- */
+
+.compare {
+  width: 100%;
+  margin-top: var(--space-8);
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.compare th,
+.compare td {
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-width) solid var(--site-line);
+  font-weight: var(--weight-regular);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.compare thead th {
+  border-bottom-color: var(--site-line-strong);
+  color: var(--site-text-dim);
+  font-size: var(--text-sm);
+}
+
+.compare tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.compare__what {
+  width: var(--site-compare-label);
+}
+
+.compare tbody .compare__what {
+  color: var(--site-text);
+  font-weight: var(--weight-semibold);
+}
+
+/* La columna de Rumor, encendida de arriba abajo con la luz del color que suena. */
+.compare__rumor,
+.compare td:last-child {
+  background: color-mix(in srgb, var(--accent) 9%, var(--site-glass));
+}
+
+.compare thead .compare__rumor {
+  border-radius: var(--site-radius-big) var(--site-radius-big) 0 0;
+  color: var(--site-text);
+  font-weight: var(--weight-semibold);
+}
+
+.compare tbody tr:last-child td:last-child {
+  border-radius: 0 0 var(--site-radius-big) var(--site-radius-big);
+}
+
+.compare__rumor .brand {
+  --site-icon: var(--site-icon-small);
+}
+
+.compare__cell {
+  color: var(--site-text-dim);
+}
+
+.compare__cell--good {
+  color: var(--site-text);
+}
+
+.compare__cell svg {
+  width: var(--site-compare-icon);
+  height: var(--site-compare-icon);
+  margin-right: var(--space-2);
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.compare__cell--good svg {
+  color: var(--accent);
+}
+
+.compare__cell--bad svg {
+  color: var(--site-text-faint);
 }
 
 /* ---------- Cómo funciona: rejilla de tarjetas («bento») ---------- */
@@ -1768,6 +2275,97 @@ ul {
   color: var(--site-text-dim);
 }
 
+/* ---------- Preguntas ---------- */
+
+/* Dos columnas: el título a la izquierda, quieto mientras se leen las
+   preguntas a la derecha. */
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--space-8) var(--site-story-gap);
+}
+
+.faq__intro {
+  position: sticky;
+  top: calc(var(--site-nav-height) + 2 * var(--site-nav-top) + var(--space-8));
+}
+
+.faq__intro a {
+  color: var(--site-text);
+  text-underline-offset: 0.2em;
+}
+
+.faq__list {
+  max-width: var(--site-faq-max);
+  border-top: var(--border-width) solid var(--site-line);
+}
+
+.faq__item {
+  border-bottom: var(--border-width) solid var(--site-line);
+}
+
+.faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) 0;
+  font: var(--weight-semibold) var(--text-lg) / var(--leading) var(--site-font-display);
+  letter-spacing: var(--tracking-tight);
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq__item summary::-webkit-details-marker {
+  display: none;
+}
+
+/* El «+» gira hasta ser una «×» al abrirse. */
+.faq__item summary svg {
+  flex: none;
+  width: var(--site-button-icon);
+  height: var(--site-button-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  color: var(--site-text-faint);
+  transition:
+    rotate var(--dur-max) var(--ease-out),
+    color var(--dur-max) var(--ease-out);
+}
+
+.faq__item summary:hover svg {
+  color: var(--site-text);
+}
+
+.faq__item[open] summary svg {
+  rotate: 45deg;
+  color: var(--accent);
+}
+
+.faq__item p {
+  max-width: 60ch;
+  padding-bottom: var(--space-5);
+  color: var(--site-text-dim);
+}
+
+/* Se abre deslizando, donde el navegador sabe animar hasta la altura «auto». */
+@supports selector(::details-content) {
+  .faq__item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--site-faq-open) var(--ease-out),
+      content-visibility var(--site-faq-open) allow-discrete;
+  }
+
+  .faq__item[open]::details-content {
+    block-size: auto;
+  }
+}
+
 /* ---------- El reproductor de abajo (dock.ts) ---------- */
 
 /* Una cápsula de cristal, como la barra de arriba, pegada al borde de abajo
@@ -1850,6 +2448,8 @@ ul {
   gap: var(--space-2);
   color: var(--site-text-faint);
   font-size: var(--text-xs);
+  /* Cifras del mismo ancho: el tiempo no baila al cambiar. */
+  font-variant-numeric: tabular-nums;
 }
 
 /* Cinco barritas, de graves a agudos, que laten con el sonido (--bar lo
@@ -1937,25 +2537,73 @@ ul {
   border-top: var(--border-width) solid var(--site-line);
 }
 
+/* Arriba, qué es Rumor y su versión; al lado, tres columnas de enlaces.
+   Abajo, una línea con el autor y la licencia. */
 .footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-6);
+  display: grid;
+  grid-template-columns: minmax(0, var(--site-footer-about)) minmax(0, 1fr);
+  gap: var(--space-8);
   width: min(var(--site-max), 100%);
   margin: 0 auto;
-  padding: var(--space-8) var(--site-gutter);
-  color: var(--site-text-faint);
+  padding: var(--site-footer-top) var(--site-gutter) var(--space-8);
+}
+
+.footer__about {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  color: var(--site-text-dim);
   font-size: var(--text-sm);
 }
 
+.footer__version {
+  color: var(--site-text-faint);
+}
+
+.footer__links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.footer__links h2 {
+  margin-bottom: var(--space-3);
+  color: var(--site-text);
+  font: var(--weight-semibold) var(--text-sm) / var(--leading) var(--font);
+  letter-spacing: normal;
+}
+
+.footer__links ul {
+  display: grid;
+  gap: var(--space-2);
+}
+
 .footer a {
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
   text-decoration: none;
   transition: color var(--dur-max) var(--ease-out);
 }
 
 .footer a:hover {
   color: var(--site-text);
+}
+
+.footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  width: min(var(--site-max), 100%);
+  margin: 0 auto;
+  /* Abajo, sitio para el reproductor: no tapa nada al llegar al final. */
+  padding: var(--space-6) var(--site-gutter) var(--site-dock-room);
+  border-top: var(--border-width) solid var(--site-line);
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
+}
+
+.footer__top {
+  margin-left: auto;
 }
 
 .brand--small {
@@ -2076,9 +2724,21 @@ ul {
   .platform--open {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .guide,
+  .faq,
+  .footer__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .faq__intro {
+    position: static;
+  }
 }
 
-@media (max-width: 760px) {
+/* Con cinco secciones en la barra, los enlaces ya no caben por debajo de
+   unos 900 px: se quitan (siguen en el pie). */
+@media (max-width: 900px) {
   .nav__links {
     display: none;
   }
@@ -2086,6 +2746,12 @@ ul {
   /* Sin los enlaces, los botones de tema e idioma se van a la derecha. */
   .theme-toggle {
     margin-left: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .heading--split {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .beam {
@@ -2191,6 +2857,118 @@ ul {
   .tile--wide,
   .tile--half {
     grid-column: auto;
+  }
+
+  /* La historia en una columna: el dibujo, quieto arriba (bajo la barra) y
+     opaco, y los pasos pasando por debajo de él. */
+  .story__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .story__stage {
+    top: calc(var(--site-nav-height) + 2 * var(--site-nav-top));
+    z-index: 2;
+    grid-column: 1;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: color-mix(in srgb, var(--site-ink) 90%, transparent);
+    backdrop-filter: blur(var(--site-blur));
+    /* Una franja del color del fondo justo encima, en el hueco que queda bajo
+       la barra: sin ella, por ahí asomarían trozos del texto que pasa por debajo. */
+    box-shadow: 0 calc(-1 * var(--site-nav-top)) 0 0 var(--site-ink);
+  }
+
+  .story__steps {
+    grid-row: 2;
+  }
+
+  .story__step {
+    min-height: var(--site-story-step-narrow);
+  }
+
+  /* La comparación, fila a fila: la pregunta arriba y las tres respuestas
+     debajo, una al lado de otra. */
+  .compare,
+  .compare thead,
+  .compare tbody {
+    display: block;
+  }
+
+  .compare__row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .compare th,
+  .compare td {
+    padding: var(--space-3) var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .compare thead .compare__what {
+    display: none;
+  }
+
+  .compare tbody .compare__what {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: var(--space-4) var(--space-2) 0;
+    border-bottom: 0;
+  }
+
+  .compare__cell svg {
+    display: block;
+    margin: 0 0 var(--space-1);
+  }
+
+  /* La descarga, corta: la tarjeta abierta sin los pasos (en el móvil no se
+     instala; ya los verá en el PC) y las demás, una fila cada una. */
+  .platforms {
+    gap: var(--space-2);
+  }
+
+  .platform--open .platform__steps {
+    display: none;
+  }
+
+  .platform:not(.platform--open) {
+    gap: 0;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-card);
+  }
+
+  .platform:not(.platform--open) .platform__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .platform:not(.platform--open) .badge--yours {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .platform:not(.platform--open) h3 {
+    font-size: var(--text-md);
+  }
+
+  /* «Próximamente» en la misma fila que el nombre, y la frase debajo: con
+     `order`, la rejilla los coloca en ese orden aunque en el HTML no lo estén. */
+  .platform:not(.platform--open) .badge--soon {
+    order: 1;
+    grid-column: 2;
+  }
+
+  .platform:not(.platform--open) .platform__meta {
+    order: 2;
+    grid-column: 1 / -1;
+    font-size: var(--text-sm);
+  }
+
+  .footer__links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

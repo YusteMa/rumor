@@ -26,6 +26,10 @@ export interface Player {
   state(): PlayerState;
   /** ¿Ha sonado alguna vez en esta visita? */
   started(): boolean;
+  /** Cuánto ha sonado en esta visita, en milisegundos (sumando cada vez que sonó). */
+  listened(): number;
+  /** Muestras por segundo de cada oído; mientras no se sepa, las 48 000 habituales. */
+  sampleRate(): number;
   /** Play o pausa. */
   toggle(): void;
   /** Que suene este color (o que pare, si ya sonaba ese). */
@@ -52,6 +56,9 @@ export function initPlayer(): Player | null {
   const state: PlayerState = { playing: false, color: "pink" };
   let theme: Theme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
   let started = false;
+  // Lo que ha sonado: lo de las veces anteriores y cuándo empezó la de ahora.
+  let listenedBefore = 0;
+  let playingSince = 0;
   const stateListeners: ((s: PlayerState) => void)[] = [];
   const bandListeners: ((bands: number[]) => void)[] = [];
   const tell = () => stateListeners.forEach((cb) => cb({ ...state }));
@@ -64,6 +71,9 @@ export function initPlayer(): Player | null {
     const data = e.data as { rumorState?: PlayerState; rumorBands?: number[] };
     const next = data.rumorState;
     if (next && (next.playing !== state.playing || next.color !== state.color)) {
+      const now = performance.now();
+      if (next.playing && !state.playing) playingSince = now;
+      if (!next.playing && state.playing) listenedBefore += now - playingSince;
       state.playing = next.playing;
       state.color = next.color;
       if (state.playing) started = true;
@@ -130,9 +140,23 @@ export function initPlayer(): Player | null {
     watchAll();
   });
 
+  // El panel se carga cuando se acerca a la pantalla. Pero desde más abajo
+  // (la historia, los atajos) también se le puede dar al play, así que, cuando
+  // la página ya ha cargado y el navegador está libre, se carga igualmente.
+  const eager = () => {
+    panel.loading = "eager";
+  };
+  addEventListener("load", () => {
+    // Safari no tiene requestIdleCallback: ahí, a los dos segundos.
+    if (typeof requestIdleCallback === "function") requestIdleCallback(eager, { timeout: 4000 });
+    else setTimeout(eager, 2000);
+  });
+
   return {
     state: () => ({ ...state }),
     started: () => started,
+    listened: () => listenedBefore + (state.playing ? performance.now() - playingSince : 0),
+    sampleRate: () => control()?.sampleRate?.() ?? 48_000,
     toggle() {
       const c = control();
       if (c) c.toggle();
@@ -158,6 +182,7 @@ export function initPlayer(): Player | null {
       panel.src = url.pathname + url.search;
       // El panel nuevo arranca parado.
       if (state.playing) {
+        listenedBefore += performance.now() - playingSince;
         state.playing = false;
         tell();
       }

@@ -426,6 +426,37 @@
   --site-dock-bars: 12px;
   --site-dock-bar-anim: 140ms;
   --site-dock-hidden: 160%;
+  /* Lo que se deja libre al final de la página para que el reproductor de
+     abajo no tape el pie. */
+  --site-dock-room: 104px;
+  /* La historia del sonido (story.ts): el hueco entre los pasos y el dibujo,
+     el alto de cada paso (en pantallas anchas y en el móvil), lo que se
+     apagan los pasos que no tocan, el alto de la onda y del espectro, el
+     punto de cada paso en su raíl y el número grande del contador. */
+  --site-story-gap: clamp(32px, 6vw, 96px);
+  --site-story-step: 64vh;
+  --site-story-step-narrow: 54vh;
+  --site-story-dim: 0.3;
+  --site-story-wave: clamp(110px, 17vw, 200px);
+  --site-story-spectrum: clamp(64px, 8.5vw, 104px);
+  --site-story-dot: 11px;
+  --site-story-halo: 4px;
+  --site-story-count: clamp(34px, 5vw, 56px);
+  /* «¿Cuál elijo?»: el alto de cada opción y el punto de color de la respuesta. */
+  --site-chip: 38px;
+  --site-swatch: 12px;
+  --site-answer-rise: 6px;
+  /* La comparación: el ancho de la columna de las preguntas y sus iconos. */
+  --site-compare-label: 26%;
+  --site-compare-icon: 16px;
+  /* Preguntas: hasta dónde llega su columna y lo que tarda una en abrirse. */
+  --site-faq-max: 700px;
+  --site-faq-open: 320ms;
+  /* Las teclas pequeñas de los atajos de la portada. */
+  --site-kbd: 24px;
+  /* El pie: el ancho de su presentación y el hueco de arriba. */
+  --site-footer-about: 320px;
+  --site-footer-top: 64px;
   --tracking-display: -0.03em;
   --leading-display: 1.04;
 

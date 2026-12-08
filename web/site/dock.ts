@@ -54,12 +54,33 @@ export function initDock(player: Player, t: (key: Key) => string): Dock | null {
 
   // ---------- Lo que enseña ----------
 
+  /** Lo que lleva sonando en esta visita, como un reproductor: «3:07» o «1:02:45». */
+  function clock() {
+    const total = Math.floor(player.listened() / 1000);
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = String(total % 60).padStart(2, "0");
+    return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+  }
+
+  /** «Sonando 3:07» (o «En pausa»). Mientras suena, cada segundo. */
+  let ticking = 0;
+  function showStatus() {
+    const playing = player.state().playing;
+    if (status) status.textContent = playing ? `${t("dockPlaying")} ${clock()}` : t("dockPaused");
+    if (playing && !ticking) ticking = window.setInterval(showStatus, 1000);
+    if (!playing && ticking) {
+      clearInterval(ticking);
+      ticking = 0;
+    }
+  }
+
   function render() {
     const s = player.state();
     dock.toggleAttribute("data-playing", s.playing);
     toggle?.setAttribute("aria-label", t(s.playing ? "listenPause" : "dockPlay"));
     if (name) name.textContent = t(NAME[s.color]);
-    if (status) status.textContent = t(s.playing ? "dockPlaying" : "dockPaused");
+    showStatus();
     colors.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dockColor === s.color)));
   }
 
