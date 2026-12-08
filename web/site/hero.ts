@@ -1,19 +1,12 @@
-// La portada y el panel de la web (SPEC §10.2).
+// La luz de la portada (SPEC §10.2).
 //
 // Detrás del titular, las tres barras del icono de Rumor se vuelven haces de
-// luz. El sonido lo pone el panel de verdad, metido en un <iframe> más abajo
-// (web/dist, servido como /panel/): cuando suena, el panel le cuenta a esta
-// página qué color suena y cómo es su espectro (src/api.ts, `toPage`), y los
-// haces le siguen. Cada haz es una parte del sonido:
+// luz. El sonido lo pone el panel de verdad, metido en un <iframe> más abajo:
+// cuando suena, el panel cuenta qué color suena y cómo es su espectro
+// (player.ts lo reparte), y los haces le siguen. Cada haz es una parte del sonido:
 //   marrón → graves (20–250 Hz), rosa → medios (250 Hz–2 kHz), blanco → agudos.
 
-export type Color = "pink" | "brown" | "white";
-
-/** Lo que la portada le da a site.ts. */
-export interface Hero {
-  /** Pone el panel en el idioma de la página (lo recarga). */
-  setLang(lang: "es" | "en"): void;
-}
+import type { Color, Player } from "./player";
 
 // ---------- Bandas del espectro ----------
 
@@ -40,14 +33,10 @@ const STOPPED = 0.45;
 /** Media de unas bandas, en dB. */
 const mean = (bands: number[], idx: number[]) => idx.reduce((s, i) => s + bands[i], 0) / idx.length;
 
-export function initHero(): Hero | null {
-  const frame = document.querySelector<HTMLIFrameElement>("[data-panel]");
+export function initHero(player: Player): void {
   const beams = new Map<Color, HTMLElement>();
   document.querySelectorAll<HTMLElement>("[data-beam]").forEach((el) => beams.set(el.dataset.beam as Color, el));
-  if (!frame || beams.size !== 3) return null;
-  // Desde aquí, `panel` es el <iframe> y TypeScript sabe que no es null
-  // (como pasar de un puntero comprobado a una referencia en C++).
-  const panel: HTMLIFrameElement = frame;
+  if (beams.size !== 3) return;
   const root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -62,25 +51,22 @@ export function initHero(): Hero | null {
   const shown: Record<Color, number> = { brown: STOPPED, pink: STOPPED, white: STOPPED };
   let lastBands = 0;
 
-  addEventListener("message", (e: MessageEvent) => {
-    // Solo se escucha al propio panel: mismo sitio y el mismo <iframe>.
-    if (e.origin !== location.origin || e.source !== panel.contentWindow) return;
-    const data = e.data as { rumorState?: { playing: boolean; color: Color }; rumorBands?: number[] };
-    if (data.rumorState) {
-      playing = data.rumorState.playing;
-      color = data.rumorState.color;
-      showState();
+  player.onState((s) => {
+    playing = s.playing;
+    color = s.color;
+    showState();
+    start();
+  });
+
+  player.onBands((bands) => {
+    if (bands.length !== BANDS) return;
+    for (const c of COLORS) {
+      raw[c] = mean(bands, RANGES[c]);
+      // La media lenta: el ruido es constante, así que lo que se ve es
+      // cuánto se aparta cada medida de lo normal (el «pulso»).
+      avg[c] = lastBands ? avg[c] + (raw[c] - avg[c]) * 0.05 : raw[c];
     }
-    if (Array.isArray(data.rumorBands) && data.rumorBands.length === BANDS) {
-      const bands = data.rumorBands;
-      for (const c of COLORS) {
-        raw[c] = mean(bands, RANGES[c]);
-        // La media lenta: el ruido es constante, así que lo que se ve es
-        // cuánto se aparta cada medida de lo normal (el «pulso»).
-        avg[c] = lastBands ? avg[c] + (raw[c] - avg[c]) * 0.05 : raw[c];
-      }
-      lastBands = performance.now();
-    }
+    lastBands = performance.now();
     start();
   });
 
@@ -131,62 +117,7 @@ export function initHero(): Hero | null {
     }
   }
 
-  // ---------- El tamaño del panel ----------
-
-  // El <iframe> no sabe lo que mide su contenido. Como es del mismo sitio, la
-  // página puede mirar dentro y ajustarlo a la altura real del panel, también
-  // cuando cambia (por ejemplo, al abrir la pestaña de ambientes).
-  //
-  // No vale `body.scrollHeight`: el panel (src/styles/panel.css) ocupa el
-  // 100 % de su ventana y recorta lo que sobra, así que siempre mediría lo
-  // mismo que el <iframe>. Lo que cuenta es dónde acaba su último bloque.
-  let sizer: ResizeObserver | null = null;
-  let watcher: MutationObserver | null = null;
-
-  /** Lo que mide el contenido del panel: hasta el final de su último bloque, más el margen de abajo. */
-  function contentHeight(main: HTMLElement): number {
-    const top = main.getBoundingClientRect().top;
-    let bottom = 0;
-    for (const child of main.children) bottom = Math.max(bottom, child.getBoundingClientRect().bottom - top);
-    return Math.ceil(bottom + parseFloat(getComputedStyle(main).paddingBottom));
-  }
-
-  panel.addEventListener("load", () => {
-    sizer?.disconnect();
-    watcher?.disconnect();
-    const main = panel.contentDocument?.querySelector<HTMLElement>(".panel");
-    if (!main) return;
-    const fit = () => {
-      panel.style.height = `${contentHeight(main)}px`;
-    };
-    // Se vigila cada bloque: si uno crece, encoge, aparece o se oculta, se vuelve a medir.
-    sizer = new ResizeObserver(fit);
-    const watchAll = () => {
-      sizer?.disconnect();
-      for (const child of main.children) sizer?.observe(child);
-      fit();
-    };
-    // Y si el panel añade o quita bloques, se vigilan los nuevos.
-    watcher = new MutationObserver(watchAll);
-    watcher.observe(main, { childList: true });
-    watchAll();
-  });
-
   reduced.addEventListener("change", start);
   // Un primer fotograma: pone los haces en su nivel de reposo.
   start();
-
-  return {
-    setLang(lang) {
-      // El panel elige su idioma al arrancar (`?lang=`): para cambiarlo se recarga.
-      // La primera vez no tiene src todavía: se toma la dirección de data-src.
-      const url = new URL(panel.getAttribute("src") ?? panel.dataset.src ?? "/panel/index.html", location.href);
-      if (panel.hasAttribute("src") && url.searchParams.get("lang") === lang) return;
-      url.searchParams.set("lang", lang);
-      panel.src = url.pathname + url.search;
-      playing = false;
-      showState();
-      start();
-    },
-  };
 }

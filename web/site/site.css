@@ -14,7 +14,7 @@ html {
   /* Al saltar a una sección, que no quede debajo de la barra de arriba. */
   scroll-padding-top: calc(var(--site-nav-height) + 2 * var(--site-nav-top));
   background: var(--site-ink);
-  color-scheme: dark;
+  color-scheme: var(--site-scheme);
 }
 
 body {
@@ -71,6 +71,17 @@ ul {
   list-style: none;
 }
 
+/* `hidden` siempre esconde, aunque la regla del elemento diga otro
+   `display` (los botones son inline-flex). */
+[hidden] {
+  display: none !important;
+}
+
+/* Textos que cambian con el ancho: con el escritorio dibujado y sin él (móvil). */
+.only-narrow {
+  display: none;
+}
+
 /* Enlace para saltar la barra con el teclado: solo se ve al enfocarlo. */
 .skip {
   position: absolute;
@@ -78,8 +89,8 @@ ul {
   top: calc(-2 * var(--site-nav-height));
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
-  background: var(--site-light);
-  color: var(--site-on-light);
+  background: var(--site-primary);
+  color: var(--site-on-primary);
   z-index: 20;
 }
 
@@ -151,16 +162,17 @@ ul {
   background: var(--site-glass-strong);
 }
 
-/* El botón principal: claro sobre el grafito, como el de Raycast. */
+/* El botón principal: claro sobre el grafito, como el de Raycast (y oscuro
+   en el tema claro: --site-primary). */
 .button--light {
   border-color: transparent;
-  background: var(--site-light);
-  color: var(--site-on-light);
+  background: var(--site-primary);
+  color: var(--site-on-primary);
   box-shadow: 0 0 0 0 transparent;
 }
 
 .button--light:hover {
-  background: var(--site-light-hover);
+  background: var(--site-primary-hover);
   transform: translateY(-1px);
   box-shadow: var(--site-shadow-button);
 }
@@ -175,6 +187,32 @@ ul {
   width: var(--site-button-icon);
   height: var(--site-button-icon);
   fill: currentColor;
+}
+
+/* Iconos de trazo, como el monitor de «Envíalo a tu PC». */
+.button__icon--line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Play y pausa van en el mismo icono: se ve uno u otro según suene. */
+.icon-pause {
+  display: none;
+}
+
+[data-on] .icon-play,
+[aria-pressed="true"] .icon-play,
+.dock[data-playing] .icon-play {
+  display: none;
+}
+
+[data-on] .icon-pause,
+[aria-pressed="true"] .icon-pause,
+.dock[data-playing] .icon-pause {
+  display: inline;
 }
 
 /* ---------- La barra de arriba: una cápsula de cristal ---------- */
@@ -234,6 +272,37 @@ ul {
 .lang:hover {
   background: var(--site-glass);
   color: var(--site-text);
+}
+
+/* El botón del tema: un sol en el tema oscuro (lleva al claro) y una luna
+   en el claro. */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+}
+
+.theme-toggle svg {
+  width: var(--site-button-icon);
+  height: var(--site-button-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:root[data-theme="light"] .icon-sun,
+:root:not([data-theme="light"]) .icon-moon {
+  display: none;
+}
+
+/* Al cambiar de tema todo cambia a la vez (site.ts): sin esto, unas cosas
+   se fundirían en segundos y otras saltarían. */
+.theme-switch,
+.theme-switch *,
+.theme-switch *::before,
+.theme-switch *::after {
+  transition: none !important;
 }
 
 /* ---------- Portada ---------- */
@@ -419,7 +488,7 @@ ul {
    elemento es el resplandor (desenfocado) y ::after, el tubo de luz nítido. */
 .beam {
   --off: 0px;
-  --color: var(--icon-bar-pink);
+  --color: var(--accent-pink);
   --level: calc(var(--site-beam-rest) + (1 - var(--site-beam-rest)) * var(--beam-level, 0));
   position: absolute;
   top: 44%;
@@ -466,17 +535,17 @@ ul {
 
 .beam--pink {
   --off: calc(-1 * var(--site-beam-gap));
-  --color: var(--icon-bar-pink);
+  --color: var(--accent-pink);
 }
 
 .beam--brown {
-  --color: var(--icon-bar-brown);
+  --color: var(--accent-brown);
   animation-delay: var(--site-stagger), calc(var(--site-beam-drift) * -0.3);
 }
 
 .beam--white {
   --off: var(--site-beam-gap);
-  --color: var(--icon-bar-white);
+  --color: var(--accent-white);
   animation-delay: calc(2 * var(--site-stagger)), calc(var(--site-beam-drift) * -0.65);
 }
 
@@ -608,19 +677,19 @@ ul {
     linear-gradient(
       var(--site-wall-angle),
       transparent 34%,
-      color-mix(in srgb, var(--icon-bar-pink) 75%, transparent) 39% 44%,
+      color-mix(in srgb, var(--accent-pink) 75%, transparent) 39% 44%,
       transparent 49%
     ),
     linear-gradient(
       var(--site-wall-angle),
       transparent 47%,
-      color-mix(in srgb, var(--icon-bar-brown) 75%, transparent) 52% 57%,
+      color-mix(in srgb, var(--accent-brown) 75%, transparent) 52% 57%,
       transparent 62%
     ),
     linear-gradient(
       var(--site-wall-angle),
       transparent 60%,
-      color-mix(in srgb, var(--icon-bar-white) 65%, transparent) 65% 69%,
+      color-mix(in srgb, var(--accent-white) 65%, transparent) 65% 69%,
       transparent 74%
     );
   filter: blur(var(--site-wall-blur));
@@ -684,7 +753,8 @@ ul {
   overflow: hidden;
   border: var(--border-width) solid var(--site-line-strong);
   border-radius: var(--radius-card);
-  background: var(--icon-tile);
+  /* El fondo del propio panel (--bg sigue al tema), por si asoma al cargar. */
+  background: var(--bg);
   box-shadow: var(--site-shadow-panel);
 }
 
@@ -693,7 +763,7 @@ ul {
   width: 100%;
   height: var(--site-panel-height);
   border: 0;
-  color-scheme: dark;
+  color-scheme: var(--site-scheme);
 }
 
 /* El panel sube desde la bandeja como en Windows, justo cuando el monitor
@@ -911,6 +981,23 @@ ul {
   --bar: var(--site-tray-bar-4);
 }
 
+/* En el móvil, debajo del panel: dónde vive Rumor en Windows, con el icono
+   de la bandeja (el mismo de arriba, que se mueve cuando suena). */
+.tray-note {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: fit-content;
+  margin: var(--space-6) auto 0;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--radius-pill);
+  background: var(--site-glass);
+  color: var(--site-text-dim);
+  font-size: var(--text-sm);
+}
+
 /* ---------- Secciones ---------- */
 
 .section {
@@ -929,9 +1016,11 @@ ul {
 }
 
 .noise-card {
-  --color: var(--icon-bar-pink);
+  --color: var(--accent-pink);
   position: relative;
   display: grid;
+  /* Todo arriba: si una tarjeta tiene menos texto, le sobra hueco abajo. */
+  align-content: start;
   gap: var(--space-2);
   padding: var(--site-card-pad);
   overflow: hidden;
@@ -945,11 +1034,11 @@ ul {
 }
 
 .noise-card[data-noise-card="brown"] {
-  --color: var(--icon-bar-brown);
+  --color: var(--accent-brown);
 }
 
 .noise-card[data-noise-card="white"] {
-  --color: var(--icon-bar-white);
+  --color: var(--accent-white);
 }
 
 /* La luz de su color, arriba. Al pasar por encima (o si es el que suena en el
@@ -1003,6 +1092,56 @@ ul {
 
 .noise-card p:last-child {
   color: var(--site-text-dim);
+}
+
+/* Escuchar este color (colors.ts). El botón cubre toda la tarjeta (así
+   se puede tocar en cualquier parte) y se ve como un círculo de su color
+   en la esquina; lleno mientras suena. */
+.noise-card__play {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.noise-card__play:focus-visible {
+  outline: none;
+}
+
+.noise-card__icon {
+  position: absolute;
+  top: var(--site-card-pad);
+  right: var(--site-card-pad);
+  width: var(--site-card-play);
+  height: var(--site-card-play);
+  padding: var(--space-3);
+  border: var(--border-width) solid color-mix(in srgb, var(--color) 45%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color) 14%, transparent);
+  fill: var(--color);
+  transition:
+    background var(--dur-max) var(--ease-out),
+    fill var(--dur-max) var(--ease-out),
+    transform var(--dur-max) var(--ease-out);
+}
+
+.noise-card__play:hover .noise-card__icon {
+  transform: scale(1.06);
+}
+
+.noise-card__play:focus-visible .noise-card__icon {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.noise-card__play[aria-pressed="true"] .noise-card__icon {
+  background: var(--color);
+  fill: var(--site-on-light);
 }
 
 /* ---------- Ambientes ---------- */
@@ -1414,16 +1553,16 @@ ul {
 }
 
 .code .k {
-  color: var(--icon-bar-pink);
+  color: var(--accent-pink);
 }
 
 .code .f,
 .code .t {
-  color: var(--icon-bar-white);
+  color: var(--accent-white);
 }
 
 .code .n {
-  color: var(--icon-bar-brown);
+  color: var(--accent-brown);
 }
 
 /* ---------- ¿Dónde lo quieres? ---------- */
@@ -1455,7 +1594,7 @@ ul {
 }
 
 /* La del visitante: más grande, con luz del color que suena y sus pasos. */
-.platform--yours {
+.platform--open {
   grid-column: 1 / -1;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   padding: calc(var(--site-card-pad) * 1.5);
@@ -1465,7 +1604,7 @@ ul {
     var(--site-glass);
 }
 
-.platform--yours h3 {
+.platform--open h3 {
   font-size: var(--site-h2);
 }
 
@@ -1501,7 +1640,7 @@ ul {
   counter-reset: step;
 }
 
-.platform--yours .platform__steps {
+.platform--open .platform__steps {
   display: grid;
   align-content: start;
   gap: var(--space-5);
@@ -1555,6 +1694,15 @@ ul {
   color: var(--site-text);
 }
 
+/* Dentro del aviso, los colores del tema oscuro: es azul en los dos temas. */
+.smartscreen {
+  --site-text: var(--site-smartscreen-text);
+  --site-line: var(--site-smartscreen-line);
+  --site-line-strong: var(--site-smartscreen-line);
+  --site-glass-strong: var(--site-smartscreen-line);
+  color: var(--site-text);
+}
+
 .smartscreen__title {
   font: var(--weight-semibold) var(--text-md) / 1.2 var(--font-display);
 }
@@ -1600,13 +1748,175 @@ ul {
 }
 
 .badge--yours {
-  background: var(--site-light);
-  color: var(--site-on-light);
+  background: var(--site-primary);
+  color: var(--site-on-primary);
 }
 
 .badge--soon {
   background: var(--site-glass-strong);
   color: var(--site-text-dim);
+}
+
+/* ---------- El reproductor de abajo (dock.ts) ---------- */
+
+/* Una cápsula de cristal, como la barra de arriba, pegada al borde de abajo
+   (respetando la barra de gestos del móvil). Escondida, espera debajo de la
+   pantalla; al aparecer, sube. */
+.dock {
+  position: fixed;
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(var(--site-dock-width), calc(100% - 2 * var(--site-gutter)));
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--site-ink) 72%, transparent);
+  backdrop-filter: blur(var(--site-blur)) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 var(--site-glass),
+    var(--site-shadow-panel);
+  opacity: 0;
+  transform: translate(-50%, var(--site-dock-hidden));
+  transition:
+    transform var(--site-reveal) var(--ease-out),
+    opacity var(--site-reveal) var(--ease-out);
+}
+
+.dock[data-shown] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* El play: un círculo del color que suena, como el del panel. */
+.dock__play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--site-dock-play);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--site-on-light);
+  cursor: pointer;
+  transition:
+    background var(--dur-accent) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+
+.dock__play:active {
+  transform: scale(0.94);
+}
+
+.dock__play svg {
+  width: var(--site-button-icon);
+  fill: currentColor;
+}
+
+.dock__info {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  line-height: 1.2;
+}
+
+.dock__info strong {
+  overflow: hidden;
+  font: var(--weight-semibold) var(--text-sm) / 1.2 var(--site-font-display);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dock__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--site-text-faint);
+  font-size: var(--text-xs);
+}
+
+/* Cinco barritas, de graves a agudos, que laten con el sonido (--bar lo
+   pone dock.ts); en pausa, bajas y quietas. */
+.dock__bars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--site-dock-bars);
+}
+
+.dock__bars > i {
+  width: var(--site-dock-bar);
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transform: scaleY(var(--bar, 0.5));
+  transition: transform var(--site-dock-bar-anim) linear;
+}
+
+.dock:not([data-playing]) .dock__bars > i {
+  transform: scaleY(0.25);
+  background: var(--site-text-faint);
+}
+
+/* Los tres colores: un punto de cada uno; el que suena, con un anillo. */
+.dock__colors {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+.dock__colors button {
+  --dot: var(--accent-pink);
+  width: var(--site-dock-dot);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 0 transparent;
+  cursor: pointer;
+  transition: box-shadow var(--dur-max) var(--ease-out);
+}
+
+.dock__colors [data-dock-color="brown"] {
+  --dot: var(--accent-brown);
+}
+
+.dock__colors [data-dock-color="white"] {
+  --dot: var(--accent-white);
+}
+
+.dock__colors [aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--site-ink),
+    0 0 0 4px var(--dot);
+}
+
+/* ---------- Aparecer al bajar (reveal.ts) ---------- */
+
+/* El mismo gesto que la entrada de la portada: suben un poco y se enfocan.
+   Solo con JavaScript (data-reveal); reveal.ts quita las clases al acabar. */
+:root[data-reveal] .reveal {
+  opacity: 0;
+  filter: blur(var(--site-rise-blur));
+  transform: translateY(var(--site-rise));
+}
+
+:root[data-reveal] .reveal.is-in {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity var(--site-reveal) var(--ease-out),
+    filter var(--site-reveal) var(--ease-out),
+    transform var(--site-reveal) var(--ease-out);
+  transition-delay: calc(var(--reveal-order, 0) * var(--site-stagger));
 }
 
 /* ---------- Pie ---------- */
@@ -1643,62 +1953,63 @@ ul {
   font-size: var(--text-sm);
 }
 
-/* ---------- La luz que sigue al ratón ---------- */
+/* ---------- La luz que sigue al ratón (o al scroll) ---------- */
 
 /* Al pasar el ratón por una tarjeta, una luz del color que suena la sigue
    por dentro y enciende el borde a su paso. features.ts solo apunta dónde
-   está el ratón (--spot-x, --spot-y); el dibujo es esto. Solo con ratón:
-   en una pantalla táctil no hay nada que seguir. */
+   está el ratón (--spot-x, --spot-y); el dibujo es esto. En una pantalla
+   táctil no hay ratón: se enciende la tarjeta que pasa por el centro de la
+   pantalla (data-lit), con la luz en su centro. */
+.tile,
+.platform {
+  position: relative;
+  isolation: isolate;
+}
+
+/* La luz de dentro, detrás del texto (z-index -1 dentro de la tarjeta). */
+.tile::before,
+.platform::before,
+.ambient-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--site-spot) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, var(--accent) var(--site-spot-fill), transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--dur-breathe) var(--ease-out);
+  pointer-events: none;
+}
+
+/* El borde: la misma luz, pero la máscara solo deja ver la línea del
+   borde (todo menos el interior: «exclude»). */
+.tile::after,
+.platform::after,
+.noise-card::after,
+.ambient-card::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--border-width));
+  padding: var(--border-width);
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--site-spot) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, var(--accent) var(--site-spot-ring), transparent),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+  opacity: 0;
+  transition: opacity var(--dur-breathe) var(--ease-out);
+  pointer-events: none;
+}
+
 @media (hover: hover) {
-  .tile,
-  .platform {
-    position: relative;
-    isolation: isolate;
-  }
-
-  /* La luz de dentro, detrás del texto (z-index -1 dentro de la tarjeta). */
-  .tile::before,
-  .platform::before,
-  .ambient-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: radial-gradient(
-      var(--site-spot) circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      color-mix(in srgb, var(--accent) var(--site-spot-fill), transparent),
-      transparent 70%
-    );
-    opacity: 0;
-    transition: opacity var(--dur-breathe) var(--ease-out);
-    pointer-events: none;
-  }
-
-  /* El borde: la misma luz, pero la máscara solo deja ver la línea del
-     borde (todo menos el interior: «exclude»). */
-  .tile::after,
-  .platform::after,
-  .noise-card::after,
-  .ambient-card::after {
-    content: "";
-    position: absolute;
-    inset: calc(-1 * var(--border-width));
-    padding: var(--border-width);
-    border-radius: inherit;
-    background: radial-gradient(
-      var(--site-spot) circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      color-mix(in srgb, var(--accent) var(--site-spot-ring), transparent),
-      transparent 70%
-    );
-    mask:
-      linear-gradient(black 0 0) content-box exclude,
-      linear-gradient(black 0 0);
-    opacity: 0;
-    transition: opacity var(--dur-breathe) var(--ease-out);
-    pointer-events: none;
-  }
-
   .tile:hover::before,
   .tile:hover::after,
   .platform:hover::before,
@@ -1709,6 +2020,19 @@ ul {
     opacity: 1;
     transition-duration: var(--dur-max);
   }
+}
+
+/* En el móvil la luz entra más despacio: acompaña al scroll, no al dedo. */
+.tile[data-lit]::before,
+.tile[data-lit]::after,
+.platform[data-lit]::before,
+.platform[data-lit]::after,
+.ambient-card[data-lit]::before,
+.ambient-card[data-lit]::after,
+.noise-card[data-lit]::before,
+.noise-card[data-lit]::after {
+  opacity: 1;
+  transition-duration: var(--site-reveal);
 }
 
 /* ---------- Pantallas estrechas ---------- */
@@ -1738,20 +2062,8 @@ ul {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .platform--yours {
+  .platform--open {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 600px) {
-  .bento {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .tile,
-  .tile--wide,
-  .tile--half {
-    grid-column: auto;
   }
 }
 
@@ -1760,7 +2072,8 @@ ul {
     display: none;
   }
 
-  .lang {
+  /* Sin los enlaces, los botones de tema e idioma se van a la derecha. */
+  .theme-toggle {
     margin-left: auto;
   }
 
@@ -1770,21 +2083,48 @@ ul {
   }
 }
 
-/* En el móvil el escritorio no cabe: el panel va solo, centrado, encima de
-   una barra de tareas sin iconos. */
+/* ---------- El móvil ---------- */
+
 @media (max-width: 640px) {
-  .monitor {
-    padding: var(--site-bezel-small);
-    border-radius: calc(var(--site-screen-radius) + var(--site-bezel-small));
+  .only-wide {
+    display: none;
   }
 
-  .monitor::before {
-    top: calc((var(--site-bezel-small) - var(--site-camera)) / 2);
+  .only-narrow {
+    display: inline;
+  }
+
+  /* El panel, solo: en un móvil el escritorio dibujado no cabe y se quedaba
+     en un marco que no enseñaba nada (Mario, 2026-12-08). Sin monitor, sin
+     barra de tareas y a su tamaño, con la luz del color que suena debajo.
+     Dónde vive en Windows lo cuenta la nota de la bandeja (.tray-note). */
+  .monitor {
+    margin-top: var(--space-6);
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .monitor::before,
+  .desk::before,
+  .desk::after,
+  .desk__icons,
+  .taskbar {
+    display: none;
+  }
+
+  /* Sin la inclinación del monitor: aquí no hay monitor que enderezar. */
+  @supports (animation-timeline: view()) {
+    .monitor {
+      animation: none;
+    }
   }
 
   .desk {
     height: auto;
-    padding: var(--space-5) var(--space-3) calc(var(--site-taskbar) + var(--space-5));
+    overflow: visible;
+    background: none;
   }
 
   .desk__panel {
@@ -1794,13 +2134,52 @@ ul {
     width: 100%;
     max-width: var(--site-panel-width);
     margin: 0 auto;
-    /* En el móvil no hay pantalla que imitar: el panel, a su tamaño. */
     scale: none;
+    box-shadow:
+      var(--site-shadow-panel),
+      0 40px 100px -30px color-mix(in srgb, var(--accent) 55%, transparent);
+    transition: box-shadow var(--dur-breathe) var(--ease-out);
   }
 
-  .taskbar__apps,
-  .desk__icons {
+  .tray-note {
+    display: flex;
+  }
+
+  /* Las filas de tarjetas se deslizan de lado: cada tarjeta casi del ancho
+     de la pantalla, y la siguiente asoma para que se vea que hay más. Así
+     la página pasa de unas diez pantallas a la mitad. Llegan hasta el borde
+     de la pantalla (márgenes negativos) y se paran en cada tarjeta. */
+  .noise-cards,
+  .ambient-cards,
+  .bento {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(var(--site-carousel-card), var(--site-carousel-max));
+    margin-inline: calc(-1 * var(--site-gutter));
+    padding: 0 var(--site-gutter) var(--space-2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--site-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .noise-cards::-webkit-scrollbar,
+  .ambient-cards::-webkit-scrollbar,
+  .bento::-webkit-scrollbar {
     display: none;
+  }
+
+  .noise-cards > *,
+  .ambient-cards > *,
+  .bento > * {
+    scroll-snap-align: start;
+  }
+
+  .tile,
+  .tile--wide,
+  .tile--half {
+    grid-column: auto;
   }
 }
 

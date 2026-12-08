@@ -254,6 +254,16 @@
   --site-on-light: #1d1b21;
   --site-light: #f6f3f5;
   --site-light-hover: #ffffff;
+  /* El botón principal: claro en el tema oscuro, oscuro en el claro (ver
+     más abajo). --site-light sigue siendo claro en los dos: es la luz de los
+     relámpagos y del centro de los haces. */
+  --site-primary: var(--site-light);
+  --site-primary-hover: var(--site-light-hover);
+  --site-on-primary: var(--site-on-light);
+  --site-scheme: dark;
+  /* El aviso de SmartScreen es azul oscuro en los dos temas, como en Windows. */
+  --site-smartscreen-text: #f6f3f5;
+  --site-smartscreen-line: color-mix(in srgb, white 20%, transparent);
   --site-max: 1120px;
   --site-gutter: 20px;
   --site-section-gap: clamp(96px, 13vw, 168px);
@@ -301,8 +311,9 @@
   --icon-bar-pink: #e8899f;
   --icon-bar-brown: #e5a05e;
   --icon-bar-white: #afbacb;
-  /* El logo de la web cambia con el tema (en oscuro, ver más abajo): en claro
-     es el de la app, tesela oscura con barras claras. */
+  /* El logo de la web es el icono de la app, tesela oscura con barras
+     claras, en los dos temas (Mario, 2026-12-08: la tesela clara del tema
+     oscuro no le gustaba). */
   --logo-tile: var(--icon-tile);
   --logo-line: var(--icon-tile-line);
   --logo-bar-pink: var(--icon-bar-pink);
@@ -400,6 +411,21 @@
      titular de la portada se agranda hasta que sus mayúsculas midan esto (en
      em), lo mismo que en Segoe UI Variable Display. */
   --site-display-cap: 0.7;
+  /* El móvil (2026-12-08): las tarjetas en filas que se deslizan de lado,
+     cada una casi del ancho de la pantalla, para que asome la siguiente. */
+  --site-carousel-card: 84%;
+  --site-carousel-max: 340px;
+  /* El botón de escuchar de cada color, en su esquina. */
+  --site-card-play: 40px;
+  /* El reproductor de abajo (dock.ts): su ancho, su botón, los puntos de
+     color y las cinco barritas que se mueven con el sonido. */
+  --site-dock-width: 420px;
+  --site-dock-play: 40px;
+  --site-dock-dot: 22px;
+  --site-dock-bar: 3px;
+  --site-dock-bars: 12px;
+  --site-dock-bar-anim: 140ms;
+  --site-dock-hidden: 160%;
   --tracking-display: -0.03em;
   --leading-display: 1.04;
 
@@ -474,12 +500,6 @@
     --chart-shine-mid: rgb(255 255 255 / 0.03);
     --chart-shine-shade: rgb(0 0 0 / 0.18);
     --chart-floor: rgb(0 0 0 / 0.4);
-    /* Logo de la web en tema oscuro: tesela clara, barras en sus tonos fuertes. */
-    --logo-tile: #f2ece9;
-    --logo-line: #ffffff;
-    --logo-bar-pink: #c7647f;
-    --logo-bar-brown: #b5733d;
-    --logo-bar-white: #76859a;
     color-scheme: dark;
   }
 }
@@ -523,12 +543,33 @@
   --chart-shine-mid: rgb(255 255 255 / 0.03);
   --chart-shine-shade: rgb(0 0 0 / 0.18);
   --chart-floor: rgb(0 0 0 / 0.4);
-  --logo-tile: #f2ece9;
-  --logo-line: #ffffff;
-  --logo-bar-pink: #c7647f;
-  --logo-bar-brown: #b5733d;
-  --logo-bar-white: #76859a;
   color-scheme: dark;
+}
+
+/* La web de Rumor en tema claro (Mario, 2026-12-08: vuelve el tema claro,
+   con su botón). El mismo estilo con luz, pasado a un gris perla del mismo
+   tono que el grafito: las tarjetas son cristal blanco, las líneas y el
+   texto, del grafito. Los tonos derivados (--site-ink-raised…) se
+   recalculan solos a partir de --site-ink; aquí van solo los que cambian
+   de receta. */
+:root[data-theme="light"] {
+  --site-ink: #f2f0f3;
+  --site-ink-raised: color-mix(in srgb, var(--site-ink), white 70%);
+  --site-ink-deep: color-mix(in srgb, var(--site-ink), #2a2430 8%);
+  --site-glass: color-mix(in srgb, white 60%, transparent);
+  --site-glass-strong: color-mix(in srgb, white 85%, transparent);
+  --site-line: color-mix(in srgb, #2a2430 10%, transparent);
+  --site-line-strong: color-mix(in srgb, #2a2430 18%, transparent);
+  --site-text: #1d1b21;
+  --site-text-dim: #57525e;
+  --site-text-faint: #736e7a;
+  --site-primary: #1d1b21;
+  --site-primary-hover: #0f0e11;
+  --site-on-primary: #f6f3f5;
+  --site-shadow-panel: 0 30px 80px -24px rgb(42 36 48 / 0.25), 0 0 0 1px rgb(42 36 48 / 0.06);
+  --site-shadow-deep: rgb(42 36 48 / 0.2);
+  --site-spot-fill: 14%;
+  --site-scheme: light;
 }
 
 /* The accent follows the selected noise. */
