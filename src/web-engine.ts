@@ -22,6 +22,19 @@ export interface WebEngine {
   connect(backend: Backend): void;
 }
 
+/**
+ * Los mandos que el panel deja en `window.rumorControl` cuando está metido en
+ * una página del mismo sitio (ver `connect`).
+ */
+export interface RumorControl {
+  /** Play o pausa. */
+  toggle(): void;
+  /** Que suene este color: si ya sonaba otro, cambia; si estaba parado, arranca. */
+  playColor(color: Color): void;
+  /** Muestras por segundo de cada oído (las de la tarjeta de sonido), o `null` si aún no ha sonado. */
+  sampleRate(): number | null;
+}
+
 /** Lo que sale en la pantalla de bloqueo y en los controles multimedia del sistema. */
 export interface WebEngineOptions {
   title?: string;
@@ -138,11 +151,16 @@ export function createWebEngine(options: WebEngineOptions = {}): WebEngine {
   addEventListener("pointerdown", () => void context?.resume());
 
   const host = parent !== window ? parent : null;
-  const publish = (s: PanelState) =>
+  // El último estado que se le contó a la página: los mandos directos
+  // (`connect`) lo necesitan al momento, sin esperar a `getState`.
+  let current: PanelState | null = null;
+  const publish = (s: PanelState) => {
+    current = s;
     host?.postMessage(
       { rumorState: { playing: s.playing, color: s.color, volume: s.volume, study: s.study?.run ?? null } },
       location.origin,
     );
+  };
 
   return {
     setPlaying(next) {
@@ -166,6 +184,22 @@ export function createWebEngine(options: WebEngineOptions = {}): WebEngine {
     publish,
     connect(backend) {
       if (!host) return;
+      // Mandos directos para la página de alrededor (la web de Rumor: el
+      // botón «Escúchalo ya», el reproductor de abajo y las tarjetas de los
+      // colores). Como es del mismo sitio, los llama como funciones normales
+      // dentro de su propio clic, y así el sonido arranca dentro del toque,
+      // que es lo único que deja iOS. Un postMessage llegaría después, fuera
+      // del toque. Las funciones de `backend` son `async`, pero llegan sin
+      // esperar a nada hasta `emit`, que es quien arranca el <audio>.
+      const control: RumorControl = {
+        toggle: () => void backend.toggle(),
+        playColor(color) {
+          if (current?.color !== color || current.ambient) void backend.setColor(color);
+          if (!current?.playing) void backend.toggle();
+        },
+        sampleRate: () => context?.sampleRate ?? null,
+      };
+      (window as Window & { rumorControl?: RumorControl }).rumorControl = control;
       addEventListener("message", async (e) => {
         if (e.origin !== location.origin || e.source !== host) return;
         const command = e.data?.rumorCommand;

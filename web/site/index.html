@@ -10,7 +10,7 @@
       name="description"
       content="Rumor genera ruido rosa, marrón y blanco en tiempo real: nunca en bucle, sin anuncios y sin cuenta. Con cronómetro y Pomodoro para estudiar. Gratis y de código abierto."
     />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#24212a" />
     <meta property="og:title" content="Rumor · Ruido para concentrarte, calculado en directo" />
     <meta property="og:description" content="Ruido rosa, marrón y blanco que nunca se repite. Gratis, sin anuncios y de código abierto." />
@@ -18,6 +18,8 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" href="/icon.png" />
     <link rel="apple-touch-icon" href="/icon.png" />
+    <!-- El tema, antes de pintar (si no, parpadearía): public/theme.js. -->
+    <script src="/theme.js"></script>
     <script type="module" src="./site.ts"></script>
   </head>
   <body>
@@ -33,9 +35,20 @@
         <nav class="nav__links" aria-label="Secciones" data-i18n-aria="navLabel">
           <a href="#panel" data-i18n="navPanel">Pruébalo</a>
           <a href="#colores" data-i18n="navColors">Los colores</a>
-          <a href="#ambientes" data-i18n="navAmbients">Ambientes</a>
+          <a href="#historia" data-i18n="navStory">El sonido</a>
           <a href="#como-funciona" data-i18n="navHow">Cómo funciona</a>
+          <a href="#preguntas" data-i18n="navFaq">Preguntas</a>
         </nav>
+        <!-- El tema: el sol en oscuro (pasa a claro) y la luna en claro. -->
+        <button class="lang theme-toggle" type="button" data-theme-toggle aria-label="Cambiar al tema claro">
+          <svg viewBox="0 0 16 16" aria-hidden="true">
+            <g class="icon-sun">
+              <circle cx="8" cy="8" r="3" />
+              <path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.05 3.05l1.13 1.13M11.82 11.82l1.13 1.13M3.05 12.95l1.13-1.13M11.82 4.18l1.13-1.13" />
+            </g>
+            <path class="icon-moon" d="M13.5 9.7A5.7 5.7 0 1 1 6.3 2.5a4.5 4.5 0 0 0 7.2 7.2z" />
+          </svg>
+        </button>
         <button class="lang" type="button" data-lang-toggle aria-label="Read in English">EN</button>
         <a class="button button--light button--small" href="#descargar" data-i18n="navDownload">Descargar</a>
       </div>
@@ -64,8 +77,30 @@
               </svg>
               <span data-i18n="ctaWindows">Descargar para Windows</span>
             </a>
+            <!-- Escuchar aquí mismo: manda al panel de más abajo (player.ts). En
+                 el móvil es el botón principal; site.ts decide cuáles se ven. -->
+            <button class="button" type="button" data-listen hidden>
+              <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path class="icon-play" d="M4.5 2.6v10.8L13 8z" />
+                <path class="icon-pause" d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" />
+              </svg>
+              <span data-listen-label>Escúchalo ya</span>
+            </button>
+            <!-- Solo en el móvil: mandarse el enlace para instalarlo en el PC. -->
+            <button class="button" type="button" data-share hidden>
+              <svg class="button__icon button__icon--line" viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5" />
+                <path d="M5.5 14h5M8 11v3" />
+              </svg>
+              <span data-i18n="share">Envíalo a tu PC</span>
+            </button>
           </div>
           <p class="facts" data-i18n="heroFacts">Gratis y de código abierto. Windows 10 y 11.</p>
+          <!-- Los atajos de la web (keys.ts). Solo se ven con ratón y teclado. -->
+          <p class="hero__keys">
+            <span><kbd data-i18n="keySpace">Espacio</kbd> <span data-i18n="keysListen">escucha o pausa</span></span>
+            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> <span data-i18n="keysColors">cambia de color</span></span>
+          </p>
         </div>
 
         <!-- La señal de que la página sigue abajo (lleva al panel). -->
@@ -76,7 +111,11 @@
       <section class="stage" id="panel" aria-labelledby="stage-title">
         <div class="heading">
           <h2 id="stage-title" data-i18n="stageTitle">Vive en tu bandeja.</h2>
-          <p data-i18n="stageLead">Un clic en el icono y aparece. Este panel es el de verdad: dale al play.</p>
+          <!-- Con monitor (pantallas anchas) y sin él (el móvil): cada uno, su frase. -->
+          <p>
+            <span class="only-wide" data-i18n="stageLead">Un clic en el icono y aparece. Este panel es el de verdad: dale al play.</span>
+            <span class="only-narrow" data-i18n="stageLeadNarrow">Es el panel de la app de Windows, el de verdad: dale al play.</span>
+          </p>
         </div>
 
         <!-- Un monitor: el marco con su cámara y, dentro, la pantalla (.desk). -->
@@ -176,6 +215,19 @@
             </div>
           </div>
         </div>
+
+        <!-- En el móvil no hay escritorio dibujado (no cabe): esta nota dice
+             dónde vive Rumor en Windows, con el icono de la bandeja, que se
+             mueve cuando suena. -->
+        <p class="tray-note">
+          <svg class="tray-glyph" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="1.6" width="2" height="16" rx="1" />
+            <rect x="5.2" width="2" height="16" rx="1" />
+            <rect x="8.8" width="2" height="16" rx="1" />
+            <rect x="12.4" width="2" height="16" rx="1" />
+          </svg>
+          <span data-i18n="trayNote">En Windows vive junto al reloj.</span>
+        </p>
       </section>
 
       <!-- ---------- Los tres colores ---------- -->
@@ -187,6 +239,13 @@
 
         <ul class="noise-cards">
           <li class="noise-card" data-noise-card="pink">
+            <!-- Toda la tarjeta se puede tocar: suena este color (player.ts). -->
+            <button class="noise-card__play" type="button" data-play-color="pink" aria-pressed="false" data-i18n-aria="listenPink" aria-label="Escuchar el ruido rosa">
+              <svg class="noise-card__icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path class="icon-play" d="M4.5 2.6v10.8L13 8z" />
+                <path class="icon-pause" d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" />
+              </svg>
+            </button>
             <svg class="noise-card__curve" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 22 L200 58" />
             </svg>
@@ -195,6 +254,13 @@
             <p data-i18n="pinkText">Como una cascada o la lluvia constante. El más natural para el oído: el punto de partida.</p>
           </li>
           <li class="noise-card" data-noise-card="brown">
+            <!-- Toda la tarjeta se puede tocar: suena este color (player.ts). -->
+            <button class="noise-card__play" type="button" data-play-color="brown" aria-pressed="false" data-i18n-aria="listenBrown" aria-label="Escuchar el ruido marrón">
+              <svg class="noise-card__icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path class="icon-play" d="M4.5 2.6v10.8L13 8z" />
+                <path class="icon-pause" d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" />
+              </svg>
+            </button>
             <svg class="noise-card__curve" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 8 L200 72" />
             </svg>
@@ -203,6 +269,13 @@
             <p data-i18n="brownText">Como un trueno lejano o el motor de un avión. Envuelve y tapa las voces de fondo.</p>
           </li>
           <li class="noise-card" data-noise-card="white">
+            <!-- Toda la tarjeta se puede tocar: suena este color (player.ts). -->
+            <button class="noise-card__play" type="button" data-play-color="white" aria-pressed="false" data-i18n-aria="listenWhite" aria-label="Escuchar el ruido blanco">
+              <svg class="noise-card__icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path class="icon-play" d="M4.5 2.6v10.8L13 8z" />
+                <path class="icon-pause" d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" />
+              </svg>
+            </button>
             <svg class="noise-card__curve" viewBox="0 0 200 80" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 40 L200 40" />
             </svg>
@@ -211,6 +284,135 @@
             <p data-i18n="whiteText">Como una radio sin sintonizar. El que más tapa, para sitios con mucho ruido.</p>
           </li>
         </ul>
+
+        <!-- ¿Cuál elijo? (guide.ts): para qué lo quieres, y qué color probar. -->
+        <div class="guide" data-guide>
+          <div class="guide__ask">
+            <h3 data-i18n="guideTitle">¿Cuál elijo?</h3>
+            <p data-i18n="guideLead">Elige para qué lo quieres.</p>
+            <div class="guide__chips" role="group" aria-label="¿Cuál elijo?" data-i18n-aria="guideTitle">
+              <button class="chip" type="button" aria-pressed="true" data-guide-use="study" data-i18n="useStudy">Estudiar</button>
+              <button class="chip" type="button" aria-pressed="false" data-guide-use="sleep" data-i18n="useSleep">Dormir</button>
+              <button class="chip" type="button" aria-pressed="false" data-guide-use="voices" data-i18n="useVoices">Tapar conversaciones</button>
+              <button class="chip" type="button" aria-pressed="false" data-guide-use="loud" data-i18n="useLoud">Oficina o cafetería</button>
+              <button class="chip" type="button" aria-pressed="false" data-guide-use="relax" data-i18n="useRelax">Desconectar</button>
+            </div>
+          </div>
+          <div class="guide__answer" data-guide-answer data-color="pink" aria-live="polite">
+            <p class="guide__pick" data-i18n="guidePick">Prueba con el</p>
+            <p class="guide__name"><i aria-hidden="true"></i><span data-guide-name>Ruido rosa</span></p>
+            <p class="guide__why" data-guide-why>
+              El punto de partida: equilibrado y sin agudos que cansen. A los pocos minutos dejas de oírlo, y sigue tapando lo de
+              alrededor.
+            </p>
+            <button class="button button--small pill-play" type="button" data-play-color="pink" aria-pressed="false" data-guide-play>
+              <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path class="icon-play" d="M4.5 2.6v10.8L13 8z" />
+                <path class="icon-pause" d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" />
+              </svg>
+              <span data-i18n="guideListen">Escúchalo</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- La historia del sonido: cómo nace el ruido, contado al bajar (story.ts) ---------- -->
+      <section class="section story" id="historia" aria-labelledby="story-title" data-story>
+        <div class="heading heading--left">
+          <h2 id="story-title" data-i18n="storyTitle">Cómo nace el ruido.</h2>
+          <p data-i18n="storyLead">Sin grabaciones: números al azar y un par de filtros. Baja y míralo.</p>
+        </div>
+
+        <div class="story__body">
+          <!-- El dibujo se queda quieto en la pantalla mientras pasan los pasos.
+               Es decorativo: lo que cuenta está en el texto de cada paso. -->
+          <figure class="story__stage" aria-hidden="true" data-story-stage data-ink="plain">
+            <div class="story__pane">
+              <span class="story__tag" data-i18n="storyWave">La onda</span>
+              <canvas class="story__wave" data-story-wave></canvas>
+            </div>
+            <div class="story__pane">
+              <span class="story__tag">
+                <span data-i18n="storySpectrum">El espectro</span>
+                <b data-story-slope>Aún nada</b>
+              </span>
+              <canvas class="story__spectrum" data-story-spectrum></canvas>
+              <span class="story__axis"><span data-i18n="storyLows">Graves</span><span data-i18n="storyHighs">Agudos</span></span>
+            </div>
+          </figure>
+
+          <!-- Los pasos: una secuencia de verdad, del número suelto al ruido que suena. -->
+          <ol class="story__steps">
+            <li class="story__step" data-step="numbers">
+              <h3 data-i18n="story1Title">Primero, números al azar.</h3>
+              <p data-i18n="story1">
+                Cada instante del sonido es un número entre −1 y 1, sacado a suertes. Rumor saca unos 48 000 por segundo para
+                cada oído.
+              </p>
+            </li>
+            <li class="story__step" data-step="white">
+              <h3 data-i18n="story2Title">Seguidos, suenan a ruido blanco.</h3>
+              <p data-i18n="story2">
+                Uno detrás de otro, sin parar, todas las frecuencias suenan con la misma fuerza. Brillante, como una radio sin
+                sintonizar.
+              </p>
+              <button class="button button--small pill-play" type="button" data-play-color="white" aria-pressed="false" data-i18n-aria="listenWhite" aria-label="Escuchar el ruido blanco">
+                <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <path class="icon-play" d="M4.5 2.6v10.8L13 8z" />
+                  <path class="icon-pause" d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" />
+                </svg>
+                <span data-i18n="storyListenWhite">Escucha el blanco</span>
+              </button>
+            </li>
+            <li class="story__step" data-step="pink">
+              <h3 data-i18n="story3Title">Un filtro lo vuelve rosa.</h3>
+              <p data-i18n="story3">
+                Los mismos números, con los agudos rebajados 3 dB por octava. Así cada octava suena igual de fuerte, y al oído le
+                resulta más natural: como la lluvia constante.
+              </p>
+              <button class="button button--small pill-play" type="button" data-play-color="pink" aria-pressed="false" data-i18n-aria="listenPink" aria-label="Escuchar el ruido rosa">
+                <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <path class="icon-play" d="M4.5 2.6v10.8L13 8z" />
+                  <path class="icon-pause" d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" />
+                </svg>
+                <span data-i18n="storyListenPink">Escucha el rosa</span>
+              </button>
+            </li>
+            <li class="story__step" data-step="brown">
+              <h3 data-i18n="story4Title">Sumando, sale el marrón.</h3>
+              <p data-i18n="story4">
+                Si cada número se suma a lo que ya había, y lo viejo se va olvidando poco a poco, la onda se mueve despacio:
+                graves profundos, −6 dB por octava, como un trueno lejano.
+              </p>
+              <button class="button button--small pill-play" type="button" data-play-color="brown" aria-pressed="false" data-i18n-aria="listenBrown" aria-label="Escuchar el ruido marrón">
+                <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true">
+                  <path class="icon-play" d="M4.5 2.6v10.8L13 8z" />
+                  <path class="icon-pause" d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" />
+                </svg>
+                <span data-i18n="storyListenBrown">Escucha el marrón</span>
+              </button>
+            </li>
+            <li class="story__step" data-step="never">
+              <h3 data-i18n="story5Title">Y nunca se repite.</h3>
+              <p data-i18n="story5">
+                No hay archivo ni bucle: cada muestra se calcula justo antes de sonar. Lo que oyes no lo ha oído nadie antes, y no
+                volverá a sonar.
+              </p>
+              <!-- El contador: las muestras nuevas desde que se le dio al play. -->
+              <div class="story__count">
+                <p><strong data-count>0</strong> <span data-i18n="storyCountUnit">muestras nuevas</span></p>
+                <p class="story__count-text" data-count-text>Dale al play: desde ese momento, cada muestra es nueva.</p>
+                <button class="button button--small pill-play" type="button" data-count-play>
+                  <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true">
+                    <path class="icon-play" d="M4.5 2.6v10.8L13 8z" />
+                    <path class="icon-pause" d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" />
+                  </svg>
+                  <span data-count-play-label>Escúchalo ya</span>
+                </button>
+              </div>
+            </li>
+          </ol>
+        </div>
       </section>
 
       <!-- ---------- Ambientes: las grabaciones de la app, y las que vendrán ---------- -->
@@ -236,6 +438,63 @@
             <li data-i18n="soonWind">Viento</li>
           </ul>
         </div>
+      </section>
+
+      <!-- ---------- Frente a un vídeo o una lista en streaming ---------- -->
+      <section class="section" id="por-que" aria-labelledby="compare-title">
+        <div class="heading heading--split">
+          <h2 id="compare-title" data-i18n="compareTitle">¿Y por qué no un vídeo de YouTube?</h2>
+          <p data-i18n="compareLead">
+            Un vídeo o una lista de Spotify sirven para salir del paso. Si lo usas cada día, se nota la diferencia.
+          </p>
+        </div>
+
+        <!-- Una tabla de verdad (con sus roles escritos: en el móvil cambia de
+             forma con CSS, y así los lectores de pantalla la siguen leyendo como tabla). -->
+        <table class="compare" role="table" aria-labelledby="compare-title">
+          <thead role="rowgroup">
+            <tr class="compare__row compare__row--head" role="row">
+              <th class="compare__what" scope="col" role="columnheader"><span class="visually-hidden" data-i18n="compareWhat">Qué se compara</span></th>
+              <th scope="col" role="columnheader" data-i18n="compareVideo">Un vídeo de ruido</th>
+              <th scope="col" role="columnheader" data-i18n="compareStream">Una lista en streaming</th>
+              <th class="compare__rumor" scope="col" role="columnheader">
+                <span class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span><span>Rumor</span></span>
+              </th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+              <tr class="compare__row" role="row">
+                <th class="compare__what" scope="row" role="rowheader" data-i18n="compareRepeat">¿Se repite?</th>
+                <td class="compare__cell compare__cell--bad" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" /></svg><span class="visually-hidden" data-i18n="cmpNo">Mal</span> <span data-i18n="cmpVideoRepeat">Casi siempre es un bucle</span></td>
+                <td class="compare__cell compare__cell--bad" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" /></svg><span class="visually-hidden" data-i18n="cmpNo">Mal</span> <span data-i18n="cmpStreamRepeat">Pistas cortas que vuelven a empezar</span></td>
+                <td class="compare__cell compare__cell--good" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg><span class="visually-hidden" data-i18n="cmpYes">Bien</span> <span data-i18n="cmpRumorRepeat">Nunca: se calcula en directo</span></td>
+              </tr>
+              <tr class="compare__row" role="row">
+                <th class="compare__what" scope="row" role="rowheader" data-i18n="compareAds">¿Anuncios?</th>
+                <td class="compare__cell compare__cell--bad" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" /></svg><span class="visually-hidden" data-i18n="cmpNo">Mal</span> <span data-i18n="cmpVideoAds">Sí, si no pagas</span></td>
+                <td class="compare__cell compare__cell--bad" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" /></svg><span class="visually-hidden" data-i18n="cmpNo">Mal</span> <span data-i18n="cmpStreamAds">En la versión gratis</span></td>
+                <td class="compare__cell compare__cell--good" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg><span class="visually-hidden" data-i18n="cmpYes">Bien</span> <span data-i18n="cmpRumorAds">Ninguno</span></td>
+              </tr>
+              <tr class="compare__row" role="row">
+                <th class="compare__what" scope="row" role="rowheader" data-i18n="compareOffline">¿Sin internet?</th>
+                <td class="compare__cell compare__cell--bad" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" /></svg><span class="visually-hidden" data-i18n="cmpNo">Mal</span> <span data-i18n="cmpVideoOffline">No funciona</span></td>
+                <td class="compare__cell compare__cell--bad" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" /></svg><span class="visually-hidden" data-i18n="cmpNo">Mal</span> <span data-i18n="cmpStreamOffline">Solo pagando y descargando</span></td>
+                <td class="compare__cell compare__cell--good" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg><span class="visually-hidden" data-i18n="cmpYes">Bien</span> <span data-i18n="cmpRumorOffline">Funciona igual</span></td>
+              </tr>
+              <tr class="compare__row" role="row">
+                <th class="compare__what" scope="row" role="rowheader" data-i18n="compareAccount">¿Cuenta?</th>
+                <td class="compare__cell compare__cell--good" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg><span class="visually-hidden" data-i18n="cmpYes">Bien</span> <span data-i18n="cmpNotNeeded">No hace falta</span></td>
+                <td class="compare__cell compare__cell--bad" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" /></svg><span class="visually-hidden" data-i18n="cmpNo">Mal</span> <span data-i18n="cmpNeeded">Hace falta</span></td>
+                <td class="compare__cell compare__cell--good" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg><span class="visually-hidden" data-i18n="cmpYes">Bien</span> <span data-i18n="cmpNotNeeded">No hace falta</span></td>
+              </tr>
+              <tr class="compare__row" role="row">
+                <th class="compare__what" scope="row" role="rowheader" data-i18n="compareQuality">¿Calidad?</th>
+                <td class="compare__cell compare__cell--bad" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" /></svg><span class="visually-hidden" data-i18n="cmpNo">Mal</span> <span data-i18n="cmpCompressed">Comprimida</span></td>
+                <td class="compare__cell compare__cell--bad" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5 11.5 11.5M11.5 4.5 4.5 11.5" /></svg><span class="visually-hidden" data-i18n="cmpNo">Mal</span> <span data-i18n="cmpCompressed">Comprimida</span></td>
+                <td class="compare__cell compare__cell--good" role="cell"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg><span class="visually-hidden" data-i18n="cmpYes">Bien</span> <span data-i18n="cmpRumorQuality">Sin comprimir</span></td>
+              </tr>
+          </tbody>
+        </table>
       </section>
 
       <!-- ---------- Cómo funciona: una tarjeta por idea, cada una con su dibujo ---------- -->
@@ -370,6 +629,13 @@
                   </svg>
                   <span data-i18n="downloadWindows">Descargar</span>
                 </a>
+                <button class="button button--light" type="button" data-share hidden>
+                  <svg class="button__icon button__icon--line" viewBox="0 0 16 16" aria-hidden="true">
+                    <rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5" />
+                    <path d="M5.5 14h5M8 11v3" />
+                  </svg>
+                  <span data-i18n="shareSelf">Envíatelo a tu PC</span>
+                </button>
                 <a class="platform__link" href="https://github.com/YusteMa/rumor/releases" data-i18n="allVersions">Todas las versiones</a>
               </div>
             </div>
@@ -460,17 +726,123 @@
           </li>
         </ul>
       </section>
+
+      <!-- ---------- Preguntas ---------- -->
+      <!-- Cada pregunta se abre al tocarla, y solo una a la vez (`name` igual en todas). -->
+      <section class="section faq" id="preguntas" aria-labelledby="faq-title">
+        <div class="heading heading--left faq__intro">
+          <h2 id="faq-title" data-i18n="faqTitle">Preguntas.</h2>
+          <p>
+            <span data-i18n="faqLead">¿Te falta alguna?</span>
+            <a href="https://github.com/YusteMa/rumor/issues" data-i18n="faqAsk">Pregúntala en GitHub</a>
+          </p>
+        </div>
+        <div class="faq__list">
+          <details class="faq__item" name="faq" id="faq-concentrarse">
+            <summary><span data-i18n="faqFocusQ">¿De verdad ayuda a concentrarse?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
+            <p data-i18n="faqFocusA">A mucha gente, sí: un fondo constante tapa las interrupciones (una puerta, una conversación) y la atención deja de saltar a cada una. A otros les molesta. Lo mejor es probarlo: el panel de arriba suena aquí mismo.</p>
+          </details>
+          <details class="faq__item" name="faq" id="faq-oidos">
+            <summary><span data-i18n="faqEarsQ">¿Es seguro para los oídos?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
+            <p data-i18n="faqEarsA">Úsalo bajito: tiene que tapar lo de alrededor, no más. Rumor nunca sube de golpe (todo entra con un fundido), se para si se desconectan los cascos y te recuerda descansar tras unas horas con ellos puestos.</p>
+          </details>
+          <details class="faq__item" name="faq" id="faq-bateria">
+            <summary><span data-i18n="faqBatteryQ">¿Gasta mucha batería?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
+            <p data-i18n="faqBatteryA">Muy poca. Calcular ruido son unas pocas sumas y multiplicaciones por muestra, en un motor escrito en Rust. Con el panel cerrado no se dibuja nada.</p>
+          </details>
+          <details class="faq__item" name="faq" id="faq-internet">
+            <summary><span data-i18n="faqOfflineQ">¿Funciona sin internet?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
+            <p data-i18n="faqOfflineA">Sí: el sonido se hace en tu equipo. Rumor solo se conecta para buscar actualizaciones (se puede apagar) y para bajar un ambiente cuando tú lo pides.</p>
+          </details>
+          <details class="faq__item" name="faq" id="faq-privacidad">
+            <summary><span data-i18n="faqPrivacyQ">¿Qué datos recoge?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
+            <p data-i18n="faqPrivacyA">Ninguno: sin cuenta, sin telemetría y sin analíticas. Esta web tampoco usa cookies; solo recuerda en tu navegador el idioma y el tema que elijas.</p>
+          </details>
+          <details class="faq__item" name="faq" id="faq-gratis">
+            <summary><span data-i18n="faqFreeQ">¿Es gratis?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
+            <p data-i18n="faqFreeA">Sí, y sin anuncios. Todo el código está en GitHub con licencia MIT: cualquiera puede ver cómo está hecho.</p>
+          </details>
+          <details class="faq__item" name="faq" id="faq-aviso">
+            <summary><span data-i18n="faqWarnQ">¿Por qué avisa Windows al instalarlo?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
+            <p data-i18n="faqWarnA">Porque la beta aún no va firmada, y Windows avisa de todo lo que no lo está. El instalador se compila en GitHub a partir del código público. Pulsa «Más información» y luego «Ejecutar de todas formas».</p>
+          </details>
+          <details class="faq__item" name="faq" id="faq-movil">
+            <summary><span data-i18n="faqPhoneQ">¿Cuándo llega al móvil o al Mac?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
+            <p data-i18n="faqPhoneA">Al móvil, pronto, como app web que se instala desde el navegador. A Mac y Linux, con la versión 1.0. Mientras, el panel de esta página suena en cualquier navegador.</p>
+          </details>
+        </div>
+      </section>
     </main>
 
+    <!-- El reproductor de abajo (dock.ts): aparece cuando ya ha sonado algo y
+         el panel no se ve, para pausar o cambiar de color sin volver arriba. -->
+    <div class="dock" role="region" aria-label="Reproductor" data-i18n-aria="dockLabel" data-dock hidden>
+      <button class="dock__play" type="button" aria-label="Pausar" data-dock-toggle>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path class="icon-play" d="M4.5 2.6v10.8L13 8z" />
+          <path class="icon-pause" d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" />
+        </svg>
+      </button>
+      <span class="dock__info">
+        <strong data-dock-name>Ruido rosa</strong>
+        <span class="dock__status">
+          <span class="dock__bars" aria-hidden="true" data-dock-bars><i></i><i></i><i></i><i></i><i></i></span>
+          <span data-dock-status>Sonando</span>
+        </span>
+      </span>
+      <span class="dock__colors" role="group" aria-label="Color del ruido" data-i18n-aria="dockColors">
+        <button type="button" data-dock-color="pink" aria-label="Rosa" data-i18n-aria="pink"></button>
+        <button type="button" data-dock-color="brown" aria-label="Marrón" data-i18n-aria="brown"></button>
+        <button type="button" data-dock-color="white" aria-label="Blanco" data-i18n-aria="white"></button>
+      </span>
+    </div>
+
+    <!-- El pie: qué es Rumor, la versión, y los enlaces de la página y del proyecto. -->
     <footer class="footer">
       <div class="footer__inner">
-        <span class="brand brand--small">
-          <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span>Rumor</span>
-        </span>
-        <span data-i18n="footerLicense">Código abierto, con licencia MIT</span>
-        <a href="https://github.com/YusteMa/rumor">GitHub</a>
+        <div class="footer__about">
+          <span class="brand">
+            <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>Rumor</span>
+          </span>
+          <p data-i18n="footerTagline">Ruido rosa, marrón y blanco que nunca se repite. Gratis y de código abierto.</p>
+          <p class="footer__version" data-footer-version hidden></p>
+        </div>
+        <nav class="footer__links" aria-label="Más enlaces" data-i18n-aria="footerNav">
+          <div>
+            <h2 data-i18n="footerSite">Rumor</h2>
+            <ul>
+              <li><a href="#panel" data-i18n="navPanel">Pruébalo</a></li>
+              <li><a href="#colores" data-i18n="navColors">Los colores</a></li>
+              <li><a href="#historia" data-i18n="navStory">El sonido</a></li>
+              <li><a href="#ambientes" data-i18n="navAmbients">Ambientes</a></li>
+              <li><a href="#como-funciona" data-i18n="navHow">Cómo funciona</a></li>
+              <li><a href="#descargar" data-i18n="navDownload">Descargar</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2 data-i18n="footerProject">El proyecto</h2>
+            <ul>
+              <li><a href="https://github.com/YusteMa/rumor" data-i18n="footerCode">Código en GitHub</a></li>
+              <li><a href="https://github.com/YusteMa/rumor/releases" data-i18n="footerReleases">Novedades</a></li>
+              <li><a href="https://github.com/YusteMa/rumor/issues/new/choose" data-i18n="footerBug">Informar de un fallo</a></li>
+              <li><a href="https://github.com/YusteMa/rumor/blob/main/LICENSE" data-i18n="footerLicenseLink">Licencia MIT</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2 data-i18n="footerHelp">Ayuda</h2>
+            <ul>
+              <li><a href="#preguntas" data-i18n="navFaq">Preguntas</a></li>
+              <li><a href="#faq-privacidad" data-i18n="footerPrivacy">Privacidad</a></li>
+              <li><a href="#faq-aviso" data-i18n="faqWarnQ">¿Por qué avisa Windows al instalarlo?</a></li>
+            </ul>
+          </div>
+        </nav>
+      </div>
+      <div class="footer__base">
         <a href="https://marioyuste.com" data-i18n="footerBy">Hecho por Mario Yuste</a>
+        <span data-i18n="footerLicense">Código abierto, con licencia MIT</span>
+        <a class="footer__top" href="#top" data-i18n="footerTop">Volver arriba</a>
       </div>
     </footer>
   </body>

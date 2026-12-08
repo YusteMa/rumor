@@ -1,19 +1,13 @@
-// La portada y el panel de la web (SPEC §10.2).
+// La luz de la portada (SPEC §10.2).
 //
 // Detrás del titular, las tres barras del icono de Rumor se vuelven haces de
-// luz. El sonido lo pone el panel de verdad, metido en un <iframe> más abajo
-// (web/dist, servido como /panel/): cuando suena, el panel le cuenta a esta
-// página qué color suena y cómo es su espectro (src/api.ts, `toPage`), y los
-// haces le siguen. Cada haz es una parte del sonido:
+// luz. El sonido lo pone el panel de verdad, metido en un <iframe> más abajo:
+// cuando suena, el panel cuenta qué color suena y cómo es su espectro
+// (player.ts lo reparte), y los haces le siguen. Cada haz es una parte del sonido:
 //   marrón → graves (20–250 Hz), rosa → medios (250 Hz–2 kHz), blanco → agudos.
 
-export type Color = "pink" | "brown" | "white";
-
-/** Lo que la portada le da a site.ts. */
-export interface Hero {
-  /** Pone el panel en el idioma de la página (lo recarga). */
-  setLang(lang: "es" | "en"): void;
-}
+import type { Color, Player } from "./player";
+import { Pulse } from "./pulse";
 
 // ---------- Bandas del espectro ----------
 
@@ -37,17 +31,19 @@ const COLORS: readonly Color[] = ["brown", "pink", "white"];
 /** Nivel de los tres haces con el sonido parado (0 apagados, 1 encendidos). */
 const STOPPED = 0.45;
 
+/** Cuánto late cada barra del logo por cada desviación típica de su tramo (pulse.ts). */
+const LOGO_GAIN = 0.2;
+/** Lo que más puede encogerse o estirarse una barra del logo (1 = su altura). */
+const LOGO_MIN = 0.6;
+const LOGO_MAX = 1.45;
+
 /** Media de unas bandas, en dB. */
 const mean = (bands: number[], idx: number[]) => idx.reduce((s, i) => s + bands[i], 0) / idx.length;
 
-export function initHero(): Hero | null {
-  const frame = document.querySelector<HTMLIFrameElement>("[data-panel]");
+export function initHero(player: Player): void {
   const beams = new Map<Color, HTMLElement>();
   document.querySelectorAll<HTMLElement>("[data-beam]").forEach((el) => beams.set(el.dataset.beam as Color, el));
-  if (!frame || beams.size !== 3) return null;
-  // Desde aquí, `panel` es el <iframe> y TypeScript sabe que no es null
-  // (como pasar de un puntero comprobado a una referencia en C++).
-  const panel: HTMLIFrameElement = frame;
+  if (beams.size !== 3) return;
   const root = document.documentElement;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -59,28 +55,42 @@ export function initHero(): Hero | null {
   /** Nivel de cada tramo: la medida (cruda) y lo que se enseña (suavizado). */
   const raw: Record<Color, number> = { brown: 0, pink: 0, white: 0 };
   const avg: Record<Color, number> = { brown: 0, pink: 0, white: 0 };
+  // El pulso de cada tramo para el logo, en el orden de COLORS.
+  const logoPulse = new Pulse(COLORS.length);
+  const tramos = [0, 0, 0];
   const shown: Record<Color, number> = { brown: STOPPED, pink: STOPPED, white: STOPPED };
   let lastBands = 0;
 
-  addEventListener("message", (e: MessageEvent) => {
-    // Solo se escucha al propio panel: mismo sitio y el mismo <iframe>.
-    if (e.origin !== location.origin || e.source !== panel.contentWindow) return;
-    const data = e.data as { rumorState?: { playing: boolean; color: Color }; rumorBands?: number[] };
-    if (data.rumorState) {
-      playing = data.rumorState.playing;
-      color = data.rumorState.color;
-      showState();
+  // Las barras del logo de la barra de arriba (rosa, marrón y blanco, en el
+  // orden del icono): mientras suena, cada una late con su tramo del sonido,
+  // como los haces. Parado, cada una a su altura.
+  const logoBars = new Map<Color, HTMLElement>();
+  const bars = document.querySelectorAll<HTMLElement>(".nav .logo > i");
+  (["pink", "brown", "white"] as const).forEach((c, i) => {
+    if (bars[i]) logoBars.set(c, bars[i]);
+  });
+  const pulse: Record<Color, number> = { brown: 1, pink: 1, white: 1 };
+
+  player.onState((s) => {
+    // Al arrancar o cambiar de color, el pulso vuelve a empezar.
+    if (s.playing !== playing || s.color !== color) logoPulse.reset(performance.now());
+    playing = s.playing;
+    color = s.color;
+    showState();
+    start();
+  });
+
+  player.onBands((bands) => {
+    if (bands.length !== BANDS) return;
+    for (const c of COLORS) {
+      raw[c] = mean(bands, RANGES[c]);
+      // La media lenta: el ruido es constante, así que lo que se ve es
+      // cuánto se aparta cada medida de lo normal (el «pulso»).
+      avg[c] = lastBands ? avg[c] + (raw[c] - avg[c]) * 0.05 : raw[c];
     }
-    if (Array.isArray(data.rumorBands) && data.rumorBands.length === BANDS) {
-      const bands = data.rumorBands;
-      for (const c of COLORS) {
-        raw[c] = mean(bands, RANGES[c]);
-        // La media lenta: el ruido es constante, así que lo que se ve es
-        // cuánto se aparta cada medida de lo normal (el «pulso»).
-        avg[c] = lastBands ? avg[c] + (raw[c] - avg[c]) * 0.05 : raw[c];
-      }
-      lastBands = performance.now();
-    }
+    COLORS.forEach((c, i) => (tramos[i] = raw[c]));
+    lastBands = performance.now();
+    logoPulse.push(tramos, lastBands);
     start();
   });
 
@@ -106,10 +116,12 @@ export function initHero(): Hero | null {
     const still = reduced.matches;
     // ~95 % del camino en unos 450 ms: los cambios entran suaves, sin saltos.
     const k = still ? 1 : 1 - Math.exp(-dt / 150);
+    // El logo, más rápido (~120 ms): solo une un dato con el siguiente.
+    const quick = still ? 1 : 1 - Math.exp(-dt / 40);
     const fresh = playing && now - lastBands < 400;
 
     let moving = false;
-    for (const c of COLORS) {
+    COLORS.forEach((c, i) => {
       // Nivel 0 = el brillo mínimo (--site-beam-rest), 1 = encendido del
       // todo. Parado: los tres a medias. Sonando: el haz del color que suena
       // se enciende, los otros se apagan y, con movimiento, laten con su tramo.
@@ -120,7 +132,13 @@ export function initHero(): Hero | null {
       if (Math.abs(goal - shown[c]) > 0.002) moving = true;
       // `style.setProperty` (CSSOM) está permitido por la CSP, a diferencia de style="".
       beams.get(c)?.style.setProperty("--beam-level", shown[c].toFixed(3));
-    }
+
+      let beat = 1;
+      if (fresh && !still) beat = Math.max(LOGO_MIN, Math.min(LOGO_MAX, 1 + logoPulse.z[i] * LOGO_GAIN));
+      pulse[c] += (beat - pulse[c]) * quick;
+      if (Math.abs(beat - pulse[c]) > 0.002) moving = true;
+      logoBars.get(c)?.style.setProperty("--pulse", pulse[c].toFixed(3));
+    });
     if (fresh || moving) raf = requestAnimationFrame(tick);
   };
 
@@ -131,62 +149,7 @@ export function initHero(): Hero | null {
     }
   }
 
-  // ---------- El tamaño del panel ----------
-
-  // El <iframe> no sabe lo que mide su contenido. Como es del mismo sitio, la
-  // página puede mirar dentro y ajustarlo a la altura real del panel, también
-  // cuando cambia (por ejemplo, al abrir la pestaña de ambientes).
-  //
-  // No vale `body.scrollHeight`: el panel (src/styles/panel.css) ocupa el
-  // 100 % de su ventana y recorta lo que sobra, así que siempre mediría lo
-  // mismo que el <iframe>. Lo que cuenta es dónde acaba su último bloque.
-  let sizer: ResizeObserver | null = null;
-  let watcher: MutationObserver | null = null;
-
-  /** Lo que mide el contenido del panel: hasta el final de su último bloque, más el margen de abajo. */
-  function contentHeight(main: HTMLElement): number {
-    const top = main.getBoundingClientRect().top;
-    let bottom = 0;
-    for (const child of main.children) bottom = Math.max(bottom, child.getBoundingClientRect().bottom - top);
-    return Math.ceil(bottom + parseFloat(getComputedStyle(main).paddingBottom));
-  }
-
-  panel.addEventListener("load", () => {
-    sizer?.disconnect();
-    watcher?.disconnect();
-    const main = panel.contentDocument?.querySelector<HTMLElement>(".panel");
-    if (!main) return;
-    const fit = () => {
-      panel.style.height = `${contentHeight(main)}px`;
-    };
-    // Se vigila cada bloque: si uno crece, encoge, aparece o se oculta, se vuelve a medir.
-    sizer = new ResizeObserver(fit);
-    const watchAll = () => {
-      sizer?.disconnect();
-      for (const child of main.children) sizer?.observe(child);
-      fit();
-    };
-    // Y si el panel añade o quita bloques, se vigilan los nuevos.
-    watcher = new MutationObserver(watchAll);
-    watcher.observe(main, { childList: true });
-    watchAll();
-  });
-
   reduced.addEventListener("change", start);
   // Un primer fotograma: pone los haces en su nivel de reposo.
   start();
-
-  return {
-    setLang(lang) {
-      // El panel elige su idioma al arrancar (`?lang=`): para cambiarlo se recarga.
-      // La primera vez no tiene src todavía: se toma la dirección de data-src.
-      const url = new URL(panel.getAttribute("src") ?? panel.dataset.src ?? "/panel/index.html", location.href);
-      if (panel.hasAttribute("src") && url.searchParams.get("lang") === lang) return;
-      url.searchParams.set("lang", lang);
-      panel.src = url.pathname + url.search;
-      playing = false;
-      showState();
-      start();
-    },
-  };
 }

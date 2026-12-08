@@ -25,6 +25,7 @@ Ningún build las actualiza. Cuando cambie su fuente, se revisan una por una.
 | Copia | Sale de | Cuándo revisarla |
 |---|---|---|
 | `web/site/public/favicon.svg` | dibujo del icono de `gen-app-icon.mjs` | al cambiar el icono |
+| Logo de la web (`.logo` en `site.css`: tesela y alturas de las barras; colores `--logo-*` en `tokens.css`) | el icono de `gen-app-icon.mjs` | al cambiar el icono |
 | Textos de producto: lema, descripción, lista de funciones | `src/i18n/*.json` (app) y `web/site/i18n.ts` (web), por separado | al cambiar qué hace Rumor o cómo se describe |
 | `index.html` de la web (texto en español sin JS y `og:*`) | `web/site/i18n.ts` | al cambiar los textos de la web |
 | Capturas `docs/screenshots/*` y `demo.gif` | la app de verdad | al cambiar algo visible en el panel, Ajustes, Estadísticas o el mini reloj |
@@ -32,6 +33,9 @@ Ningún build las actualiza. Cuando cambie su fuente, se revisan una por una.
 | Icono de la bandeja dibujado en el monitor de la web (alturas `--site-tray-bar-*` en `tokens.css`) | `src-tauri/src/tray_glyph.rs` (`ACTIVE`, `IDLE`) | al cambiar el dibujo del icono de la bandeja |
 | «Próximamente» de Ambientes (olas, fuego, viento) en `index.html` | SPEC §3.5 | al publicar uno de ellos o cambiar el orden |
 | Trozo de código de «Abierto y tuyo» (`index.html`) | `Pink::sample` en `src-tauri/src/audio/noise.rs` | al cambiar esa función |
+| Dibujo de «Cómo nace el ruido» (`web/site/story.ts`: coeficientes del rosa de Kellet y la fuga del marrón, a otro ritmo para que se vea) | `Pink` y `Brown` en `src-tauri/src/audio/noise.rs` | al cambiar cómo se genera un color |
+| Icono que se mueve en la pestaña (`BARS` y colores en `web/site/tab.ts`) | `web/site/public/favicon.svg` | al cambiar el favicon |
+| Preguntas frecuentes y tabla «¿Y por qué no un vídeo de YouTube?» (`web/site/i18n.ts`: `faq…`, `cmp…`) | lo que hace la app (sin internet, sin datos, gratis), el instalador sin firmar (§7) y las fechas del ROADMAP | al cambiar una de esas cosas, firmar el instalador o mover el móvil o el Mac de fase |
 | Diálogo de SmartScreen dibujado (`index.html`) | el aviso real de Windows | si Windows cambia el aviso, o cuando el instalador vaya firmado (entonces sobra el paso 2) |
 | `README.md` (capturas, funciones, enlaces) | la app, `docs/screenshots/` | al añadir o quitar funciones, o al cambiar las capturas |
 | GitHub: descripción del repo, *topics* e imagen de vista previa (*social preview*) | a mano en Settings del repo | al cambiar el lema o el icono |
@@ -42,11 +46,11 @@ Ningún build las actualiza. Cuando cambie su fuente, se revisan una por una.
 
 | Tipo de cambio | Se actualiza solo | Revisar a mano |
 |---|---|---|
-| **Sonido** (DSP) | app, web, app web | — (y `cargo test`, y que el panel de la web suene sin clics) |
+| **Sonido** (DSP) | app, web, app web | el dibujo de `web/site/story.ts` si cambia cómo se genera un color (y `cargo test`, y que el panel de la web suene sin clics) |
 | **Un token** (color, tamaño) | app, web, app web | capturas, README, *social preview*, portafolio |
-| **Icono** | instalador, bandeja, README, `/icon.png` de la web | `favicon.svg`, *social preview*, portafolio |
+| **Icono** | instalador, bandeja, README, `/icon.png` de la web | `favicon.svg` (y su copia en `web/site/tab.ts`), *social preview*, portafolio |
 | **Algo visible del panel o las ventanas** | app, el panel de la web (tras `npm run build:web`) y, si se comparte el componente, app web | dibujos de «Cómo funciona», capturas y `demo.gif`, README, portafolio |
-| **Una función nueva o quitada** | — | `src/i18n`, `web/site/i18n.ts` e `index.html` (sección «Cómo funciona»), README, notas de versión, portafolio |
+| **Una función nueva o quitada** | — | `src/i18n`, `web/site/i18n.ts` e `index.html` (sección «Cómo funciona», preguntas frecuentes y tabla frente a YouTube), README, notas de versión, portafolio |
 | **Atajo por defecto** | la app | las teclas y el paso 3 de Windows de la web (`index.html`, `web/site/i18n.ts`) |
 | **Lema o descripción** | — | `src/i18n`, `web/site/i18n.ts` e `index.html` (`og:*`), README, descripción de GitHub, portafolio |
 | **Un ambiente nuevo** | la web (tarjeta con lluvia genérica) | su nombre y pista en `src/i18n`, su dibujo en `web/site/ambients.ts` (`WEATHER`) si no es lluvia, quitarlo de «Próximamente», README (créditos) |

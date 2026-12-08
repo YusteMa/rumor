@@ -131,8 +131,11 @@ export function initFeatures(): void {
  * tarjeta que tiene debajo; el dibujo y el fundido los hace el CSS.
  */
 export function initSpotlight(): void {
-  // Sin ratón (pantalla táctil) no hay nada que seguir.
-  if (!matchMedia("(hover: hover)").matches) return;
+  // Sin ratón (pantalla táctil) no hay nada que seguir: la luz sigue al scroll.
+  if (!matchMedia("(hover: hover)").matches) {
+    initScrollLight();
+    return;
+  }
   addEventListener(
     "pointermove",
     (e) => {
@@ -146,4 +149,57 @@ export function initSpotlight(): void {
     // `passive`: el navegador no tiene que esperar a esta función para mover la página.
     { passive: true },
   );
+}
+
+/** Las tarjetas que se encienden: con el ratón encima o, en el móvil, al pasar por el centro. */
+const CARDS = ".tile, .noise-card, .ambient-card, .platform";
+
+/**
+ * La luz en las pantallas táctiles: sin ratón, se enciende la tarjeta que
+ * pasa por el centro de la pantalla, al bajar o al deslizar una fila de
+ * tarjetas. Es la misma luz que la del ratón (site.css), centrada en la
+ * tarjeta; aquí solo se elige cuál y se le pone `data-lit`.
+ */
+function initScrollLight(): void {
+  const cards = [...document.querySelectorAll<HTMLElement>(CARDS)];
+  let lit: HTMLElement | null = null;
+  let queued = false;
+
+  const update = () => {
+    queued = false;
+    const cx = innerWidth / 2;
+    const cy = innerHeight / 2;
+    let best: HTMLElement | null = null;
+    let bestDistance = Infinity;
+    for (const card of cards) {
+      const r = card.getBoundingClientRect();
+      // Fuera de la pantalla (también las de una fila que aún no se han deslizado).
+      if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
+      const distance = Math.hypot((r.left + r.right) / 2 - cx, (r.top + r.bottom) / 2 - cy);
+      if (distance < bestDistance) {
+        bestDistance = distance;
+        best = card;
+      }
+    }
+    // Solo si de verdad está cerca del centro (a menos de un tercio de pantalla).
+    if (bestDistance > innerHeight / 3) best = null;
+    if (best !== lit) {
+      lit?.removeAttribute("data-lit");
+      best?.setAttribute("data-lit", "");
+      lit = best;
+    }
+  };
+
+  // Como mucho una vez por fotograma, por mucho que se mueva.
+  const queue = () => {
+    if (!queued) {
+      queued = true;
+      requestAnimationFrame(update);
+    }
+  };
+  // `capture`: el scroll de las filas de tarjetas no sube hasta la ventana,
+  // pero así también se oye.
+  document.addEventListener("scroll", queue, { capture: true, passive: true });
+  addEventListener("resize", queue);
+  queue();
 }

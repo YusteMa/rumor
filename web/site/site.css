@@ -14,7 +14,9 @@ html {
   /* Al saltar a una sección, que no quede debajo de la barra de arriba. */
   scroll-padding-top: calc(var(--site-nav-height) + 2 * var(--site-nav-top));
   background: var(--site-ink);
-  color-scheme: dark;
+  color-scheme: var(--site-scheme);
+  /* Deja animar hasta una altura «auto» (las preguntas al abrirse), donde se puede. */
+  interpolate-size: allow-keywords;
 }
 
 body {
@@ -71,6 +73,31 @@ ul {
   list-style: none;
 }
 
+/* `hidden` siempre esconde, aunque la regla del elemento diga otro
+   `display` (los botones son inline-flex). */
+[hidden] {
+  display: none !important;
+}
+
+/* Solo para lectores de pantalla: no se ve, pero se lee (por ejemplo, «Bien»
+   o «Mal» junto a los iconos de la comparación). */
+.visually-hidden {
+  position: absolute;
+  width: var(--border-width);
+  height: var(--border-width);
+  margin: calc(-1 * var(--border-width));
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Textos que cambian con el ancho: con el escritorio dibujado y sin él (móvil). */
+.only-narrow {
+  display: none;
+}
+
 /* Enlace para saltar la barra con el teclado: solo se ve al enfocarlo. */
 .skip {
   position: absolute;
@@ -78,8 +105,8 @@ ul {
   top: calc(-2 * var(--site-nav-height));
   padding: var(--space-2) var(--space-4);
   border-radius: var(--radius-pill);
-  background: var(--site-light);
-  color: var(--site-on-light);
+  background: var(--site-primary);
+  color: var(--site-on-primary);
   z-index: 20;
 }
 
@@ -108,6 +135,8 @@ ul {
 .logo > i {
   width: var(--site-bar-width);
   border-radius: var(--radius-pill);
+  /* Mientras suena, las del logo de arriba laten con el sonido (hero.ts pone --pulse). */
+  transform: scaleY(var(--pulse, 1));
 }
 
 .logo > i:nth-child(1) {
@@ -151,16 +180,17 @@ ul {
   background: var(--site-glass-strong);
 }
 
-/* El botón principal: claro sobre el grafito, como el de Raycast. */
+/* El botón principal: claro sobre el grafito, como el de Raycast (y oscuro
+   en el tema claro: --site-primary). */
 .button--light {
   border-color: transparent;
-  background: var(--site-light);
-  color: var(--site-on-light);
+  background: var(--site-primary);
+  color: var(--site-on-primary);
   box-shadow: 0 0 0 0 transparent;
 }
 
 .button--light:hover {
-  background: var(--site-light-hover);
+  background: var(--site-primary-hover);
   transform: translateY(-1px);
   box-shadow: var(--site-shadow-button);
 }
@@ -175,6 +205,32 @@ ul {
   width: var(--site-button-icon);
   height: var(--site-button-icon);
   fill: currentColor;
+}
+
+/* Iconos de trazo, como el monitor de «Envíalo a tu PC». */
+.button__icon--line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Play y pausa van en el mismo icono: se ve uno u otro según suene. */
+.icon-pause {
+  display: none;
+}
+
+[data-on] .icon-play,
+[aria-pressed="true"] .icon-play,
+.dock[data-playing] .icon-play {
+  display: none;
+}
+
+[data-on] .icon-pause,
+[aria-pressed="true"] .icon-pause,
+.dock[data-playing] .icon-pause {
+  display: inline;
 }
 
 /* ---------- La barra de arriba: una cápsula de cristal ---------- */
@@ -218,6 +274,7 @@ ul {
 .nav__links a,
 .lang {
   padding: var(--space-2) var(--space-3);
+  white-space: nowrap;
   border: 0;
   border-radius: var(--radius-pill);
   background: none;
@@ -234,6 +291,37 @@ ul {
 .lang:hover {
   background: var(--site-glass);
   color: var(--site-text);
+}
+
+/* El botón del tema: un sol en el tema oscuro (lleva al claro) y una luna
+   en el claro. */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+}
+
+.theme-toggle svg {
+  width: var(--site-button-icon);
+  height: var(--site-button-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:root[data-theme="light"] .icon-sun,
+:root:not([data-theme="light"]) .icon-moon {
+  display: none;
+}
+
+/* Al cambiar de tema todo cambia a la vez (site.ts): sin esto, unas cosas
+   se fundirían en segundos y otras saltarían. */
+.theme-switch,
+.theme-switch *,
+.theme-switch *::before,
+.theme-switch *::after {
+  transition: none !important;
 }
 
 /* ---------- Portada ---------- */
@@ -290,6 +378,44 @@ ul {
   font-size: var(--text-sm);
 }
 
+/* Los atajos de la web (keys.ts): solo con ratón y teclado; en una pantalla
+   táctil no sirven y no se enseñan. */
+.hero__keys {
+  display: none;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-5);
+  margin-top: calc(-1 * var(--space-3));
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hero__keys {
+    display: flex;
+  }
+}
+
+.hero__keys > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.hero__keys kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: var(--site-kbd);
+  height: var(--site-kbd);
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--site-line-strong);
+  border-bottom-width: calc(2 * var(--border-width));
+  border-radius: var(--radius-control);
+  background: var(--site-glass);
+  color: var(--site-text-dim);
+  font: var(--weight-semibold) var(--text-xs) / 1 var(--font);
+}
+
 /* La entrada de la portada: un solo momento. Primero se encienden los haces,
    luego aparece el texto, de arriba abajo. */
 .hero__text > * {
@@ -306,6 +432,10 @@ ul {
 
 .hero__text > :nth-child(4) {
   animation-delay: calc(3 * var(--site-stagger));
+}
+
+.hero__text > :nth-child(5) {
+  animation-delay: calc(4 * var(--site-stagger));
 }
 
 @keyframes rise {
@@ -419,7 +549,7 @@ ul {
    elemento es el resplandor (desenfocado) y ::after, el tubo de luz nítido. */
 .beam {
   --off: 0px;
-  --color: var(--icon-bar-pink);
+  --color: var(--accent-pink);
   --level: calc(var(--site-beam-rest) + (1 - var(--site-beam-rest)) * var(--beam-level, 0));
   position: absolute;
   top: 44%;
@@ -466,17 +596,17 @@ ul {
 
 .beam--pink {
   --off: calc(-1 * var(--site-beam-gap));
-  --color: var(--icon-bar-pink);
+  --color: var(--accent-pink);
 }
 
 .beam--brown {
-  --color: var(--icon-bar-brown);
+  --color: var(--accent-brown);
   animation-delay: var(--site-stagger), calc(var(--site-beam-drift) * -0.3);
 }
 
 .beam--white {
   --off: var(--site-beam-gap);
-  --color: var(--icon-bar-white);
+  --color: var(--accent-white);
   animation-delay: calc(2 * var(--site-stagger)), calc(var(--site-beam-drift) * -0.65);
 }
 
@@ -516,6 +646,29 @@ ul {
   color: var(--site-text-dim);
   font-size: var(--site-lead);
   line-height: var(--leading);
+}
+
+/* No todas las secciones empiezan igual: la historia y las preguntas llevan
+   el título a la izquierda, y la comparación lo parte en dos (título a un
+   lado, frase al otro). Así la página tiene ritmo. */
+.heading--left {
+  justify-items: start;
+  max-width: none;
+  margin: 0;
+  text-align: left;
+}
+
+.heading--split {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: end;
+  justify-items: start;
+  gap: var(--space-4) var(--space-8);
+  max-width: none;
+  text-align: left;
+}
+
+.heading--split p {
+  max-width: 40ch;
 }
 
 /* ---------- El panel de verdad en un escritorio de Windows ---------- */
@@ -608,19 +761,19 @@ ul {
     linear-gradient(
       var(--site-wall-angle),
       transparent 34%,
-      color-mix(in srgb, var(--icon-bar-pink) 75%, transparent) 39% 44%,
+      color-mix(in srgb, var(--accent-pink) 75%, transparent) 39% 44%,
       transparent 49%
     ),
     linear-gradient(
       var(--site-wall-angle),
       transparent 47%,
-      color-mix(in srgb, var(--icon-bar-brown) 75%, transparent) 52% 57%,
+      color-mix(in srgb, var(--accent-brown) 75%, transparent) 52% 57%,
       transparent 62%
     ),
     linear-gradient(
       var(--site-wall-angle),
       transparent 60%,
-      color-mix(in srgb, var(--icon-bar-white) 65%, transparent) 65% 69%,
+      color-mix(in srgb, var(--accent-white) 65%, transparent) 65% 69%,
       transparent 74%
     );
   filter: blur(var(--site-wall-blur));
@@ -684,7 +837,8 @@ ul {
   overflow: hidden;
   border: var(--border-width) solid var(--site-line-strong);
   border-radius: var(--radius-card);
-  background: var(--icon-tile);
+  /* El fondo del propio panel (--bg sigue al tema), por si asoma al cargar. */
+  background: var(--bg);
   box-shadow: var(--site-shadow-panel);
 }
 
@@ -693,7 +847,7 @@ ul {
   width: 100%;
   height: var(--site-panel-height);
   border: 0;
-  color-scheme: dark;
+  color-scheme: var(--site-scheme);
 }
 
 /* El panel sube desde la bandeja como en Windows, justo cuando el monitor
@@ -911,6 +1065,23 @@ ul {
   --bar: var(--site-tray-bar-4);
 }
 
+/* En el móvil, debajo del panel: dónde vive Rumor en Windows, con el icono
+   de la bandeja (el mismo de arriba, que se mueve cuando suena). */
+.tray-note {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: fit-content;
+  margin: var(--space-6) auto 0;
+  padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--radius-pill);
+  background: var(--site-glass);
+  color: var(--site-text-dim);
+  font-size: var(--text-sm);
+}
+
 /* ---------- Secciones ---------- */
 
 .section {
@@ -929,9 +1100,11 @@ ul {
 }
 
 .noise-card {
-  --color: var(--icon-bar-pink);
+  --color: var(--accent-pink);
   position: relative;
   display: grid;
+  /* Todo arriba: si una tarjeta tiene menos texto, le sobra hueco abajo. */
+  align-content: start;
   gap: var(--space-2);
   padding: var(--site-card-pad);
   overflow: hidden;
@@ -945,11 +1118,11 @@ ul {
 }
 
 .noise-card[data-noise-card="brown"] {
-  --color: var(--icon-bar-brown);
+  --color: var(--accent-brown);
 }
 
 .noise-card[data-noise-card="white"] {
-  --color: var(--icon-bar-white);
+  --color: var(--accent-white);
 }
 
 /* La luz de su color, arriba. Al pasar por encima (o si es el que suena en el
@@ -993,6 +1166,8 @@ ul {
 }
 
 .noise-card h3 {
+  /* A la derecha va el botón de escuchar: el título no se mete debajo. */
+  padding-right: calc(var(--site-card-play) + var(--space-3));
   font-size: var(--text-xl);
 }
 
@@ -1003,6 +1178,402 @@ ul {
 
 .noise-card p:last-child {
   color: var(--site-text-dim);
+}
+
+/* Escuchar este color (colors.ts). El botón cubre toda la tarjeta (así
+   se puede tocar en cualquier parte) y se ve como un círculo de su color
+   a la altura del título, debajo de la raya (encima la taparía); lleno
+   mientras suena. */
+.noise-card__play {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.noise-card__play:focus-visible {
+  outline: none;
+}
+
+.noise-card__icon {
+  position: absolute;
+  /* El centro del círculo, en el centro de la línea del título: lo de encima
+     del título (relleno, raya, su margen y el hueco de la rejilla) más medio
+     título, menos medio círculo. */
+  top: calc(
+    var(--site-card-pad) + var(--site-curve-height) + var(--space-4) + var(--space-2) +
+      (var(--text-xl) * var(--leading) - var(--site-card-play)) / 2
+  );
+  right: var(--site-card-pad);
+  width: var(--site-card-play);
+  height: var(--site-card-play);
+  padding: var(--space-3);
+  border: var(--border-width) solid color-mix(in srgb, var(--color) 45%, transparent);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color) 14%, transparent);
+  fill: var(--color);
+  transition:
+    background var(--dur-max) var(--ease-out),
+    fill var(--dur-max) var(--ease-out),
+    transform var(--dur-max) var(--ease-out);
+}
+
+.noise-card__play:hover .noise-card__icon {
+  transform: scale(1.06);
+}
+
+.noise-card__play:focus-visible .noise-card__icon {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+
+.noise-card__play[aria-pressed="true"] .noise-card__icon {
+  background: var(--color);
+  fill: var(--site-on-light);
+}
+
+/* ---------- ¿Cuál elijo? (guide.ts) ---------- */
+
+/* Debajo de los colores: a la izquierda, para qué lo quieres; a la derecha,
+   qué color probar y por qué, con la luz de ese color. */
+.guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6) var(--space-8);
+  margin-top: var(--space-4);
+  padding: var(--site-card-pad);
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--site-radius-big);
+  background: var(--site-glass);
+}
+
+.guide__ask {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+
+.guide__ask h3 {
+  font-size: var(--text-xl);
+}
+
+.guide__ask > p {
+  color: var(--site-text-dim);
+}
+
+.guide__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+/* Una opción: una píldora con borde; la elegida, rellena. */
+.chip {
+  height: var(--site-chip);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--site-line-strong);
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--site-text-dim);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  transition:
+    background var(--dur-max) var(--ease-out),
+    border-color var(--dur-max) var(--ease-out),
+    color var(--dur-max) var(--ease-out);
+}
+
+.chip:hover {
+  border-color: var(--site-text-faint);
+  color: var(--site-text);
+}
+
+.chip[aria-pressed="true"] {
+  border-color: var(--site-primary);
+  background: var(--site-primary);
+  color: var(--site-on-primary);
+}
+
+.guide__answer {
+  --color: var(--accent-pink);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  padding: var(--site-card-pad);
+  border: var(--border-width) solid color-mix(in srgb, var(--color) 35%, transparent);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--color) 22%, transparent), transparent),
+    color-mix(in srgb, var(--site-ink-deep) 45%, transparent);
+  transition: border-color var(--dur-max) var(--ease-out);
+}
+
+.guide__answer[data-color="brown"] {
+  --color: var(--accent-brown);
+}
+
+.guide__answer[data-color="white"] {
+  --color: var(--accent-white);
+}
+
+/* Al cambiar de respuesta, entra con un gesto corto (guide.ts pone la clase). */
+.guide__answer.is-new > * {
+  animation: answer-in var(--site-reveal) var(--ease-out) both;
+}
+
+@keyframes answer-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--site-answer-rise));
+  }
+}
+
+.guide__pick {
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
+}
+
+.guide__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: var(--weight-semibold) var(--text-xl) / var(--leading) var(--site-font-display);
+  letter-spacing: var(--tracking-tight);
+}
+
+.guide__name i {
+  width: var(--site-swatch);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color);
+  box-shadow: 0 0 var(--site-glow-line) var(--color);
+}
+
+.guide__why {
+  max-width: 46ch;
+  color: var(--site-text-dim);
+}
+
+/* Escuchar desde el texto (la historia, «¿Cuál elijo?», el contador): un
+   botón pequeño con play, que pasa a pausa mientras suena. */
+.pill-play {
+  justify-self: start;
+  margin-top: var(--space-2);
+}
+
+/* ---------- La historia del sonido (story.ts) ---------- */
+
+/* El color del dibujo, registrado para que pueda pasar de uno a otro poco a
+   poco (una variable normal cambiaría de golpe). */
+@property --story-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* Dos columnas: los pasos a la izquierda y, a la derecha, el dibujo, que se
+   queda quieto arriba mientras pasan. */
+.story__body {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: var(--space-8) var(--site-story-gap);
+  margin-top: var(--space-8);
+}
+
+.story__stage {
+  --story-color: var(--site-text-dim);
+  position: sticky;
+  top: calc(var(--site-nav-height) + 2 * var(--site-nav-top) + var(--space-8));
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  display: grid;
+  gap: var(--space-5);
+  margin: 0;
+  padding: var(--site-card-pad);
+  overflow: hidden;
+  border: var(--border-width) solid color-mix(in srgb, var(--story-color) 30%, var(--site-line));
+  border-radius: var(--site-radius-big);
+  background: var(--site-glass);
+  isolation: isolate;
+  transition: --story-color var(--site-reveal) var(--ease-out);
+}
+
+.story__stage[data-ink="white"] {
+  --story-color: var(--accent-white);
+}
+
+.story__stage[data-ink="pink"] {
+  --story-color: var(--accent-pink);
+}
+
+.story__stage[data-ink="brown"] {
+  --story-color: var(--accent-brown);
+}
+
+/* Su luz, arriba, del color del paso. */
+.story__stage::before {
+  content: "";
+  position: absolute;
+  inset: -45% -20% auto;
+  z-index: -1;
+  height: 90%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--story-color) 30%, transparent), transparent);
+}
+
+.story__pane {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.story__tag,
+.story__axis {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  color: var(--site-text-faint);
+  font-size: var(--text-xs);
+}
+
+.story__tag b {
+  color: var(--story-color);
+  font-weight: var(--weight-semibold);
+}
+
+.story__wave,
+.story__spectrum {
+  display: block;
+  width: 100%;
+}
+
+.story__wave {
+  height: var(--site-story-wave);
+}
+
+.story__spectrum {
+  height: var(--site-story-spectrum);
+}
+
+/* Los pasos, con un raíl a la izquierda: una línea con un punto por paso, y
+   el del paso que toca, encendido de su color. */
+.story__steps {
+  position: relative;
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
+  padding: 0 0 0 calc(var(--site-story-dot) + var(--space-6));
+  list-style: none;
+}
+
+.story__steps::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc((var(--site-story-dot) - var(--border-width)) / 2);
+  width: var(--border-width);
+  background: linear-gradient(transparent, var(--site-line-strong) 20%, var(--site-line-strong) 80%, transparent);
+}
+
+.story__step {
+  --step-color: var(--site-text-dim);
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--space-3);
+  min-height: var(--site-story-step);
+  opacity: var(--site-story-dim);
+  transition: opacity var(--site-reveal) var(--ease-out);
+}
+
+.story__step[data-step="white"] {
+  --step-color: var(--accent-white);
+}
+
+.story__step[data-step="pink"] {
+  --step-color: var(--accent-pink);
+}
+
+.story__step[data-step="brown"] {
+  --step-color: var(--accent-brown);
+}
+
+.story__step[data-step="never"] {
+  --step-color: var(--accent);
+}
+
+.story__step.is-active {
+  opacity: 1;
+}
+
+.story__step::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(-1 * (var(--site-story-dot) + var(--space-6)));
+  width: var(--site-story-dot);
+  aspect-ratio: 1;
+  border: var(--border-width) solid var(--site-line-strong);
+  border-radius: 50%;
+  background: var(--site-ink);
+  translate: 0 -50%;
+  transition:
+    background var(--site-reveal) var(--ease-out),
+    border-color var(--site-reveal) var(--ease-out),
+    box-shadow var(--site-reveal) var(--ease-out);
+}
+
+.story__step.is-active::before {
+  border-color: var(--step-color);
+  background: var(--step-color);
+  box-shadow: 0 0 0 var(--site-story-halo) color-mix(in srgb, var(--step-color) 25%, transparent);
+}
+
+.story__step h3 {
+  font-size: var(--text-xl);
+}
+
+.story__step p {
+  max-width: 42ch;
+  color: var(--site-text-dim);
+}
+
+/* El contador: las muestras nuevas, en grande, con cifras del mismo ancho
+   (si no, el número bailaría al cambiar). */
+.story__count {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.story__count > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  color: var(--site-text-dim);
+}
+
+.story__count strong {
+  color: var(--site-text);
+  font: var(--weight-semibold) var(--site-story-count) / 1 var(--site-font-display);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-display);
+}
+
+.story__count-text {
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
 }
 
 /* ---------- Ambientes ---------- */
@@ -1077,6 +1648,92 @@ ul {
   border: var(--border-width) dashed var(--site-line-strong);
   border-radius: var(--radius-pill);
   color: var(--site-text-dim);
+}
+
+/* ---------- Frente a un vídeo o una lista en streaming ---------- */
+
+.compare {
+  width: 100%;
+  margin-top: var(--space-8);
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+.compare th,
+.compare td {
+  padding: var(--space-4) var(--space-5);
+  border-bottom: var(--border-width) solid var(--site-line);
+  font-weight: var(--weight-regular);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.compare thead th {
+  border-bottom-color: var(--site-line-strong);
+  color: var(--site-text-dim);
+  font-size: var(--text-sm);
+}
+
+.compare tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.compare__what {
+  width: var(--site-compare-label);
+}
+
+.compare tbody .compare__what {
+  color: var(--site-text);
+  font-weight: var(--weight-semibold);
+}
+
+/* La columna de Rumor, encendida de arriba abajo con la luz del color que suena. */
+.compare__rumor,
+.compare td:last-child {
+  background: color-mix(in srgb, var(--accent) 9%, var(--site-glass));
+}
+
+.compare thead .compare__rumor {
+  border-radius: var(--site-radius-big) var(--site-radius-big) 0 0;
+  color: var(--site-text);
+  font-weight: var(--weight-semibold);
+}
+
+.compare tbody tr:last-child td:last-child {
+  border-radius: 0 0 var(--site-radius-big) var(--site-radius-big);
+}
+
+.compare__rumor .brand {
+  --site-icon: var(--site-icon-small);
+}
+
+.compare__cell {
+  color: var(--site-text-dim);
+}
+
+.compare__cell--good {
+  color: var(--site-text);
+}
+
+.compare__cell svg {
+  width: var(--site-compare-icon);
+  height: var(--site-compare-icon);
+  margin-right: var(--space-2);
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.compare__cell--good svg {
+  color: var(--accent);
+}
+
+.compare__cell--bad svg {
+  color: var(--site-text-faint);
 }
 
 /* ---------- Cómo funciona: rejilla de tarjetas («bento») ---------- */
@@ -1414,16 +2071,16 @@ ul {
 }
 
 .code .k {
-  color: var(--icon-bar-pink);
+  color: var(--accent-pink);
 }
 
 .code .f,
 .code .t {
-  color: var(--icon-bar-white);
+  color: var(--accent-white);
 }
 
 .code .n {
-  color: var(--icon-bar-brown);
+  color: var(--accent-brown);
 }
 
 /* ---------- ¿Dónde lo quieres? ---------- */
@@ -1455,7 +2112,7 @@ ul {
 }
 
 /* La del visitante: más grande, con luz del color que suena y sus pasos. */
-.platform--yours {
+.platform--open {
   grid-column: 1 / -1;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   padding: calc(var(--site-card-pad) * 1.5);
@@ -1465,7 +2122,7 @@ ul {
     var(--site-glass);
 }
 
-.platform--yours h3 {
+.platform--open h3 {
   font-size: var(--site-h2);
 }
 
@@ -1501,7 +2158,7 @@ ul {
   counter-reset: step;
 }
 
-.platform--yours .platform__steps {
+.platform--open .platform__steps {
   display: grid;
   align-content: start;
   gap: var(--space-5);
@@ -1555,6 +2212,15 @@ ul {
   color: var(--site-text);
 }
 
+/* Dentro del aviso, los colores del tema oscuro: es azul en los dos temas. */
+.smartscreen {
+  --site-text: var(--site-smartscreen-text);
+  --site-line: var(--site-smartscreen-line);
+  --site-line-strong: var(--site-smartscreen-line);
+  --site-glass-strong: var(--site-smartscreen-line);
+  color: var(--site-text);
+}
+
 .smartscreen__title {
   font: var(--weight-semibold) var(--text-md) / 1.2 var(--font-display);
 }
@@ -1600,13 +2266,268 @@ ul {
 }
 
 .badge--yours {
-  background: var(--site-light);
-  color: var(--site-on-light);
+  background: var(--site-primary);
+  color: var(--site-on-primary);
 }
 
 .badge--soon {
   background: var(--site-glass-strong);
   color: var(--site-text-dim);
+}
+
+/* ---------- Preguntas ---------- */
+
+/* Dos columnas: el título a la izquierda, quieto mientras se leen las
+   preguntas a la derecha. */
+.faq {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: start;
+  gap: var(--space-8) var(--site-story-gap);
+}
+
+.faq__intro {
+  position: sticky;
+  top: calc(var(--site-nav-height) + 2 * var(--site-nav-top) + var(--space-8));
+}
+
+.faq__intro a {
+  color: var(--site-text);
+  text-underline-offset: 0.2em;
+}
+
+.faq__list {
+  max-width: var(--site-faq-max);
+  border-top: var(--border-width) solid var(--site-line);
+}
+
+.faq__item {
+  border-bottom: var(--border-width) solid var(--site-line);
+}
+
+.faq__item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-5) 0;
+  font: var(--weight-semibold) var(--text-lg) / var(--leading) var(--site-font-display);
+  letter-spacing: var(--tracking-tight);
+  list-style: none;
+  cursor: pointer;
+}
+
+.faq__item summary::-webkit-details-marker {
+  display: none;
+}
+
+/* El «+» gira hasta ser una «×» al abrirse. */
+.faq__item summary svg {
+  flex: none;
+  width: var(--site-button-icon);
+  height: var(--site-button-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  color: var(--site-text-faint);
+  transition:
+    rotate var(--dur-max) var(--ease-out),
+    color var(--dur-max) var(--ease-out);
+}
+
+.faq__item summary:hover svg {
+  color: var(--site-text);
+}
+
+.faq__item[open] summary svg {
+  rotate: 45deg;
+  color: var(--accent);
+}
+
+.faq__item p {
+  max-width: 60ch;
+  padding-bottom: var(--space-5);
+  color: var(--site-text-dim);
+}
+
+/* Se abre deslizando, donde el navegador sabe animar hasta la altura «auto». */
+@supports selector(::details-content) {
+  .faq__item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size var(--site-faq-open) var(--ease-out),
+      content-visibility var(--site-faq-open) allow-discrete;
+  }
+
+  .faq__item[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* ---------- El reproductor de abajo (dock.ts) ---------- */
+
+/* Una cápsula de cristal, como la barra de arriba, pegada al borde de abajo
+   (respetando la barra de gestos del móvil). Escondida, espera debajo de la
+   pantalla; al aparecer, sube. */
+.dock {
+  position: fixed;
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(var(--site-dock-width), calc(100% - 2 * var(--site-gutter)));
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--site-ink) 72%, transparent);
+  backdrop-filter: blur(var(--site-blur)) saturate(1.4);
+  box-shadow:
+    inset 0 1px 0 var(--site-glass),
+    var(--site-shadow-panel);
+  opacity: 0;
+  transform: translate(-50%, var(--site-dock-hidden));
+  transition:
+    transform var(--site-reveal) var(--ease-out),
+    opacity var(--site-reveal) var(--ease-out);
+}
+
+.dock[data-shown] {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* El play: un círculo del color que suena, como el del panel. */
+.dock__play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--site-dock-play);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--site-on-light);
+  cursor: pointer;
+  transition:
+    background var(--dur-accent) var(--ease-out),
+    transform var(--dur-press) var(--ease-out);
+}
+
+.dock__play:active {
+  transform: scale(0.94);
+}
+
+.dock__play svg {
+  width: var(--site-button-icon);
+  fill: currentColor;
+}
+
+.dock__info {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 2px;
+  line-height: 1.2;
+}
+
+.dock__info strong {
+  overflow: hidden;
+  font: var(--weight-semibold) var(--text-sm) / 1.2 var(--site-font-display);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.dock__status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--site-text-faint);
+  font-size: var(--text-xs);
+  /* Cifras del mismo ancho: el tiempo no baila al cambiar. */
+  font-variant-numeric: tabular-nums;
+}
+
+/* Cinco barritas, de graves a agudos, que laten con el sonido (--bar lo
+   pone dock.ts); en pausa, bajas y quietas. */
+.dock__bars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: var(--site-dock-bars);
+}
+
+.dock__bars > i {
+  width: var(--site-dock-bar);
+  height: 100%;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  transform: scaleY(var(--bar, 0.5));
+  transition: transform var(--site-dock-bar-anim) linear;
+}
+
+.dock:not([data-playing]) .dock__bars > i {
+  transform: scaleY(0.25);
+  background: var(--site-text-faint);
+}
+
+/* Los tres colores: un punto de cada uno; el que suena, con un anillo. */
+.dock__colors {
+  display: flex;
+  flex: none;
+  gap: var(--space-1);
+}
+
+.dock__colors button {
+  --dot: var(--accent-pink);
+  width: var(--site-dock-dot);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 0 transparent;
+  cursor: pointer;
+  transition: box-shadow var(--dur-max) var(--ease-out);
+}
+
+.dock__colors [data-dock-color="brown"] {
+  --dot: var(--accent-brown);
+}
+
+.dock__colors [data-dock-color="white"] {
+  --dot: var(--accent-white);
+}
+
+.dock__colors [aria-pressed="true"] {
+  box-shadow:
+    0 0 0 2px var(--site-ink),
+    0 0 0 4px var(--dot);
+}
+
+/* ---------- Aparecer al bajar (reveal.ts) ---------- */
+
+/* El mismo gesto que la entrada de la portada: suben un poco y se enfocan.
+   Solo con JavaScript (data-reveal); reveal.ts quita las clases al acabar. */
+:root[data-reveal] .reveal {
+  opacity: 0;
+  filter: blur(var(--site-rise-blur));
+  transform: translateY(var(--site-rise));
+}
+
+:root[data-reveal] .reveal.is-in {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity var(--site-reveal) var(--ease-out),
+    filter var(--site-reveal) var(--ease-out),
+    transform var(--site-reveal) var(--ease-out);
+  transition-delay: calc(var(--reveal-order, 0) * var(--site-stagger));
 }
 
 /* ---------- Pie ---------- */
@@ -1616,19 +2537,50 @@ ul {
   border-top: var(--border-width) solid var(--site-line);
 }
 
+/* Arriba, qué es Rumor y su versión; al lado, tres columnas de enlaces.
+   Abajo, una línea con el autor y la licencia. */
 .footer__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3) var(--space-6);
+  display: grid;
+  grid-template-columns: minmax(0, var(--site-footer-about)) minmax(0, 1fr);
+  gap: var(--space-8);
   width: min(var(--site-max), 100%);
   margin: 0 auto;
-  padding: var(--space-8) var(--site-gutter);
-  color: var(--site-text-faint);
+  padding: var(--site-footer-top) var(--site-gutter) var(--space-8);
+}
+
+.footer__about {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  color: var(--site-text-dim);
   font-size: var(--text-sm);
 }
 
+.footer__version {
+  color: var(--site-text-faint);
+}
+
+.footer__links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+}
+
+.footer__links h2 {
+  margin-bottom: var(--space-3);
+  color: var(--site-text);
+  font: var(--weight-semibold) var(--text-sm) / var(--leading) var(--font);
+  letter-spacing: normal;
+}
+
+.footer__links ul {
+  display: grid;
+  gap: var(--space-2);
+}
+
 .footer a {
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
   text-decoration: none;
   transition: color var(--dur-max) var(--ease-out);
 }
@@ -1637,68 +2589,86 @@ ul {
   color: var(--site-text);
 }
 
+.footer__base {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-6);
+  width: min(var(--site-max), 100%);
+  margin: 0 auto;
+  /* Abajo, sitio para el reproductor: no tapa nada al llegar al final. */
+  padding: var(--space-6) var(--site-gutter) var(--site-dock-room);
+  border-top: var(--border-width) solid var(--site-line);
+  color: var(--site-text-faint);
+  font-size: var(--text-sm);
+}
+
+.footer__top {
+  margin-left: auto;
+}
+
 .brand--small {
   --site-icon: var(--site-icon-small);
   color: var(--site-text-dim);
   font-size: var(--text-sm);
 }
 
-/* ---------- La luz que sigue al ratón ---------- */
+/* ---------- La luz que sigue al ratón (o al scroll) ---------- */
 
 /* Al pasar el ratón por una tarjeta, una luz del color que suena la sigue
    por dentro y enciende el borde a su paso. features.ts solo apunta dónde
-   está el ratón (--spot-x, --spot-y); el dibujo es esto. Solo con ratón:
-   en una pantalla táctil no hay nada que seguir. */
+   está el ratón (--spot-x, --spot-y); el dibujo es esto. En una pantalla
+   táctil no hay ratón: se enciende la tarjeta que pasa por el centro de la
+   pantalla (data-lit), con la luz en su centro. */
+.tile,
+.platform {
+  position: relative;
+  isolation: isolate;
+}
+
+/* La luz de dentro, detrás del texto (z-index -1 dentro de la tarjeta). */
+.tile::before,
+.platform::before,
+.ambient-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--site-spot) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, var(--accent) var(--site-spot-fill), transparent),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity var(--dur-breathe) var(--ease-out);
+  pointer-events: none;
+}
+
+/* El borde: la misma luz, pero la máscara solo deja ver la línea del
+   borde (todo menos el interior: «exclude»). */
+.tile::after,
+.platform::after,
+.noise-card::after,
+.ambient-card::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--border-width));
+  padding: var(--border-width);
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--site-spot) circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    color-mix(in srgb, var(--accent) var(--site-spot-ring), transparent),
+    transparent 70%
+  );
+  mask:
+    linear-gradient(black 0 0) content-box exclude,
+    linear-gradient(black 0 0);
+  opacity: 0;
+  transition: opacity var(--dur-breathe) var(--ease-out);
+  pointer-events: none;
+}
+
 @media (hover: hover) {
-  .tile,
-  .platform {
-    position: relative;
-    isolation: isolate;
-  }
-
-  /* La luz de dentro, detrás del texto (z-index -1 dentro de la tarjeta). */
-  .tile::before,
-  .platform::before,
-  .ambient-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    border-radius: inherit;
-    background: radial-gradient(
-      var(--site-spot) circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      color-mix(in srgb, var(--accent) var(--site-spot-fill), transparent),
-      transparent 70%
-    );
-    opacity: 0;
-    transition: opacity var(--dur-breathe) var(--ease-out);
-    pointer-events: none;
-  }
-
-  /* El borde: la misma luz, pero la máscara solo deja ver la línea del
-     borde (todo menos el interior: «exclude»). */
-  .tile::after,
-  .platform::after,
-  .noise-card::after,
-  .ambient-card::after {
-    content: "";
-    position: absolute;
-    inset: calc(-1 * var(--border-width));
-    padding: var(--border-width);
-    border-radius: inherit;
-    background: radial-gradient(
-      var(--site-spot) circle at var(--spot-x, 50%) var(--spot-y, 50%),
-      color-mix(in srgb, var(--accent) var(--site-spot-ring), transparent),
-      transparent 70%
-    );
-    mask:
-      linear-gradient(black 0 0) content-box exclude,
-      linear-gradient(black 0 0);
-    opacity: 0;
-    transition: opacity var(--dur-breathe) var(--ease-out);
-    pointer-events: none;
-  }
-
   .tile:hover::before,
   .tile:hover::after,
   .platform:hover::before,
@@ -1709,6 +2679,19 @@ ul {
     opacity: 1;
     transition-duration: var(--dur-max);
   }
+}
+
+/* En el móvil la luz entra más despacio: acompaña al scroll, no al dedo. */
+.tile[data-lit]::before,
+.tile[data-lit]::after,
+.platform[data-lit]::before,
+.platform[data-lit]::after,
+.ambient-card[data-lit]::before,
+.ambient-card[data-lit]::after,
+.noise-card[data-lit]::before,
+.noise-card[data-lit]::after {
+  opacity: 1;
+  transition-duration: var(--site-reveal);
 }
 
 /* ---------- Pantallas estrechas ---------- */
@@ -1738,30 +2721,37 @@ ul {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .platform--yours {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 600px) {
-  .bento {
+  .platform--open {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .tile,
-  .tile--wide,
-  .tile--half {
-    grid-column: auto;
+  .guide,
+  .faq,
+  .footer__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .faq__intro {
+    position: static;
   }
 }
 
-@media (max-width: 760px) {
+/* Con cinco secciones en la barra, los enlaces ya no caben por debajo de
+   unos 900 px: se quitan (siguen en el pie). */
+@media (max-width: 900px) {
   .nav__links {
     display: none;
   }
 
-  .lang {
+  /* Sin los enlaces, los botones de tema e idioma se van a la derecha. */
+  .theme-toggle {
     margin-left: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .heading--split {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .beam {
@@ -1770,21 +2760,48 @@ ul {
   }
 }
 
-/* En el móvil el escritorio no cabe: el panel va solo, centrado, encima de
-   una barra de tareas sin iconos. */
+/* ---------- El móvil ---------- */
+
 @media (max-width: 640px) {
-  .monitor {
-    padding: var(--site-bezel-small);
-    border-radius: calc(var(--site-screen-radius) + var(--site-bezel-small));
+  .only-wide {
+    display: none;
   }
 
-  .monitor::before {
-    top: calc((var(--site-bezel-small) - var(--site-camera)) / 2);
+  .only-narrow {
+    display: inline;
+  }
+
+  /* El panel, solo: en un móvil el escritorio dibujado no cabe y se quedaba
+     en un marco que no enseñaba nada (Mario, 2026-12-08). Sin monitor, sin
+     barra de tareas y a su tamaño, con la luz del color que suena debajo.
+     Dónde vive en Windows lo cuenta la nota de la bandeja (.tray-note). */
+  .monitor {
+    margin-top: var(--space-6);
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .monitor::before,
+  .desk::before,
+  .desk::after,
+  .desk__icons,
+  .taskbar {
+    display: none;
+  }
+
+  /* Sin la inclinación del monitor: aquí no hay monitor que enderezar. */
+  @supports (animation-timeline: view()) {
+    .monitor {
+      animation: none;
+    }
   }
 
   .desk {
     height: auto;
-    padding: var(--space-5) var(--space-3) calc(var(--site-taskbar) + var(--space-5));
+    overflow: visible;
+    background: none;
   }
 
   .desk__panel {
@@ -1794,13 +2811,164 @@ ul {
     width: 100%;
     max-width: var(--site-panel-width);
     margin: 0 auto;
-    /* En el móvil no hay pantalla que imitar: el panel, a su tamaño. */
     scale: none;
+    box-shadow:
+      var(--site-shadow-panel),
+      0 40px 100px -30px color-mix(in srgb, var(--accent) 55%, transparent);
+    transition: box-shadow var(--dur-breathe) var(--ease-out);
   }
 
-  .taskbar__apps,
-  .desk__icons {
+  .tray-note {
+    display: flex;
+  }
+
+  /* Las filas de tarjetas se deslizan de lado: cada tarjeta casi del ancho
+     de la pantalla, y la siguiente asoma para que se vea que hay más. Así
+     la página pasa de unas diez pantallas a la mitad. Llegan hasta el borde
+     de la pantalla (márgenes negativos) y se paran en cada tarjeta. */
+  .noise-cards,
+  .ambient-cards,
+  .bento {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(var(--site-carousel-card), var(--site-carousel-max));
+    margin-inline: calc(-1 * var(--site-gutter));
+    padding: 0 var(--site-gutter) var(--space-2);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-padding-inline: var(--site-gutter);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .noise-cards::-webkit-scrollbar,
+  .ambient-cards::-webkit-scrollbar,
+  .bento::-webkit-scrollbar {
     display: none;
+  }
+
+  .noise-cards > *,
+  .ambient-cards > *,
+  .bento > * {
+    scroll-snap-align: start;
+  }
+
+  .tile,
+  .tile--wide,
+  .tile--half {
+    grid-column: auto;
+  }
+
+  /* La historia en una columna: el dibujo, quieto arriba (bajo la barra) y
+     opaco, y los pasos pasando por debajo de él. */
+  .story__body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .story__stage {
+    top: calc(var(--site-nav-height) + 2 * var(--site-nav-top));
+    z-index: 2;
+    grid-column: 1;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    background: color-mix(in srgb, var(--site-ink) 90%, transparent);
+    backdrop-filter: blur(var(--site-blur));
+    /* Una franja del color del fondo justo encima, en el hueco que queda bajo
+       la barra: sin ella, por ahí asomarían trozos del texto que pasa por debajo. */
+    box-shadow: 0 calc(-1 * var(--site-nav-top)) 0 0 var(--site-ink);
+  }
+
+  .story__steps {
+    grid-row: 2;
+  }
+
+  .story__step {
+    min-height: var(--site-story-step-narrow);
+  }
+
+  /* La comparación, fila a fila: la pregunta arriba y las tres respuestas
+     debajo, una al lado de otra. */
+  .compare,
+  .compare thead,
+  .compare tbody {
+    display: block;
+  }
+
+  .compare__row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .compare th,
+  .compare td {
+    padding: var(--space-3) var(--space-2);
+    font-size: var(--text-sm);
+  }
+
+  .compare thead .compare__what {
+    display: none;
+  }
+
+  .compare tbody .compare__what {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: var(--space-4) var(--space-2) 0;
+    border-bottom: 0;
+  }
+
+  .compare__cell svg {
+    display: block;
+    margin: 0 0 var(--space-1);
+  }
+
+  /* La descarga, corta: la tarjeta abierta sin los pasos (en el móvil no se
+     instala; ya los verá en el PC) y las demás, una fila cada una. */
+  .platforms {
+    gap: var(--space-2);
+  }
+
+  .platform--open .platform__steps {
+    display: none;
+  }
+
+  .platform:not(.platform--open) {
+    gap: 0;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-card);
+  }
+
+  .platform:not(.platform--open) .platform__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .platform:not(.platform--open) .badge--yours {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .platform:not(.platform--open) h3 {
+    font-size: var(--text-md);
+  }
+
+  /* «Próximamente» en la misma fila que el nombre, y la frase debajo: con
+     `order`, la rejilla los coloca en ese orden aunque en el HTML no lo estén. */
+  .platform:not(.platform--open) .badge--soon {
+    order: 1;
+    grid-column: 2;
+  }
+
+  .platform:not(.platform--open) .platform__meta {
+    order: 2;
+    grid-column: 1 / -1;
+    font-size: var(--text-sm);
+  }
+
+  .footer__links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
