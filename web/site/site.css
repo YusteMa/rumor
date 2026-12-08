@@ -119,6 +119,8 @@ ul {
 .logo > i {
   width: var(--site-bar-width);
   border-radius: var(--radius-pill);
+  /* Mientras suena, las del logo de arriba laten con el sonido (hero.ts pone --pulse). */
+  transform: scaleY(var(--pulse, 1));
 }
 
 .logo > i:nth-child(1) {
@@ -1082,6 +1084,8 @@ ul {
 }
 
 .noise-card h3 {
+  /* A la derecha va el botón de escuchar: el título no se mete debajo. */
+  padding-right: calc(var(--site-card-play) + var(--space-3));
   font-size: var(--text-xl);
 }
 
@@ -1096,7 +1100,8 @@ ul {
 
 /* Escuchar este color (colors.ts). El botón cubre toda la tarjeta (así
    se puede tocar en cualquier parte) y se ve como un círculo de su color
-   en la esquina; lleno mientras suena. */
+   a la altura del título, debajo de la raya (encima la taparía); lleno
+   mientras suena. */
 .noise-card__play {
   position: absolute;
   inset: 0;
@@ -1115,7 +1120,13 @@ ul {
 
 .noise-card__icon {
   position: absolute;
-  top: var(--site-card-pad);
+  /* El centro del círculo, en el centro de la línea del título: lo de encima
+     del título (relleno, raya, su margen y el hueco de la rejilla) más medio
+     título, menos medio círculo. */
+  top: calc(
+    var(--site-card-pad) + var(--site-curve-height) + var(--space-4) + var(--space-2) +
+      (var(--text-xl) * var(--leading) - var(--site-card-play)) / 2
+  );
   right: var(--site-card-pad);
   width: var(--site-card-play);
   height: var(--site-card-play);

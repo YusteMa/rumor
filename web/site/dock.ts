@@ -5,6 +5,7 @@
 
 import type { Key } from "./i18n";
 import type { Color, Player } from "./player";
+import { Pulse } from "./pulse";
 
 /** El nombre largo de cada color («Ruido rosa»). */
 const NAME: Record<Color, Key> = { pink: "noisePink", brown: "noiseBrown", white: "noiseWhite" };
@@ -62,27 +63,35 @@ export function initDock(player: Player, t: (key: Key) => string): Dock | null {
     colors.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.dockColor === s.color)));
   }
 
-  player.onState(() => {
+  // Las cinco barritas: cinco tramos del espectro, de graves a agudos. Lo
+  // que se ve es el pulso de cada tramo (pulse.ts): cuánto se aparta ahora de
+  // lo normal en él.
+  const pulse = new Pulse(bars.length);
+  const levels = bars.map(() => 0);
+  let was = player.state();
+
+  player.onState((s) => {
+    // Al arrancar o cambiar de color, el pulso vuelve a empezar.
+    if (s.playing !== was.playing || s.color !== was.color) pulse.reset(performance.now());
+    was = s;
     render();
     place();
   });
 
-  // Las cinco barritas: cinco tramos del espectro, de graves a agudos. Como
-  // en los haces de la portada, lo que se ve es cuánto se aparta cada medida
-  // de su media lenta: el pulso del sonido.
-  const avg = bars.map(() => 0);
-  let primed = false;
   player.onBands((bands) => {
     if (reduced.matches || bars.length === 0) return;
     const per = Math.floor(bands.length / bars.length);
+    for (let i = 0; i < bars.length; i++) {
+      let sum = 0;
+      for (let k = i * per; k < (i + 1) * per; k++) sum += bands[k];
+      levels[i] = sum / per;
+    }
+    pulse.push(levels, performance.now());
     bars.forEach((bar, i) => {
-      const slice = bands.slice(i * per, (i + 1) * per);
-      const level = slice.reduce((sum, v) => sum + v, 0) / slice.length;
-      avg[i] = primed ? avg[i] + (level - avg[i]) * 0.05 : level;
-      const height = Math.min(1, Math.max(0.2, 0.55 + (level - avg[i]) * 0.15));
+      // Media altura en lo normal; con el pulso, de una quinta parte a entera.
+      const height = Math.min(1, Math.max(0.2, 0.55 + pulse.z[i] * 0.18));
       bar.style.setProperty("--bar", height.toFixed(2));
     });
-    primed = true;
   });
 
   // ---------- Los botones ----------

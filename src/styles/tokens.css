@@ -311,9 +311,9 @@
   --icon-bar-pink: #e8899f;
   --icon-bar-brown: #e5a05e;
   --icon-bar-white: #afbacb;
-  /* El logo de la web es el icono de la app, tesela oscura con barras
-     claras, en los dos temas (Mario, 2026-12-08: la tesela clara del tema
-     oscuro no le gustaba). */
+  /* El logo de la web: en el tema oscuro, el icono de la app (tesela oscura
+     con barras claras; Mario, 2026-12-08: la tesela clara ahí no le
+     gustaba); en el claro, su versión blanca (ver el tema claro, abajo). */
   --logo-tile: var(--icon-tile);
   --logo-line: var(--icon-tile-line);
   --logo-bar-pink: var(--icon-bar-pink);
@@ -549,20 +549,28 @@
 /* La web de Rumor en tema claro (Mario, 2026-12-08: vuelve el tema claro,
    con su botón). El mismo estilo con luz, pasado a un gris perla del mismo
    tono que el grafito: las tarjetas son cristal blanco, las líneas y el
-   texto, del grafito. Los tonos derivados (--site-ink-raised…) se
-   recalculan solos a partir de --site-ink; aquí van solo los que cambian
-   de receta. */
+   texto, del grafito. El fondo no es blanco (Mario: «demasiado blanco»):
+   así no deslumbra y las tarjetas se separan de él. Los tonos derivados
+   (--site-ink-raised…) se recalculan solos a partir de --site-ink; aquí van
+   solo los que cambian de receta. */
 :root[data-theme="light"] {
-  --site-ink: #f2f0f3;
-  --site-ink-raised: color-mix(in srgb, var(--site-ink), white 70%);
+  --site-ink: #e8e5eb;
+  --site-ink-raised: color-mix(in srgb, var(--site-ink), white 45%);
   --site-ink-deep: color-mix(in srgb, var(--site-ink), #2a2430 8%);
-  --site-glass: color-mix(in srgb, white 60%, transparent);
-  --site-glass-strong: color-mix(in srgb, white 85%, transparent);
-  --site-line: color-mix(in srgb, #2a2430 10%, transparent);
-  --site-line-strong: color-mix(in srgb, #2a2430 18%, transparent);
+  --site-glass: color-mix(in srgb, white 50%, transparent);
+  --site-glass-strong: color-mix(in srgb, white 78%, transparent);
+  --site-line: color-mix(in srgb, #2a2430 11%, transparent);
+  --site-line-strong: color-mix(in srgb, #2a2430 19%, transparent);
   --site-text: #1d1b21;
-  --site-text-dim: #57525e;
-  --site-text-faint: #736e7a;
+  --site-text-dim: #55505c;
+  --site-text-faint: #645f6e;
+  /* El logo en claro: la versión blanca del icono, con las barras en sus
+     tonos fuertes y un borde para que no se pierda en el fondo. */
+  --logo-tile: #ffffff;
+  --logo-line: color-mix(in srgb, #2a2430 16%, transparent);
+  --logo-bar-pink: var(--accent-pink);
+  --logo-bar-brown: var(--accent-brown);
+  --logo-bar-white: var(--accent-white);
   --site-primary: #1d1b21;
   --site-primary-hover: #0f0e11;
   --site-on-primary: #f6f3f5;
