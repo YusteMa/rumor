@@ -133,7 +133,7 @@ Decidido el 2026-11-18. El ruido se genera; la lluvia y las tormentas se **graba
 
 - **Icono con dos estados:** activo (con ondas) e inactivo (atenuado). Variantes para la barra clara y la oscura. Se dibuja en Rust al tamaño exacto del escalado.
 - **Animación solo al cambiar de estado** (2026-10-31): al dar play las barras suben y al pausar bajan, en ~400 ms; mientras suena, el icono queda quieto para no distraer. Sin animación si Windows tiene desactivados los efectos de animación.
-- **Icono de la app** (2026-10-31): tres barras redondeadas, una por ruido y en su acento oscuro (rosa, caramelo, perla), sobre una tesela cálida oscura (`#1C1A19`) con un borde de 1 px `#3A3432` para que no se funda con fondos oscuros. Lo genera `scripts/gen-app-icon.mjs`, cada tamaño en su rejilla de píxeles.
+- **Icono de la app** (2026-10-31; relieve, 2026-12-08): tres barras redondeadas, una por ruido y en su acento oscuro (rosa, caramelo, perla), sobre una tesela cálida oscura en forma de *squircle*, con un degradado de `#2C2826` arriba a `#141211` abajo y un borde de 1 px que también se aclara arriba, para que no se funda con fondos oscuros. **Relieve suave** con la luz arriba a la izquierda: las barras, un poco abombadas, con un brillo leve, una sombra corta y un resplandor tenue de su color; la tesela, con bisel. El relieve crece con el tamaño: a 24 px o menos el icono es plano. Lo genera `scripts/gen-app-icon.mjs`, cada tamaño en su rejilla de píxeles y promediado en luz lineal, con tramado contra las bandas y todos los tamaños que pide Windows de 100 % a 200 % (16–256 px), para que Windows nunca tenga que reescalar uno.
 - Al **arrancar sin configuración**, mostrar una notificación de Windows: "Rumor está en la bandeja. Clic para activar, clic derecho para opciones".
 
 ### 4.2 Panel
@@ -437,7 +437,7 @@ El panel solo enseña lo que usas a diario. **Todo lo demás vive en Ajustes**, 
 | 7 | Al desconectar los cascos | **Pausar si pasa a altavoces** | Cerrada (2026-10-29) |
 | 8 | Modo de estudio por defecto | **Cronómetro** | Cerrada (2026-10-29) |
 | 9 | Modo estudio y vinculación | **Modo estudio desactivado por defecto**; al activarlo, vinculado con el ruido en los dos sentidos | Cerrada (2026-10-30) |
-| 10 | Icono de la app | **Tres barras de acento sobre tesela oscura con borde fino** | Cerrada (2026-10-31) |
+| 10 | Icono de la app | **Tres barras de acento sobre tesela oscura con borde fino, con relieve suave** | Cerrada (2026-10-31; relieve, 2026-12-08) |
 | 11 | Icono de la bandeja | **Animado solo al cambiar de estado** (~400 ms), quieto mientras suena | Cerrada (2026-10-31) |
 | 12 | Auto-actualización | **Activada por defecto**, aviso en el panel + un clic (§7) | Cerrada (2026-11-05) |
 | 13 | Separar ruido y estudio desde el panel | **Eslabón junto a «Estudio», solo para la sesión en curso**; al juntarlos de nuevo se igualan al momento (§4.3b) | Cerrada (2026-11-08) |
