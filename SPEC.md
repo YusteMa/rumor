@@ -462,18 +462,27 @@ El panel solo enseña lo que usas a diario. **Todo lo demás vive en Ajustes**, 
 - **Ojo con mudarse de dominio:** el navegador guarda los datos (y la app instalada) atados a la dirección exacta. Cambiar de dominio los deja atrás, y por eso la app exporta e importa en JSON desde el primer día (§10.4).
 
 ### 10.2 La web de Rumor
-- **Mismo sistema de diseño que la app** (§4.5, `tokens.css`, el icono y las fuentes), en HTML y TS sin framework, ligera y en ES/EN, con tema claro y oscuro.
+- **Mismo sistema de diseño que la app** (§4.5, `tokens.css`, el icono y las fuentes), en HTML y TS sin framework, ligera y en ES/EN.
+- **Letra:** dos, cada una con su papel (Mario, 2026-12-08; sustituye a «solo la del sistema», del 2026-11-27). Los títulos y la marca van en **Bricolage Grotesque**, la misma en todos los sistemas: es la voz de la web. El texto, en la del sistema (Segoe UI Variable en Windows), que es la del panel metido en la página y la de los dibujos que imitan a la app o a Windows (la esfera, SmartScreen). Bricolage la sirve la propia web (paquete `@fontsource-variable/bricolage-grotesque`, versión «opsz», que cambia el dibujo según el tamaño): no se pide nada a otros sitios (regla 8) y, cuando haya CSP, basta con `font-src 'self'`. En los titulares grandes Bricolage es más estrecha y de mayúsculas más bajas que Segoe, así que el de la portada se agranda hasta igualar la altura de sus mayúsculas (`font-size-adjust`, `--site-display-cap`); de 20 a 45 px ya sale algo mayor y no se toca. Mientras carga, los títulos salen en la del sistema.
+- **Estilo (rediseño del 2026-12-08):** oscuro con luz, inspirado en Raycast, pero en **gris grafito, no en negro** (Mario: «no tan oscura»). Todo el fondo sale de un solo token, `--site-ink`, para poder aclararlo u oscurecerlo de una vez. La web es **siempre oscura**: no hay tema claro ni botón de tema (el estilo pierde mucho en claro). El logo es el de la app en oscuro (tesela clara).
+- **Informativa y visual:** se recorre con el scroll y cuenta qué es Rumor, cómo está hecho y qué hace, con **visuales propios**, no capturas. Para escuchar en serio está `/app/`.
+- **El panel de verdad, en un escritorio de Windows dibujado** (decidido el 2026-12-08, sustituye al «solo suena el icono» del 2026-11-27): el panel de la app compilado para el navegador (`npm run build:web` → `web/dist/`, servido como `/panel/` por `vite.site.config.ts`) va en un `<iframe>`, anclado sobre la bandeja de un monitor dibujado: pantalla en 16:10 con su marco, dos iconos de escritorio y la barra de Windows 11 (Inicio, búsqueda, apps, bandeja y la hora y fecha de quien mira). El monitor llega inclinado hacia atrás y se endereza al bajar; el panel sube desde la bandeja. La página ajusta el `<iframe>` a lo que mide el contenido del panel. Suena con el mismo motor WASM y salida por `<audio>` (variante 2 de `docs/web-spike.md`). Desde el `<iframe>`, el panel le cuenta a la página qué suena (`rumorState`) y su espectro (`rumorBands`), y la luz de la página le sigue (`hero.ts`).
+- **La luz que sigue al ratón** (2026-12-08): en las tarjetas, con ratón, una luz del color que suena sigue al puntero por dentro y enciende el borde. En pantallas táctiles no está.
+- **Los haces de luz:** las tres barras del icono, enormes e inclinadas, son la luz de la portada (un resplandor y un tubo nítido cada una). Parados, los tres a media luz; sonando, se enciende el del color que suena y los tres laten con su tramo del sonido (marrón, graves; rosa, medios; blanco, agudos). Con «reducir movimiento», quietos.
 - **Lo que tiene, en este orden:**
-  1. **Portada:** Rumor en una frase, con la esfera o el espectro animados.
-  2. **«Escúchalo aquí»:** la demo con el motor WASM (`web/`). Lo que vende es el sonido.
-  3. **Por qué suena mejor:** se genera en el momento, nunca se repite, sin anuncios, sin cuenta, sin telemetría, open source.
-  4. **Funciones:** los ruidos, el temporizador y el Estudio, con capturas reales.
-  5. **«¿Dónde lo quieres?»:** un botón por dispositivo, y el del dispositivo del visitante sale marcado:
-     - **Windows** → el instalador de la última release, con el aviso de SmartScreen (§7).
+  1. **Portada:** Rumor en una frase y los haces de luz, con el botón de Windows (lleva a «¿Dónde lo quieres?»). Ocupa la pantalla entera (al llegar solo se ve ella), con una señal abajo de que hay más, y se desvanece al bajar.
+  2. **«Vive en tu bandeja»:** el panel de verdad, que se puede tocar y suena.
+  3. **Los tres colores:** una tarjeta por color, con su pendiente, a qué suena y para qué sirve. La del color que suena en el panel se enciende.
+  4. **Ambientes** (2026-12-08): una tarjeta por grabación, con su nombre, su pista y su lluvia dibujada (y relámpagos en las tormentas), sin créditos ni tamaños (Mario, 2026-12-08); debajo, los que vendrán (olas, fuego, viento). La lista sale sola del catálogo de la app (`ambients.rs`) y los nombres, de `src/i18n`; las dos cosas se leen al compilar. En el panel de la web los ambientes salen como «pronto»: el motor WASM solo hace ruido.
+  5. **Cómo funciona y funciones:** se calcula en el momento (frente al streaming muy comprimido y los bucles que se repiten, sin exagerar), nunca se repite, sin clics, la pausa al quitarse los cascos, el atajo, el temporizador, el Estudio, y sin anuncios, sin cuenta, sin telemetría y open source. Cada una con su visual propio.
+  6. **«¿Dónde lo quieres?»:** un botón por dispositivo, y el del dispositivo del visitante sale marcado:
+     - **Windows** → una página de descarga propia (`/descargar/`): versión, requisitos, los pasos de SmartScreen (§7) ilustrados, el botón del instalador y un enlace a GitHub. La portada nunca descarga directamente.
+     - **Navegador** → `/app/` («Abrir en el navegador», «Próximamente» hasta la W2).
      - **iPhone / iPad** → `/app/`, con instrucciones ilustradas de «Compartir → Añadir a pantalla de inicio».
      - **Android** → `/app/`, con el botón de instalar del navegador.
      - **Mac / Linux** → «Próximamente» (v1.0).
-  6. **Pie:** GitHub, licencia MIT y, más adelante, Rumor Plus.
+  7. **Pie:** GitHub, licencia MIT, donaciones (Ko-fi o GitHub Sponsors, decidido el 2026-12-07) y, más adelante, Rumor Plus.
+- **Versión inglesa estática** en `/en/`, generada en el build desde `i18n.ts`, con `hreflang`; el botón de idioma navega entre `/` y `/en/`.
 
 ### 10.3 La app del móvil: sonido
 - **El mismo DSP:** `web/src/lib.rs` incluye `noise.rs`, `smoothing.rs`, `bell.rs` y `analysis.rs` de la app. Cada mejora del sonido llega también a la web.

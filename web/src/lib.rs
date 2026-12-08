@@ -143,3 +143,57 @@ pub extern "C" fn rumor_bands() -> *const f32 {
 pub extern "C" fn rumor_is_silent() -> u32 {
     with(1, |d| u32::from(d.renderer.is_silent()))
 }
+
+// Tests del puente web: usan las mismas funciones que llama el AudioWorklet.
+// No cambian nada del motor; solo comprueban cómo se porta visto desde la web.
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// La envolvente (el volumen del fundido, 0..1) en este momento.
+    fn envelope() -> f32 {
+        with(0.0, |d| d.renderer.envelope())
+    }
+
+    /// Pulsar play/pausa 10 veces seguidas, muy deprisa (cada 30 ms, a mitad
+    /// de los fundidos de 400 ms), no puede dar clics: la envolvente nunca
+    /// salta de golpe, muestra a muestra, y al final el silencio es exacto.
+    #[test]
+    fn ten_quick_play_pause_presses_never_click() {
+        let fs = 48_000.0;
+        rumor_init(fs, 7);
+        rumor_set_volume(1.0);
+        // Se renderiza de muestra en muestra para mirar la envolvente en cada una.
+        let mut prev = envelope();
+        let mut run = |frames: usize| {
+            for _ in 0..frames {
+                rumor_render(1);
+                let env = envelope();
+                assert!(
+                    (env - prev).abs() < 1e-3,
+                    "la envolvente saltó de {prev} a {env}"
+                );
+                prev = env;
+            }
+        };
+
+        rumor_set_playing(1);
+        run(24_000); // medio segundo sonando
+        let press_every = (0.030 * fs) as usize;
+        let mut on = true;
+        for _ in 0..10 {
+            on = !on;
+            rumor_set_playing(u32::from(on));
+            run(press_every);
+        }
+        // Tras 10 pulsaciones (número par) vuelve a sonar; se para y se espera al fundido.
+        assert!(on, "10 pulsaciones desde «sonando» terminan sonando");
+        rumor_set_playing(0);
+        run(24_000);
+        assert_eq!(
+            rumor_is_silent(),
+            1,
+            "tras el fundido de salida, silencio exacto"
+        );
+    }
+}

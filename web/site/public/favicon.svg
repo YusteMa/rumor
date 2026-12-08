@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- El logo de Rumor: tesela con tres barras, una por ruido (rosa, marrón,
+       blanco). En claro, tesela oscura; con el sistema en oscuro, tesela
+       clara, como el logo de la web (tokens --logo-*). -->
+  <style>
+    .tile { fill: #1c1a19; }
+    .p { fill: #e8899f; }
+    .b { fill: #e5a05e; }
+    .w { fill: #afbacb; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #f2ece9; }
+      .p { fill: #c7647f; }
+      .b { fill: #b5733d; }
+      .w { fill: #76859a; }
+    }
+  </style>
+  <rect class="tile" x="2" y="2" width="60" height="60" rx="13.5" />
+  <rect class="p" x="13" y="20" width="9" height="24" rx="4.5" />
+  <rect class="b" x="27.5" y="13" width="9" height="38" rx="4.5" />
+  <rect class="w" x="42" y="18" width="9" height="28" rx="4.5" />
+</svg>

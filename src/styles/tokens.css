@@ -237,16 +237,63 @@
   --toast-hover: color-mix(in srgb, var(--bg) 14%, transparent);
 
   /* Web de Rumor (SPEC §10.2, web/site/): la página que presenta Rumor.
-     Los tamaños grandes crecen con la pantalla con clamp(mínimo, ideal, máximo). */
+     Los tamaños grandes crecen con la pantalla con clamp(mínimo, ideal, máximo).
+     Estilo oscuro con luz (rediseño del 2026-12-08), pero en gris grafito, no
+     en negro: Mario lo quiere «no tan oscuro». Todo el fondo sale de
+     --site-ink: para aclarar u oscurecer la web entera, se toca solo ese. */
+  --site-ink: #24212a;
+  --site-ink-raised: color-mix(in srgb, var(--site-ink), white 5%);
+  --site-ink-deep: color-mix(in srgb, var(--site-ink), black 22%);
+  --site-glass: color-mix(in srgb, white 6%, transparent);
+  --site-glass-strong: color-mix(in srgb, white 10%, transparent);
+  --site-line: color-mix(in srgb, white 11%, transparent);
+  --site-line-strong: color-mix(in srgb, white 20%, transparent);
+  --site-text: #f6f3f5;
+  --site-text-dim: #b4aeb9;
+  --site-text-faint: #8a8490;
+  --site-on-light: #1d1b21;
+  --site-light: #f6f3f5;
+  --site-light-hover: #ffffff;
   --site-max: 1120px;
-  --site-gutter: 16px;
-  --site-section-gap: clamp(72px, 11vw, 136px);
-  --site-hero-text: clamp(40px, 6.4vw, 68px);
-  --site-h2: clamp(28px, 4.2vw, 44px);
-  --site-lead: clamp(17px, 1.8vw, 20px);
-  --site-nav-height: 64px;
-  --site-icon: 28px;
-  --site-art: clamp(220px, 34vw, 380px);
+  --site-gutter: 20px;
+  --site-section-gap: clamp(96px, 13vw, 168px);
+  --site-hero-text: clamp(44px, 7.4vw, 88px);
+  --site-h2: clamp(30px, 4.4vw, 52px);
+  --site-lead: clamp(17px, 1.9vw, 21px);
+  --site-nav-height: 56px;
+  --site-nav-top: 14px;
+  --site-icon: 26px;
+  --site-radius-big: 22px;
+  --site-card-pad: clamp(22px, 3vw, 32px);
+  --site-badge-pad-x: 10px;
+  --site-reveal: 900ms;
+  --site-stagger: 100ms;
+  --site-rise: 14px;
+  --site-rise-blur: 8px;
+  --site-blur: 18px;
+  /* La señal de «hay más abajo» de la portada, y cuánto sube el texto al irse. */
+  --site-cue-hit: 44px;
+  --site-cue-length: 48px;
+  --site-cue-fall: 2400ms;
+  --site-hero-out: -6vh;
+  /* La luz que sigue al ratón dentro de las tarjetas. */
+  --site-spot: 340px;
+  --site-spot-fill: 9%;
+  --site-spot-ring: 55%;
+  --site-text-max: 820px;
+  --site-heading-max: 760px;
+  --site-button: 46px;
+  --site-button-small: 34px;
+  --site-button-icon: 16px;
+  --site-icon-small: 20px;
+  --site-card-min: 280px;
+  --site-card-glow-rest: 0.45;
+  --site-curve-height: 72px;
+  --site-glow-line: 7px;
+  --site-ring: 3px;
+  --site-shadow-text: 0 2px 40px var(--site-ink);
+  --site-shadow-button: 0 10px 34px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+  --site-shadow-panel: 0 30px 80px -20px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(0 0 0 / 0.25);
   /* El icono de la app (scripts/gen-app-icon.mjs): siempre en oscuro,
      con barras del 15 % de ancho separadas un 9 %. */
   --icon-tile: #1c1a19;
@@ -254,19 +301,105 @@
   --icon-bar-pink: #e8899f;
   --icon-bar-brown: #e5a05e;
   --icon-bar-white: #afbacb;
+  /* El logo de la web cambia con el tema (en oscuro, ver más abajo): en claro
+     es el de la app, tesela oscura con barras claras. */
+  --logo-tile: var(--icon-tile);
+  --logo-line: var(--icon-tile-line);
+  --logo-bar-pink: var(--icon-bar-pink);
+  --logo-bar-brown: var(--icon-bar-brown);
+  --logo-bar-white: var(--icon-bar-white);
   --site-art-radius: 22.5%;
   --site-bar-width: 15%;
   --site-bar-gap: 9%;
-  --site-stats-height: 900px;
-  --site-backdrop: 0.45;
-  --site-glow: 0 30px 90px color-mix(in srgb, var(--accent) 28%, transparent);
-  --site-panel-width: 360px;
-  --site-panel-height: 668px;
-  --site-shot-shadow: 0 24px 60px rgb(43 37 35 / 0.16), 0 4px 14px rgb(43 37 35 / 0.08);
-  --site-card-pad: clamp(20px, 3vw, 32px);
-  --site-badge-pad-x: 10px;
-  --site-reveal: 600ms;
-  --site-bars: 2.8s;
+  /* Los haces de luz de la portada (hero.ts): las tres barras del icono,
+     enormes y desenfocadas. Brillan más cuando su parte del sonido suena. */
+  --site-beam-width: clamp(90px, 11vw, 160px);
+  --site-beam-gap: clamp(70px, 8vw, 120px);
+  --site-beam-core: clamp(6px, 0.7vw, 10px);
+  --site-beam-length: clamp(560px, 82vw, 1200px);
+  --site-beam-blur: clamp(30px, 4vw, 60px);
+  --site-beam-angle: -28deg;
+  --site-beam-rest: 0.3;
+  /* El hueco sin haces detrás del texto de la portada (ancho y alto). */
+  --site-beam-hole: 34% 30%;
+  --site-beam-drift: 14s;
+  --site-beam-in: 1400ms;
+  /* El monitor de mentira donde vive el panel de verdad: más ancho que el
+     resto de la página, en 16:10, con su marco y la barra de Windows 11.
+     Llega inclinado hacia atrás y se endereza al bajar. */
+  --site-stage-max: 1280px;
+  --site-bezel: 10px;
+  --site-bezel-small: 6px;
+  --site-screen-radius: 10px;
+  --site-camera: 5px;
+  --site-perspective: 1800px;
+  --site-tilt: 24deg;
+  --site-desk-icon: 40px;
+  --site-desk-icon-cell: 84px;
+  --site-search: 168px;
+  --site-tray-glyph: 15px;
+  --site-folder: #f0c35e;
+  --site-folder-back: #d29e3e;
+  --site-app-blue: #4ba3e6;
+  --site-app-dark: #2c2a30;
+  --site-shadow-deep: rgb(0 0 0 / 0.6);
+  /* El fondo de pantalla: cintas de luz con la inclinación de los haces de la
+     portada (152deg en un degradado = -28deg en un giro), y el reflejo del cristal. */
+  --site-wall-angle: 152deg;
+  --site-wall-blur: 12px;
+  --site-glare-angle: 115deg;
+  --site-glare: rgb(255 255 255 / 0.025);
+  --site-panel-width: 380px;
+  /* El panel en el monitor dibujado, a escala para que no lo llene (como en una pantalla real). */
+  --site-panel-scale: 0.8;
+  /* Lo que mide el panel la primera vez; luego hero.ts lo ajusta a su contenido. */
+  --site-panel-height: 495px;
+  --site-taskbar: 48px;
+  --site-taskbar-app: 22px;
+  --site-tray-icon: 18px;
+  /* El icono de la bandeja, copiado de tray_glyph.rs: la altura de cada barra
+     sonando (ACTIVE) y parado (IDLE), en fracción del icono, y su paso de ~400 ms. */
+  --site-tray-bar-1: 0.44;
+  --site-tray-bar-2: 0.81;
+  --site-tray-bar-3: 0.56;
+  --site-tray-bar-4: 0.31;
+  --site-tray-idle: 0.31;
+  --site-tray-idle-opacity: 0.6;
+  --site-tray-anim: 400ms;
+  --site-flyout: 40px;
+  /* «Ambientes»: el ancho mínimo de cada tarjeta y el alto de su lluvia. */
+  --site-ambient-min: 220px;
+  --site-rain-height: 120px;
+  /* «Cómo funciona»: el hueco del dibujo de cada tarjeta y sus piezas. */
+  --site-tile-visual: 168px;
+  --site-tile-art: 260px;
+  --site-loops-height: 140px;
+  --site-wave-step: 6px;
+  --site-wave-bar: 3px;
+  --site-key: 52px;
+  --site-key-depth: 4px;
+  --site-press: 420ms;
+  --site-glyph: 44px;
+  --site-sphere: 120px;
+  --site-code-text: 12.5px;
+  /* El código, en la letra de programar del propio sistema (sin descargar nada). */
+  --site-font-mono: "Cascadia Code", "Cascadia Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* «¿Dónde lo quieres?»: el círculo de cada paso y el aviso de SmartScreen dibujado. */
+  --site-step: 28px;
+  --site-smartscreen: 340px;
+  --site-smartscreen-bg: #1f3d6b;
+  /* Cuánto se ve el fondo de pantalla del escritorio (0 a 1). */
+  --site-wallpaper: 0.8;
+  /* Letra de la web (Mario, 2026-12-08): los títulos en Bricolage Grotesque,
+     la misma en todos los sistemas; el texto, en la del sistema, como el
+     panel. Mientras carga, los títulos salen en la del sistema. */
+  --site-font-display: "Bricolage Grotesque Variable", var(--font-display);
+  /* Bricolage cambia de dibujo con el tamaño: en los titulares grandes es más
+     estrecha y sus mayúsculas son más bajas (0,67 em) que las de Segoe, y
+     parece más pequeña; de 20 a 45 px ya sale algo mayor. Por eso solo el
+     titular de la portada se agranda hasta que sus mayúsculas midan esto (en
+     em), lo mismo que en Segoe UI Variable Display. */
+  --site-display-cap: 0.7;
   --tracking-display: -0.03em;
   --leading-display: 1.04;
 
@@ -341,6 +474,12 @@
     --chart-shine-mid: rgb(255 255 255 / 0.03);
     --chart-shine-shade: rgb(0 0 0 / 0.18);
     --chart-floor: rgb(0 0 0 / 0.4);
+    /* Logo de la web en tema oscuro: tesela clara, barras en sus tonos fuertes. */
+    --logo-tile: #f2ece9;
+    --logo-line: #ffffff;
+    --logo-bar-pink: #c7647f;
+    --logo-bar-brown: #b5733d;
+    --logo-bar-white: #76859a;
     color-scheme: dark;
   }
 }
@@ -384,6 +523,11 @@
   --chart-shine-mid: rgb(255 255 255 / 0.03);
   --chart-shine-shade: rgb(0 0 0 / 0.18);
   --chart-floor: rgb(0 0 0 / 0.4);
+  --logo-tile: #f2ece9;
+  --logo-line: #ffffff;
+  --logo-bar-pink: #c7647f;
+  --logo-bar-brown: #b5733d;
+  --logo-bar-white: #76859a;
   color-scheme: dark;
 }
 

@@ -12,6 +12,10 @@ export default defineConfig({
     outDir: "../web/dist",
     emptyOutDir: true,
     target: "es2022",
+    // Los .js que se cargan por dirección (el AudioWorklet) van siempre como
+    // archivo propio, nunca metidos dentro del código como `data:`: así la CSP
+    // de la web de Rumor puede ser solo 'self'. El resto, como siempre.
+    assetsInlineLimit: (file) => (file.endsWith(".js") ? false : undefined),
     rollupOptions: {
       input: {
         panel: resolve(import.meta.dirname, "src/index.html"),
