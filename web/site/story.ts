@@ -37,6 +37,9 @@ const SLOPE_TEXT: Record<Ink, Key> = {
 const CAP = 1024;
 /** Palitos que se ven en el paso de los números. */
 const STICKS = 28;
+/** En un dibujo más estrecho que esto (el del móvil), menos palitos y sin el número escrito. */
+const SMALL = 220;
+const STICKS_SMALL = 14;
 /** Muestras que se ven en la onda. */
 const SPAN = 420;
 /** Muestras nuevas por segundo: despacio con los números, deprisa con la onda. */
@@ -257,11 +260,12 @@ export function initStory(player: Player, t: (key: Key) => string, locale: () =>
 
     // Los números sueltos: un palito por muestra, con su punto.
     if (sticks > 0.01) {
-      const dx = w / STICKS;
+      const count = w < SMALL ? STICKS_SMALL : STICKS;
+      const dx = w / count;
       wx.strokeStyle = mixed(sticks * 0.55);
       wx.fillStyle = mixed(sticks);
       wx.lineWidth = 1.5;
-      for (let k = 0; k <= STICKS; k++) {
+      for (let k = 0; k <= count; k++) {
         const v = painter.at(painter.raw, k);
         const x = w - dx / 2 - (k + frac) * dx;
         const y = mid - v * amp;
@@ -274,6 +278,7 @@ export function initStory(player: Player, t: (key: Key) => string, locale: () =>
         wx.fill();
       }
       // El último número, escrito: se ve que son números de verdad.
+      if (w < SMALL) return;
       const v = painter.at(painter.raw, 0);
       const x = w - dx / 2 - frac * dx;
       wx.font = `12px ${mono}`;
@@ -399,8 +404,11 @@ export function initStory(player: Player, t: (key: Key) => string, locale: () =>
   let stepper: IntersectionObserver | null = null;
   function watchSteps() {
     stepper?.disconnect();
-    let line = 58; // en % de la altura de la pantalla, desde arriba
+    let line = 50; // en % de la altura de la pantalla, desde arriba: el centro
     const css = getComputedStyle(stg);
+    // El CSS centra el dibujo en la pantalla y alinea con él los pasos: para eso
+    // necesita saber lo que mide. Se pone en el padre, que lo heredan los dos.
+    stg.parentElement?.style.setProperty("--story-stage-h", `${stg.offsetHeight}px`);
     // Una columna = el dibujo está en la misma columna que los pasos (lo dice el CSS).
     if (css.gridColumnStart === "1") {
       const stuckBottom = parseFloat(css.top) + stg.offsetHeight;

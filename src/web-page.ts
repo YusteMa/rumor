@@ -47,6 +47,8 @@ export function webPage({ sample = false }: WebPageOptions = {}): void {
     ::view-transition-new(root) { animation-duration: 320ms; animation-timing-function: ease-in-out; }
     /* The footer (Settings, shortcut, Quit) only makes sense in Windows. */
     :root[data-web] .foot { display: none; }
+    /* El mini reloj es otra ventana de Windows: en una web no hay dónde sacarlo. */
+    :root[data-web] .study-pop { display: none; }
     .web-sample {
       margin: 0;
       padding: var(--space-2) var(--space-3);

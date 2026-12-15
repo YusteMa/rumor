@@ -4,7 +4,7 @@
 // que volver arriba. Manda al mismo panel que todo lo demás (player.ts).
 
 import type { Key } from "./i18n";
-import type { Color, Player } from "./player";
+import { clockText, type Color, type Player } from "./player";
 import { Pulse } from "./pulse";
 
 /** El nombre largo de cada color («Ruido rosa»). */
@@ -37,9 +37,14 @@ export function initDock(player: Player, t: (key: Key) => string): Dock | null {
   // ---------- Cuándo se ve ----------
 
   let panelInView = false;
-  /** Se enseña si ya ha sonado algo y el panel no está a la vista. */
+  let heroInView = true;
+  /**
+   * Se enseña si ya ha sonado algo y el panel no está a la vista. En la
+   * portada, solo mientras suena: en pausa vuelve a quedar despejada, y para
+   * darle al play ya está su botón.
+   */
   function place() {
-    const show = player.started() && !panelInView;
+    const show = player.started() && !panelInView && (!heroInView || player.state().playing);
     dock.toggleAttribute("data-shown", show);
     dock.inert = !show;
   }
@@ -51,23 +56,24 @@ export function initDock(player: Player, t: (key: Key) => string): Dock | null {
     // Visible = al menos una cuarta parte del panel en pantalla.
     { threshold: 0.25 },
   ).observe(panel);
+  const hero = document.querySelector(".hero");
+  if (hero) {
+    new IntersectionObserver(
+      ([entry]) => {
+        heroInView = entry.isIntersecting;
+        place();
+      },
+      { threshold: 0.4 },
+    ).observe(hero);
+  } else heroInView = false;
 
   // ---------- Lo que enseña ----------
-
-  /** Lo que lleva sonando en esta visita, como un reproductor: «3:07» o «1:02:45». */
-  function clock() {
-    const total = Math.floor(player.listened() / 1000);
-    const h = Math.floor(total / 3600);
-    const m = Math.floor((total % 3600) / 60);
-    const s = String(total % 60).padStart(2, "0");
-    return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
-  }
 
   /** «Sonando 3:07» (o «En pausa»). Mientras suena, cada segundo. */
   let ticking = 0;
   function showStatus() {
     const playing = player.state().playing;
-    if (status) status.textContent = playing ? `${t("dockPlaying")} ${clock()}` : t("dockPaused");
+    if (status) status.textContent = playing ? `${t("dockPlaying")} ${clockText(player.listened())}` : t("dockPaused");
     if (playing && !ticking) ticking = window.setInterval(showStatus, 1000);
     if (!playing && ticking) {
       clearInterval(ticking);
