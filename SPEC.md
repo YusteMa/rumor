@@ -455,7 +455,7 @@ El panel solo enseña lo que usas a diario. **Todo lo demás vive en Ajustes**, 
 > La app de Windows sigue siendo el producto principal. Esto lo lleva a iPhone, iPad y Android **sin pasar por las tiendas** (99 €/año de Apple, 25 $ de Google), con el mismo motor de sonido.
 
 ### 10.1 Dos piezas en un mismo sitio
-- **Dominio:** `rumor.marioyuste.com`, un proyecto propio de Cloudflare Pages desplegado desde este repo. Cuesta 0 € y tiene sus propios datos, separados de la web personal.
+- **Dominio:** `rumor.marioyuste.com`, un proyecto propio de Cloudflare Pages desplegado desde este repo. Cuesta 0 € y tiene sus propios datos, separados de la web personal. Se publica sola (2026-12-15): `.github/workflows/deploy-site.yml` compila `main` y lo sube cuando cambia algo de lo que la web usa, tras cada versión nueva y a mano desde Actions; su clave de Cloudflare vive en el entorno `site` de GitHub, limitado a `main`.
 - **`/`, la web de Rumor:** para informar. Qué es, por qué suena mejor y en qué dispositivos está.
 - **`/app/`, la app para el móvil:** una PWA (`scope: /app/`) que se instala con «Añadir a pantalla de inicio».
 - La página de marioyuste.com/proyectos/rumor/ sigue siendo el caso de estudio y enlaza aquí.

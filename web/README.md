@@ -40,9 +40,32 @@ it plays through `src/web-engine.ts` (output via `<audio>`, the AudioWorklet in 
 own file, `src/rumor-worklet.js`) and tells the page what it plays with
 `postMessage`, so the homepage light beams follow it (`web/site/hero.ts`). The Windows
 button links to the installer of the version in the `updater` branch's
-`latest.json`. `npm run dev:site` serves it live on port 5177. To publish:
+`latest.json`. `npm run dev:site` serves it live on port 5177.
+
+### Publishing
+
+It publishes itself: `.github/workflows/deploy-site.yml` builds `main` and
+uploads it to Cloudflare Pages (project `rumor-site`) when something the site
+is built from lands on `main`, after a release (the download button reads the
+version from the `updater` branch) and, by hand, from the Actions tab (Deploy
+site → Run workflow). It then waits until rumor.marioyuste.com serves the new
+build, so a red run means the site did not update.
+
+One-time setup, on GitHub and Cloudflare:
+
+1. Cloudflare → My Profile → API Tokens → Create Token → Create Custom Token,
+   with the permission *Account → Cloudflare Pages → Edit* and nothing else.
+2. GitHub → Settings → Environments → New environment `site`, with *Deployment
+   branches and tags* set to `main` only (so no other branch can read the token).
+3. In that environment, two secrets: `CLOUDFLARE_API_TOKEN` (the token) and
+   `CLOUDFLARE_ACCOUNT_ID` (Cloudflare → any domain → right column, or the
+   output of `npx wrangler whoami`).
+
+To publish from your own machine (for example, to try a change before it is
+on `main`), the old way still works, and needs `wrangler login` once:
 
 ```sh
+npm run build:site
 npx wrangler pages deploy web/site-dist --project-name rumor-site --branch main
 ```
 
