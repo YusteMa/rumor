@@ -156,6 +156,7 @@ Needs two releases, the second with a higher version (e.g. install beta.2 and pu
 - [ ] Before a session: the sphere reads 0:00 (or the Pomodoro block, 25:00) with the mode below, and the column shows Cronómetro/Pomodoro and «Empezar».
 - [ ] Pomodoro: the arc and its knob fill the phase smoothly, second by second; «Trabajo 2 de 4 · Sesión de …». A break turns them grey, readable in dark mode.
 - [ ] Stopwatch: the trail goes round once a minute; hours («1:23:45») keep their margin to the ring.
+- [ ] With the stopwatch running, close the panel for 1–5 min and open it again: the knob is already in its place and goes on second by second, without extra turns. The same after more than 5 min closed (the panel is rebuilt), when taking out the mini clock mid-session, and in a Pomodoro.
 - [ ] Paused: arc and knob at half strength, time grey, «Seguir»; the same in the mini clock.
 - [ ] The sphere starts on the panel's left edge (with «Estudio», colour and volume); the finish button ends on the right edge, under the tag picker's; nothing shifts between states, in Spanish and English.
 - [ ] On 1366×768 at 100 % (Windows 11 and 10) the panel uses the compact spacing and fits without scrolling; on a normal screen it looks exactly as before. Only a shorter screen still makes it scroll; no part ever goes off screen.

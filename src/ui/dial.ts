@@ -30,20 +30,43 @@ function svg<K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string,
   return node;
 }
 
-/** Turns a group without ever spinning backwards: a smaller angle (a new
- *  phase or session) jumps there instead of gliding. */
-function turner(group: SVGGElement) {
-  let last = 0;
-  return (deg: number) => {
-    if (deg < last) {
-      group.style.transition = "none";
-      group.style.transform = `rotate(${deg}deg)`;
-      void group.getBoundingClientRect();
-      group.style.transition = "";
-    } else {
-      group.style.transform = `rotate(${deg}deg)`;
-    }
-    last = deg;
+/** El salto más grande que se desliza, en grados: dos segundos y medio de
+ *  estela. Un tic normal son 6°; más que esto es tiempo que no se vio pasar. */
+const MAX_GLIDE = 15;
+
+/**
+ * Mueve una marca del anillo hasta un ángulo. De un tic al siguiente se
+ * desliza (la transición CSS de `--dur-tick`), pero se coloca de golpe si:
+ *   - es el primer dibujo: no hay un sitio anterior del que venir;
+ *   - retrocede: empieza otra fase u otra sesión;
+ *   - el salto es grande: el panel estaba cerrado y Rust no le mandaba los
+ *     tics. Deslizarse ahí sería dar en un segundo todas las vueltas perdidas.
+ *
+ * `draw` escribe el ángulo en el estilo del nodo. Devuelve dos funciones que
+ * comparten `last`, como los métodos de una clase de C++ con un dato privado.
+ */
+function glider(node: SVGElement, draw: (deg: number) => void) {
+  let last: number | null = null;
+
+  const jump = (deg: number) => {
+    node.style.transition = "none";
+    draw(deg);
+    // Obliga al navegador a aplicar el estilo ya, sin transición. Sin esto
+    // juntaría los dos cambios de `transition` y se deslizaría igual.
+    void node.getBoundingClientRect();
+    node.style.transition = "";
+  };
+
+  return {
+    to(deg: number) {
+      if (last === null || deg < last || deg - last > MAX_GLIDE) jump(deg);
+      else draw(deg);
+      last = deg;
+    },
+    /** Termina ya lo que se estuviera deslizando. */
+    settle() {
+      if (last !== null) jump(last);
+    },
   };
 }
 
@@ -73,9 +96,19 @@ export function dial(host: HTMLElement, kind: keyof typeof SIZES) {
   root.append(ring("dial-track"), svg("circle", { class: "dial-face", cx: c, cy: c, r: face }), rotor);
   host.prepend(root);
 
-  const turnHand = turner(hand);
-  const turnTrail = turner(trail);
-  let lastProgress = 0;
+  const turn = (group: SVGGElement) => glider(group, (deg) => (group.style.transform = `rotate(${deg}deg)`));
+  // El arco va con su bola: mismo ángulo y misma regla, para no separarse.
+  const arcGlide = glider(arc, (deg) => (arc.style.strokeDashoffset = String(100 - (deg / 360) * 100)));
+  const handGlide = turn(hand);
+  const trailGlide = turn(trail);
+
+  // Con la ventana oculta, el navegador congela las transiciones aunque sigan
+  // llegando tics (el mini reloj los recibe siempre). Al volver a verse, cada
+  // marca se pone en su sitio en vez de recuperar el camino. No hace falta
+  // quitar el aviso: la esfera dura lo mismo que su página.
+  document.addEventListener("visibilitychange", () => {
+    for (const g of [arcGlide, handGlide, trailGlide]) g.settle();
+  });
 
   return {
     render(v: DialView) {
@@ -84,19 +117,11 @@ export function dial(host: HTMLElement, kind: keyof typeof SIZES) {
       hand.style.visibility = arc.style.visibility = p === null ? "hidden" : "";
       trail.style.visibility = v.trail === null ? "hidden" : "";
       if (p !== null) {
-        // As a style, so it transitions with the knob.
-        if (p < lastProgress) {
-          arc.style.transition = "none";
-          arc.style.strokeDashoffset = String(100 - p * 100);
-          void arc.getBoundingClientRect();
-          arc.style.transition = "";
-        } else {
-          arc.style.strokeDashoffset = String(100 - p * 100);
-        }
-        lastProgress = p;
-        turnHand(p * 360);
+        arcGlide.to(p * 360);
+        handGlide.to(p * 360);
       }
-      if (v.trail !== null) turnTrail(v.trail * 6);
+      // Una vuelta por minuto: 6° por segundo.
+      if (v.trail !== null) trailGlide.to(v.trail * 6);
     },
   };
 }

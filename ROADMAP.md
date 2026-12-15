@@ -86,10 +86,9 @@ Cada fase termina **compilando, con los tests en verde y con un commit**. No se 
 
 Lo que se ha visto en uso real y aún no está corregido. Al arreglar uno, táchalo y apunta la versión.
 
-- **La esfera da vueltas de más al volver a verla** (apuntado el 2026-12-10). Con el cronómetro en marcha y el panel (o el mini reloj) minimizado u oculto, al abrirlo a veces la bola/estela da muchas vueltas seguidas y otras veces no. Comportamiento intermitente.
-  - *Hipótesis, sin confirmar:* `dial.ts` solo suma ángulo (`turner` nunca va hacia atrás) y el ángulo de la estela es `segundos × 6`, **sin módulo**, con una transición CSS de `--dur-tick` (1 s). Con la ventana oculta, WebView2 pausa las transiciones y deja de llegar `study-tick`; al reaparecer, el primer `render` salta de golpe del ángulo viejo al nuevo y la transición recorre todas las vueltas perdidas en un segundo. Que unas veces ocurra y otras no encaja con que dependa de si hubo algún `state-changed` mientras estaba oculto.
-  - *Arreglo probable:* al volver a mostrarse (`visibilitychange`) o cuando el salto sea mayor que ~1–2 s, aplicar el ángulo sin transición (como ya se hace al retroceder); y/o reducir el ángulo de la estela módulo 360 sin cruzar la vuelta.
-  - *Para probar:* sesión en marcha, ocultar el panel 1–5 min, reabrirlo; repetir con el mini reloj y con la ventana de Ajustes encima. Añadir la comprobación a `docs/QA.md` cuando se arregle.
+- ~~**La esfera da vueltas de más al volver a verla**~~ (apuntado el 2026-12-10) → corregido el 2026-12-15, saldrá en la próxima versión.
+  - *Causa:* con el panel cerrado Rust no le manda tics; al abrirlo, la estela (6° por segundo) recorría en un segundo todas las vueltas perdidas. Con menos de un minuto cerrado apenas se notaba, y por eso parecía intermitente. Pasaba también en el primer dibujo del panel o del mini reloj con la sesión ya empezada: salía de 0.
+  - *Arreglo:* `dial.ts` solo desliza los saltos de un tic normal; en los demás, y al volver a verse la ventana, coloca la marca en su sitio. Comprobación en `docs/QA.md`.
 
 ---
 
