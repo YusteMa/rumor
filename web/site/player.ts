@@ -3,7 +3,7 @@
 // El panel de la app vive en un <iframe> (web/dist, servido como /panel/).
 // Este módulo es lo único de la página que habla con él:
 //   - lo que cuenta el panel (qué suena y su espectro) llega por mensajes y
-//     se reparte a quien lo pida (los haces, las tarjetas, el reproductor);
+//     se reparte a quien lo pida (la luz, las tarjetas, el reproductor);
 //   - los botones de la página (portada, tarjetas de colores, reproductor de
 //     abajo) lo mandan con `window.rumorControl`, que deja el panel
 //     (src/web-engine.ts, `connect`);
@@ -44,7 +44,19 @@ export interface Player {
   setTheme(theme: Theme): void;
 }
 
+/** Hasta este ancho, la página usa el diseño del móvil (como en site.css). */
+const PHONE = "(max-width: 640px)";
+
 export type Theme = "light" | "dark";
+
+/** Un rato en milisegundos, como en un reproductor: «3:07» o «1:02:45». */
+export function clockText(ms: number): string {
+  const total = Math.floor(ms / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = String(total % 60).padStart(2, "0");
+  return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
+}
 
 export function initPlayer(): Player | null {
   const frame = document.querySelector<HTMLIFrameElement>("[data-panel]");
@@ -68,7 +80,13 @@ export function initPlayer(): Player | null {
   addEventListener("message", (e: MessageEvent) => {
     // Solo se escucha al propio panel: mismo sitio y el mismo <iframe>.
     if (e.origin !== location.origin || e.source !== panel.contentWindow) return;
-    const data = e.data as { rumorState?: PlayerState; rumorBands?: number[] };
+    const data = e.data as { rumorState?: PlayerState; rumorBands?: number[]; rumorOpen?: string };
+    // «Estadísticas», en la tarjeta de Estudio: la ventana de la app con datos
+    // de ejemplo (ella misma lo avisa), en el idioma, el color y el tema de ahora.
+    if (data.rumorOpen === "stats") {
+      const lang = document.documentElement.lang === "en" ? "en" : "es";
+      open(`/panel/stats.html?${new URLSearchParams({ color: state.color, theme, lang })}`, "_blank");
+    }
     const next = data.rumorState;
     if (next && (next.playing !== state.playing || next.color !== state.color)) {
       const now = performance.now();
@@ -177,6 +195,8 @@ export function initPlayer(): Player | null {
       const url = new URL(panel.getAttribute("src") ?? panel.dataset.src ?? "/panel/index.html", location.href);
       if (panel.hasAttribute("src") && url.searchParams.get("lang") === lang) return;
       url.searchParams.set("lang", lang);
+      // En el móvil, el panel va sin la tarjeta de Estudio: así cabe entero en la pantalla.
+      if (matchMedia(PHONE).matches) url.searchParams.delete("study");
       // Y que arranque ya en el tema de la página, sin pasar por el otro.
       url.searchParams.set("theme", theme);
       panel.src = url.pathname + url.search;

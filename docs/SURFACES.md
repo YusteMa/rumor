@@ -31,7 +31,7 @@ Ningún build las actualiza. Cuando cambie su fuente, se revisan una por una.
 | Capturas `docs/screenshots/*` y `demo.gif` | la app de verdad | al cambiar algo visible en el panel, Ajustes, Estadísticas o el mini reloj |
 | Dibujos de «Cómo funciona» en `web/site/index.html`: tramos del temporizador (25, 50 y 90 min), la esfera del Estudio, el aviso de cascos y las teclas del atajo | el panel (`src/ui/`), `src/i18n/*.json` y el atajo por defecto de `settings.rs` (`Ctrl+Alt+P`) | al cambiar los tramos, la esfera, ese aviso o el atajo por defecto |
 | Icono de la bandeja dibujado en el monitor de la web (alturas `--site-tray-bar-*` en `tokens.css`) | `src-tauri/src/tray_glyph.rs` (`ACTIVE`, `IDLE`) | al cambiar el dibujo del icono de la bandeja |
-| «Próximamente» de Ambientes (olas, fuego, viento) en `index.html` | SPEC §3.5 | al publicar uno de ellos o cambiar el orden |
+| «Próximamente» de Ambientes (olas, fuego, viento) en `index.html` | SPEC §3.5 | al publicar uno de ellos o cambiar el orden (y entonces, el título «¿Prefieres la lluvia?», que solo habla de lluvia) |
 | Trozo de código de «Abierto y tuyo» (`index.html`) | `Pink::sample` en `src-tauri/src/audio/noise.rs` | al cambiar esa función |
 | Dibujo de «Cómo nace el ruido» (`web/site/story.ts`: coeficientes del rosa de Kellet y la fuga del marrón, a otro ritmo para que se vea) | `Pink` y `Brown` en `src-tauri/src/audio/noise.rs` | al cambiar cómo se genera un color |
 | Icono que se mueve en la pestaña (`BARS` y colores en `web/site/tab.ts`) | `web/site/public/favicon.svg` | al cambiar el favicon |

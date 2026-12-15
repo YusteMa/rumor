@@ -24,10 +24,8 @@ body {
   /* Por si algo se sale por los lados: `clip` lo recorta sin crear un
      scroll lateral. */
   overflow-x: clip;
-  /* Una luz muy suave arriba, para que el grafito no sea un plano muerto. */
-  background:
-    radial-gradient(120% 60% at 50% 0%, var(--site-ink-raised), transparent 70%),
-    var(--site-ink);
+  /* Liso: un degradado tan largo entre dos grises casi iguales se ve a franjas. */
+  background: var(--site-ink);
   color: var(--site-text);
   font: var(--text-md) / var(--leading-text) var(--font);
   -webkit-font-smoothing: antialiased;
@@ -42,8 +40,8 @@ a {
   outline-offset: var(--focus-offset);
 }
 
-/* Dos letras, cada una con su papel: Bricolage es la voz de la web (títulos
-   y marca) y la del sistema, la de la app (el texto y los dibujos del panel,
+/* Dos letras, cada una con su papel: Instrument Sans es la voz de la web
+   (títulos, marca, portada y botones) y la del sistema, la de la app (el texto y los dibujos del panel,
    la esfera o SmartScreen, que imitan a Windows). */
 h1,
 h2,
@@ -135,23 +133,24 @@ ul {
 .logo > i {
   width: var(--site-bar-width);
   border-radius: var(--radius-pill);
+  background: var(--bar);
   /* Mientras suena, las del logo de arriba laten con el sonido (hero.ts pone --pulse). */
   transform: scaleY(var(--pulse, 1));
 }
 
 .logo > i:nth-child(1) {
+  --bar: var(--logo-bar-pink);
   height: 36%;
-  background: var(--logo-bar-pink);
 }
 
 .logo > i:nth-child(2) {
+  --bar: var(--logo-bar-brown);
   height: 60%;
-  background: var(--logo-bar-brown);
 }
 
 .logo > i:nth-child(3) {
+  --bar: var(--logo-bar-white);
   height: 43%;
-  background: var(--logo-bar-white);
 }
 
 /* ---------- Botones ---------- */
@@ -167,7 +166,7 @@ ul {
   border-radius: var(--radius-pill);
   background: var(--site-glass);
   color: var(--site-text);
-  font: var(--weight-semibold) var(--text-md) / 1 var(--font);
+  font: var(--weight-semibold) var(--text-md) / 1 var(--site-font-display);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -233,7 +232,11 @@ ul {
   display: inline;
 }
 
-/* ---------- La barra de arriba: una cápsula de cristal ---------- */
+/* ---------- La barra de arriba (nav.ts) ---------- */
+
+/* Arriba del todo no tiene caja: se funde con la portada. Al bajar (nav.ts
+   pone data-glass) se vuelve una cápsula de cristal. El cristal es ::before,
+   para encenderlo con la opacidad, que es lo más barato de animar. */
 
 .nav {
   position: fixed;
@@ -242,19 +245,60 @@ ul {
   z-index: 10;
   width: min(var(--site-max), calc(100% - 2 * var(--site-gutter)));
   translate: -50% 0;
-  border: var(--border-width) solid var(--site-line);
-  border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--site-ink) 72%, transparent);
-  backdrop-filter: blur(var(--site-blur)) saturate(1.4);
-  box-shadow: inset 0 1px 0 var(--site-glass);
 }
 
+.nav::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--site-ink) var(--site-nav-glass), transparent);
+  backdrop-filter: blur(var(--site-nav-blur)) saturate(1.6);
+  box-shadow:
+    inset 0 1px 0 var(--site-glass-strong),
+    var(--site-nav-shadow);
+  opacity: 0;
+  transition: opacity var(--dur-max) var(--ease-out);
+}
+
+.nav[data-glass]::before {
+  opacity: 1;
+}
+
+/* Tres columnas, con las de los lados iguales: así los enlaces quedan en el
+   centro exacto de la barra aunque el logo y los botones no midan lo mismo. */
 .nav__inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: var(--space-2);
   height: var(--site-nav-height);
-  padding: 0 var(--space-2) 0 var(--space-4);
+  /* A la derecha, el mismo hueco que le queda a «Descargar» arriba y abajo:
+     las dos curvas, la del botón y la de la barra, van paralelas. */
+  padding: 0 calc((var(--site-nav-height) - var(--site-button-small)) / 2) 0 var(--space-5);
+}
+
+.nav__tools {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  gap: var(--space-1);
+}
+
+.nav__tools .button {
+  margin-left: var(--space-2);
+}
+
+/* Las barras del logo, con su luz: un neón pequeño que sube mientras suena. */
+.nav .logo > i {
+  box-shadow: 0 0 var(--site-logo-glow) color-mix(in srgb, var(--bar) 70%, transparent);
+  transition: box-shadow var(--dur-accent) var(--ease-out);
+}
+
+:root[data-playing] .nav .logo > i {
+  box-shadow: 0 0 var(--site-logo-glow-on) var(--bar);
 }
 
 .brand {
@@ -266,9 +310,38 @@ ul {
 }
 
 .nav__links {
+  position: relative;
   display: flex;
   gap: var(--space-1);
-  margin-inline: auto;
+}
+
+/* El tubo de luz bajo la sección que se lee, del color que suena. nav.ts dice
+   dónde está el enlace (--tube-x) y lo que mide (--tube-w). */
+.nav__links::after {
+  content: "";
+  position: absolute;
+  bottom: calc(-1 * var(--space-1));
+  left: var(--space-3);
+  width: calc(var(--tube-w, 0px) - 2 * var(--space-3));
+  height: var(--site-tube);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--accent), var(--site-light-hover) 35%);
+  box-shadow: var(--site-tube-glow);
+  opacity: 0;
+  transform: translateX(var(--tube-x, 0px));
+  transition:
+    transform var(--site-tube-slide) var(--ease-out),
+    width var(--site-tube-slide) var(--ease-out),
+    opacity var(--dur-max) var(--ease-out);
+  pointer-events: none;
+}
+
+.nav__links[data-lit]::after {
+  opacity: 1;
+}
+
+.nav__links a[aria-current] {
+  color: var(--site-text);
 }
 
 .nav__links a,
@@ -279,7 +352,7 @@ ul {
   border-radius: var(--radius-pill);
   background: none;
   color: var(--site-text-dim);
-  font: var(--text-sm) / 1 var(--font);
+  font: var(--text-sm) / 1 var(--site-font-display);
   text-decoration: none;
   cursor: pointer;
   transition:
@@ -331,9 +404,11 @@ ul {
 .hero {
   position: relative;
   display: grid;
-  place-items: center;
+  align-items: start;
+  justify-items: center;
   min-height: 100svh;
-  padding: calc(var(--site-nav-height) + 4 * var(--site-nav-top)) var(--site-gutter) var(--space-8);
+  padding: calc(var(--site-nav-height) + 2 * var(--site-nav-top) + var(--site-hero-top)) var(--site-gutter)
+    calc(var(--space-8) + var(--site-cue));
   text-align: center;
   isolation: isolate;
   /* Una línea de tiempo con nombre: lo que avanza mientras la portada sale
@@ -352,14 +427,16 @@ ul {
 
 .hero h1 {
   font-size: var(--site-hero-text);
-  /* Tan grande como se veía con la letra de antes (ver --site-display-cap). */
-  font-size-adjust: cap-height var(--site-display-cap);
-  /* Una sombra amplia y oscura: el texto se lee encima de los haces. */
+  letter-spacing: var(--site-hero-tracking);
+  line-height: 1;
+  /* Una sombra amplia del color del fondo: el texto se lee encima de la luz. */
   text-shadow: var(--site-shadow-text);
 }
 
 .lead {
-  max-width: 34ch;
+  max-width: 40ch;
+  font-family: var(--site-font-display);
+  text-wrap: balance;
   color: var(--site-text-dim);
   font-size: var(--site-lead);
   line-height: var(--leading);
@@ -373,36 +450,36 @@ ul {
   margin-top: var(--space-2);
 }
 
-.facts {
-  color: var(--site-text-faint);
-  font-size: var(--text-sm);
-}
-
 /* Los atajos de la web (keys.ts): solo con ratón y teclado; en una pantalla
    táctil no sirven y no se enseñan. */
-.hero__keys {
+.web-keys {
   display: none;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--space-2) var(--space-5);
-  margin-top: calc(-1 * var(--space-3));
+  margin-top: var(--space-3);
+}
+
+/* Va dentro de un encabezado, cuya frase es más grande: aquí, en pequeño. */
+.heading .web-keys {
+  max-width: none;
   color: var(--site-text-faint);
   font-size: var(--text-sm);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .hero__keys {
+  .web-keys {
     display: flex;
   }
 }
 
-.hero__keys > span {
+.web-keys > span {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
 }
 
-.hero__keys kbd {
+.web-keys kbd {
   display: inline-grid;
   place-items: center;
   min-width: var(--site-kbd);
@@ -416,8 +493,19 @@ ul {
   font: var(--weight-semibold) var(--text-xs) / 1 var(--font);
 }
 
-/* La entrada de la portada: un solo momento. Primero se encienden los haces,
-   luego aparece el texto, de arriba abajo. */
+/* El segundo botón de la portada va encima de la luz: un cristal más tupido
+   que el de los demás, para que su texto se lea siempre. */
+.hero .button:not(.button--light) {
+  background: color-mix(in srgb, var(--site-ink) var(--site-hero-glass), transparent);
+  backdrop-filter: blur(var(--site-blur));
+}
+
+.hero .button:not(.button--light):hover {
+  background: color-mix(in srgb, var(--site-ink-raised) var(--site-hero-glass), transparent);
+}
+
+/* La entrada de la portada: un solo momento. Se enciende la luz
+   (hero.ts) y aparece el texto, de arriba abajo. */
 .hero__text > * {
   animation: rise var(--site-reveal) var(--ease-out) both;
 }
@@ -446,49 +534,93 @@ ul {
   }
 }
 
-/* La señal de que hay más abajo: una línea fina por la que cae una luz.
-   Aparece cuando ya ha entrado el texto. */
+/* La señal de que hay más abajo: un botón redondo de cristal con una flecha
+   que baja un poco y vuelve. Cuando sale el reproductor, que va en el mismo
+   sitio, se quita. */
 .scroll-cue {
   position: absolute;
-  bottom: var(--space-6);
+  bottom: var(--space-5);
   left: 50%;
   z-index: 1;
   display: grid;
   place-items: center;
-  width: var(--site-cue-hit);
-  height: calc(var(--site-cue-length) + var(--space-4));
+  width: var(--site-cue);
+  aspect-ratio: 1;
+  border: var(--border-width) solid var(--site-line-strong);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--site-ink) var(--site-hero-glass), transparent);
+  backdrop-filter: blur(var(--site-blur));
+  color: var(--site-text);
+  opacity: var(--site-cue-opacity);
   translate: -50% 0;
+  transition:
+    opacity var(--dur-max) var(--ease-out),
+    background var(--dur-max) var(--ease-out),
+    visibility var(--dur-max);
 }
 
-.scroll-cue > span {
-  position: relative;
-  width: var(--border-width);
-  height: var(--site-cue-length);
-  overflow: hidden;
-  background: var(--site-line);
-  animation: rise var(--site-reveal) var(--ease-out) calc(4 * var(--site-stagger)) both;
+.scroll-cue:hover,
+.scroll-cue:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, var(--site-ink-raised) var(--site-hero-glass), transparent);
 }
 
-.scroll-cue > span::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(transparent, var(--accent));
-  transform: translateY(-100%);
-  animation: cue-fall var(--site-cue-fall) var(--ease-in-out) infinite;
+:root:has(.dock[data-shown]) .scroll-cue {
+  visibility: hidden;
 }
 
-@keyframes cue-fall {
-  to {
-    transform: translateY(100%);
+.scroll-cue svg {
+  width: var(--site-button-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  animation: cue-bob var(--site-cue-bob) var(--ease-in-out) infinite;
+}
+
+@keyframes cue-bob {
+  0%,
+  60%,
+  100% {
+    transform: translateY(-1px);
+  }
+  30% {
+    transform: translateY(3px);
   }
 }
 
-/* Al bajar, la portada se va: el texto sube un poco y se apaga, y los haces
-   se funden. Ligado al scroll; donde no se puede, simplemente se queda. */
+/* «Escúchalo ya» respira con un halo del color del ruido hasta que suena por
+   primera vez: es lo que más apetece probar. */
+.hero [data-listen] {
+  position: relative;
+}
+
+.hero [data-listen]::after {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--border-width));
+  border-radius: inherit;
+  box-shadow: var(--site-halo);
+  opacity: 0;
+  pointer-events: none;
+}
+
+:root:not([data-heard]) .hero [data-listen]::after {
+  animation: breathe var(--site-halo-breath) var(--ease-in-out) var(--site-halo-wait) infinite;
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Al bajar, la portada se va: el texto sube un poco y se apaga, y la luz
+   se funde. Ligado al scroll; donde no se puede, simplemente se queda. */
 @supports (animation-timeline: view()) {
   .hero__text,
-  .beams,
+  .hero__light,
   .scroll-cue {
     animation: hero-out linear both;
     animation-timeline: --hero;
@@ -502,9 +634,11 @@ ul {
     }
   }
 
-  /* Los haces solo se apagan: moverlos descolocaría la máscara del texto. */
-  .beams {
+  /* La luz solo se apaga, sin moverse del suelo, y más tarde que el texto:
+     acompaña hasta que la portada ha salido casi entera. */
+  .hero__light {
     animation-name: fade-out;
+    animation-range: exit 25% exit 100%;
   }
 
   @keyframes fade-out {
@@ -514,116 +648,31 @@ ul {
   }
 }
 
-/* ---------- Los haces de luz (hero.ts) ---------- */
+/* ---------- La luz de la portada (hero.ts y light.ts) ---------- */
 
-/* Variables que se pueden animar (@property): el desplazamiento a lo largo
-   del haz y lo que crece al entrar. Sin @property, el navegador no sabría
-   interpolar una variable y saltaría de golpe. */
-@property --drift {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-
-@property --grow {
-  syntax: "<number>";
-  inherits: false;
-  initial-value: 1;
-}
-
-.beams {
+/* Nace en el suelo de la portada y sigue un poco por debajo, apagándose con
+   la máscara, para que al bajar no se vea un corte. El degradado es lo que se
+   ve si el navegador no tiene WebGL. */
+.hero__light {
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
   z-index: 0;
-  /* Los haces se salen por los lados: se recortan aquí. Recortarlos solo en
-     <body> no basta en el móvil, que alejaría la página para que quepan. */
-  overflow: hidden;
+  width: 100%;
+  height: calc(100% + var(--site-light-tail));
   pointer-events: none;
-  /* Una máscara: los haces se apagan detrás del texto, para que se lea bien,
-     y brillan alrededor. */
-  mask-image: radial-gradient(var(--site-beam-hole) at 50% 56%, transparent 35%, black 100%);
-}
-
-/* Cada haz: una barra del icono, enorme e inclinada. Se apartan del centro
-   (--off) en el mismo orden que en el icono: rosa, marrón, blanco. El
-   elemento es el resplandor (desenfocado) y ::after, el tubo de luz nítido. */
-.beam {
-  --off: 0px;
-  --color: var(--accent-pink);
-  --level: calc(var(--site-beam-rest) + (1 - var(--site-beam-rest)) * var(--beam-level, 0));
-  position: absolute;
-  top: 44%;
-  left: 60%;
-  width: var(--site-beam-length);
-  height: var(--site-beam-width);
-  transform: translate(-50%, -50%) rotate(var(--site-beam-angle)) translate(var(--drift), var(--off))
-    scaleX(var(--grow));
-  animation:
-    beam-in var(--site-beam-in) var(--ease-out) both,
-    beam-drift var(--site-beam-drift) var(--ease-in-out) infinite alternate;
-}
-
-/* El resplandor: ancho, suave y del color del ruido. --beam-level lo pone
-   hero.ts (0 en reposo, 1 encendido). */
-.beam::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, transparent, var(--color) 35%, var(--color) 60%, transparent);
-  filter: blur(var(--site-beam-blur));
-  opacity: calc(0.55 * var(--level));
-}
-
-/* El tubo: una línea fina y nítida en el centro, que pasa del color al
-   blanco, como un fluorescente. */
-.beam::after {
-  content: "";
-  position: absolute;
-  inset: calc(50% - var(--site-beam-core) / 2) 8%;
-  border-radius: var(--radius-pill);
-  background: linear-gradient(
-    90deg,
+  image-rendering: pixelated;
+  mask-image: linear-gradient(
     transparent,
-    var(--color) 25%,
-    color-mix(in srgb, var(--color), var(--site-light-hover) 55%) 50%,
-    var(--color) 75%,
+    black 30%,
+    black calc(100% - var(--site-light-tail) * 1.15),
     transparent
   );
-  box-shadow: 0 0 var(--site-beam-core) var(--color);
-  opacity: var(--level);
 }
 
-.beam--pink {
-  --off: calc(-1 * var(--site-beam-gap));
-  --color: var(--accent-pink);
-}
-
-.beam--brown {
-  --color: var(--accent-brown);
-  animation-delay: var(--site-stagger), calc(var(--site-beam-drift) * -0.3);
-}
-
-.beam--white {
-  --off: var(--site-beam-gap);
-  --color: var(--accent-white);
-  animation-delay: calc(2 * var(--site-stagger)), calc(var(--site-beam-drift) * -0.65);
-}
-
-@keyframes beam-in {
-  from {
-    --grow: 0.1;
-    opacity: 0;
-  }
-}
-
-@keyframes beam-drift {
-  from {
-    --drift: -6%;
-  }
-  to {
-    --drift: 6%;
-  }
+.hero__light:not([data-ready]) {
+  background: linear-gradient(90deg, var(--site-glow-pink), var(--site-glow-brown), var(--site-glow-white));
+  mask-image: linear-gradient(transparent 50%, black 80%, transparent);
+  opacity: 0.5;
 }
 
 /* ---------- Encabezados de sección: frase blanca, y otra gris debajo ---------- */
@@ -646,6 +695,8 @@ ul {
   color: var(--site-text-dim);
   font-size: var(--site-lead);
   line-height: var(--leading);
+  /* Líneas parecidas: que la última no se quede con una palabra suelta. */
+  text-wrap: balance;
 }
 
 /* No todas las secciones empiezan igual: la historia y las preguntas llevan
@@ -674,6 +725,8 @@ ul {
 /* ---------- El panel de verdad en un escritorio de Windows ---------- */
 
 .stage {
+  /* Por encima de la cola de la luz de la portada. */
+  position: relative;
   width: min(var(--site-stage-max), 100%);
   margin: calc(var(--site-section-gap) / 2) auto 0;
   padding: 0 var(--site-gutter);
@@ -751,35 +804,21 @@ ul {
   transition: background var(--dur-breathe) var(--ease-out);
 }
 
-/* El fondo de pantalla: las tres barras del icono como cintas de luz
-   suaves, a la manera de los fondos de Windows 11. */
-.desk::before {
-  content: "";
+/* El fondo de pantalla: la misma luz de la portada (hero.ts), que también
+   despega al sonar. Deja pasar un poco el fondo de debajo, para que no compita
+   con el panel. Sin WebGL, se queda el fondo liso. */
+.desk__light {
   position: absolute;
   inset: 0;
-  background:
-    linear-gradient(
-      var(--site-wall-angle),
-      transparent 34%,
-      color-mix(in srgb, var(--accent-pink) 75%, transparent) 39% 44%,
-      transparent 49%
-    ),
-    linear-gradient(
-      var(--site-wall-angle),
-      transparent 47%,
-      color-mix(in srgb, var(--accent-brown) 75%, transparent) 52% 57%,
-      transparent 62%
-    ),
-    linear-gradient(
-      var(--site-wall-angle),
-      transparent 60%,
-      color-mix(in srgb, var(--accent-white) 65%, transparent) 65% 69%,
-      transparent 74%
-    );
-  filter: blur(var(--site-wall-blur));
-  /* Las cintas se apagan hacia los bordes. */
-  mask-image: radial-gradient(55% 75% at 34% 42%, black, transparent 80%);
+  width: 100%;
+  height: 100%;
   opacity: var(--site-wallpaper);
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.desk__light:not([data-ready]) {
+  display: none;
 }
 
 /* Un reflejo muy suave en el cristal, por encima de todo (no se puede pulsar). */
@@ -900,13 +939,13 @@ ul {
 
 .g-bin {
   fill: color-mix(in srgb, var(--site-light) 22%, transparent);
-  stroke: color-mix(in srgb, var(--site-light) 70%, transparent);
+  stroke: color-mix(in srgb, var(--site-text) 60%, transparent);
   stroke-width: 1.2;
 }
 
 .g-bin-lid {
   fill: none;
-  stroke: color-mix(in srgb, var(--site-light) 70%, transparent);
+  stroke: color-mix(in srgb, var(--site-text) 60%, transparent);
   stroke-width: 1.6;
   stroke-linecap: round;
 }
@@ -1172,7 +1211,7 @@ ul {
 }
 
 .noise-card__sub {
-  color: var(--color);
+  color: color-mix(in srgb, var(--color), var(--site-text) var(--site-color-shade));
   font-size: var(--text-sm);
 }
 
@@ -1391,7 +1430,13 @@ ul {
 .story__stage {
   --story-color: var(--site-text-dim);
   position: sticky;
-  top: calc(var(--site-nav-height) + 2 * var(--site-nav-top) + var(--space-8));
+  /* Centrado en vertical en la pantalla: la mitad de lo que sobra arriba y
+     abajo. Su alto (--story-stage-h) lo escribe story.ts; si la pantalla es
+     baja, nunca sube por debajo de la barra. */
+  top: max(
+    calc(var(--site-nav-height) + 2 * var(--site-nav-top) + var(--space-5)),
+    calc((100svh - var(--story-stage-h, 36rem)) / 2)
+  );
   grid-column: 2;
   grid-row: 1;
   align-self: start;
@@ -1444,7 +1489,7 @@ ul {
 }
 
 .story__tag b {
-  color: var(--story-color);
+  color: color-mix(in srgb, var(--story-color), var(--site-text) var(--site-color-shade));
   font-weight: var(--weight-semibold);
 }
 
@@ -1469,7 +1514,10 @@ ul {
   grid-column: 1;
   grid-row: 1;
   margin: 0;
-  padding: 0 0 0 calc(var(--site-story-dot) + var(--space-6));
+  /* Arriba y abajo, lo que le falta a un paso para medir como el dibujo: así
+     el primer texto y el último quedan a la altura de su centro. */
+  padding-block: max(0px, calc((var(--story-stage-h, 36rem) - var(--site-story-step)) / 2));
+  padding-inline: calc(var(--site-story-dot) + var(--space-6)) 0;
   list-style: none;
 }
 
@@ -1618,7 +1666,7 @@ ul {
 }
 
 .ambient-card__sub {
-  color: var(--accent-ambient);
+  color: color-mix(in srgb, var(--accent-ambient), var(--site-text) var(--site-color-shade));
   font-size: var(--text-sm);
 }
 
@@ -1686,6 +1734,18 @@ ul {
 .compare tbody .compare__what {
   color: var(--site-text);
   font-weight: var(--weight-semibold);
+}
+
+/* El icono cuelga a la izquierda: si el texto ocupa dos líneas, la segunda
+   empieza debajo de la primera y no debajo del icono. */
+.compare .compare__cell {
+  padding-left: calc(var(--space-5) + var(--site-compare-icon) + var(--space-2));
+}
+
+.compare .compare__cell svg {
+  margin-left: calc(-1 * (var(--site-compare-icon) + var(--space-2)));
+  /* El espacio que separa las palabras ya cuenta como parte del hueco. */
+  margin-right: calc(var(--space-2) - 0.25em);
 }
 
 /* La columna de Rumor, encendida de arriba abajo con la luz del color que suena. */
@@ -1766,6 +1826,11 @@ ul {
   grid-column: span 3;
 }
 
+/* Las dos medias, con el dibujo igual de alto: así sus títulos quedan a la par. */
+.tile--half .tile__visual {
+  min-height: var(--site-tile-visual-tall);
+}
+
 .tile h3 {
   margin-top: var(--space-2);
 }
@@ -1819,7 +1884,7 @@ ul {
 
 .loops__label--live {
   top: calc(50% + var(--space-1));
-  color: var(--accent);
+  color: color-mix(in srgb, var(--accent), var(--site-text) var(--site-color-shade));
 }
 
 /* Ni un clic: el escalón (gris, a trazos) y la curva de Rumor (luz). */
@@ -2511,38 +2576,53 @@ ul {
 
 /* ---------- Aparecer al bajar (reveal.ts) ---------- */
 
-/* El mismo gesto que la entrada de la portada: suben un poco y se enfocan.
-   Solo con JavaScript (data-reveal); reveal.ts quita las clases al acabar. */
+/* Suben un poco y se encienden. Sin desenfoque y empezando antes de asomar:
+   al bajar deprisa no se ven huecos vacíos ni textos borrosos. Solo con JavaScript (data-reveal); reveal.ts quita las clases al acabar. */
 :root[data-reveal] .reveal {
   opacity: 0;
-  filter: blur(var(--site-rise-blur));
   transform: translateY(var(--site-rise));
 }
 
 :root[data-reveal] .reveal.is-in {
   opacity: 1;
-  filter: none;
   transform: none;
   transition:
-    opacity var(--site-reveal) var(--ease-out),
-    filter var(--site-reveal) var(--ease-out),
-    transform var(--site-reveal) var(--ease-out);
-  transition-delay: calc(var(--reveal-order, 0) * var(--site-stagger));
+    opacity var(--site-appear) var(--ease-out),
+    transform var(--site-appear) var(--ease-out);
+  transition-delay: calc(var(--reveal-order, 0) * var(--site-appear-stagger));
 }
 
 /* ---------- Pie ---------- */
 
 .footer {
+  position: relative;
+  isolation: isolate;
   margin-top: var(--site-section-gap);
-  border-top: var(--border-width) solid var(--site-line);
 }
 
-/* Arriba, qué es Rumor y su versión; al lado, tres columnas de enlaces.
-   Abajo, una línea con el autor y la licencia. */
-.footer__inner {
-  display: grid;
-  grid-template-columns: minmax(0, var(--site-footer-about)) minmax(0, 1fr);
-  gap: var(--space-8);
+/* Las barras de la portada, como despedida: detrás del pie, casi apagadas y
+   deshechas por arriba. No llevan nada encima ni piden nada (Mario, 2026-12-15:
+   «que se vea la idea», con menos potencia). Las mueve hero.ts. */
+.footer__light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: var(--site-footer-light);
+  pointer-events: none;
+  image-rendering: pixelated;
+  mask-image: linear-gradient(transparent 20%, black);
+}
+
+/* Una fila: qué es Rumor a la izquierda y los enlaces a la derecha. Debajo,
+   la letra pequeña. */
+.footer__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-8);
   width: min(var(--site-max), 100%);
   margin: 0 auto;
   padding: var(--site-footer-top) var(--site-gutter) var(--space-8);
@@ -2550,39 +2630,24 @@ ul {
 
 .footer__about {
   display: grid;
-  align-content: start;
-  gap: var(--space-3);
+  gap: var(--space-2);
   color: var(--site-text-dim);
-  font-size: var(--text-sm);
-}
-
-.footer__version {
-  color: var(--site-text-faint);
 }
 
 .footer__links {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-6);
-}
-
-.footer__links h2 {
-  margin-bottom: var(--space-3);
-  color: var(--site-text);
-  font: var(--weight-semibold) var(--text-sm) / var(--leading) var(--font);
-  letter-spacing: normal;
-}
-
-.footer__links ul {
-  display: grid;
-  gap: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
 }
 
 .footer a {
-  color: var(--site-text-faint);
-  font-size: var(--text-sm);
+  color: inherit;
   text-decoration: none;
   transition: color var(--dur-max) var(--ease-out);
+}
+
+.footer__links a {
+  color: var(--site-text-dim);
 }
 
 .footer a:hover {
@@ -2595,15 +2660,31 @@ ul {
   gap: var(--space-2) var(--space-6);
   width: min(var(--site-max), 100%);
   margin: 0 auto;
-  /* Abajo, sitio para el reproductor: no tapa nada al llegar al final. */
-  padding: var(--space-6) var(--site-gutter) var(--site-dock-room);
-  border-top: var(--border-width) solid var(--site-line);
+  /* Abajo, sitio para las barras y para el reproductor, que así no tapa nada. */
+  padding: 0 var(--site-gutter) var(--site-footer-floor);
   color: var(--site-text-faint);
   font-size: var(--text-sm);
 }
 
 .footer__top {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
   margin-left: auto;
+}
+
+.footer__top svg {
+  width: var(--site-button-icon);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform var(--dur-max) var(--ease-out);
+}
+
+.footer__top:hover svg {
+  transform: translateY(-2px);
 }
 
 .brand--small {
@@ -2726,8 +2807,7 @@ ul {
   }
 
   .guide,
-  .faq,
-  .footer__inner {
+  .faq {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -2737,15 +2817,14 @@ ul {
 }
 
 /* Con cinco secciones en la barra, los enlaces ya no caben por debajo de
-   unos 900 px: se quitan (siguen en el pie). */
+   unos 900 px: se quitan. */
 @media (max-width: 900px) {
   .nav__links {
     display: none;
   }
 
-  /* Sin los enlaces, los botones de tema e idioma se van a la derecha. */
-  .theme-toggle {
-    margin-left: auto;
+  .nav__inner {
+    grid-template-columns: 1fr auto;
   }
 }
 
@@ -2754,9 +2833,33 @@ ul {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .beam {
-    left: 50%;
-    top: 40%;
+  /* En el móvil el texto va arriba y los botones abajo, sobre la luz, al
+     alcance del pulgar. */
+  .hero {
+    padding-bottom: var(--space-6);
+  }
+
+  .hero__text {
+    align-content: stretch;
+    grid-template-rows: auto auto 1fr;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero .actions {
+    flex-direction: column;
+    align-self: end;
+    width: 100%;
+    transition: translate var(--dur-accent) var(--ease-out);
+  }
+
+  /* Cuando sale el reproductor de abajo, los botones le hacen sitio. */
+  :root:has(.dock[data-shown]) .hero .actions {
+    translate: 0 calc(-1 * (var(--site-dock-room) - var(--space-6)));
+  }
+
+  .scroll-cue {
+    display: none;
   }
 }
 
@@ -2784,7 +2887,7 @@ ul {
   }
 
   .monitor::before,
-  .desk::before,
+  .desk__light,
   .desk::after,
   .desk__icons,
   .taskbar {
@@ -2822,73 +2925,149 @@ ul {
     display: flex;
   }
 
-  /* Las filas de tarjetas se deslizan de lado: cada tarjeta casi del ancho
-     de la pantalla, y la siguiente asoma para que se vea que hay más. Así
-     la página pasa de unas diez pantallas a la mitad. Llegan hasta el borde
-     de la pantalla (márgenes negativos) y se paran en cada tarjeta. */
+  /* La barra de arriba, pegada al borde y de lado a lado: flotando, el texto
+     asomaba por encima de ella. El hueco de la cámara del móvil también es suyo. */
+  .nav {
+    width: 100%;
+    padding-top: env(safe-area-inset-top);
+  }
+
+  .nav::before {
+    border-width: 0 0 var(--border-width);
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .nav__inner {
+    padding: 0 var(--site-gutter);
+  }
+
+  /* Todos los títulos a la izquierda, en línea con lo que llevan debajo. */
+  .heading {
+    justify-items: start;
+    margin: 0;
+    text-align: left;
+  }
+
   .noise-cards,
   .ambient-cards,
-  .bento {
-    grid-template-columns: none;
-    grid-auto-flow: column;
-    grid-auto-columns: min(var(--site-carousel-card), var(--site-carousel-max));
-    margin-inline: calc(-1 * var(--site-gutter));
-    padding: 0 var(--site-gutter) var(--space-2);
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-padding-inline: var(--site-gutter);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+  .bento,
+  .compare {
+    margin-top: var(--space-6);
   }
 
-  .noise-cards::-webkit-scrollbar,
-  .ambient-cards::-webkit-scrollbar,
-  .bento::-webkit-scrollbar {
-    display: none;
+  /* Los tres colores, uno debajo de otro y sin esconder ninguno: el play a la
+     izquierda, y la raya del espectro, pequeña, a la altura del nombre. */
+  .noise-cards {
+    gap: var(--space-3);
   }
 
-  .noise-cards > *,
-  .ambient-cards > *,
-  .bento > * {
-    scroll-snap-align: start;
+  .noise-card {
+    grid-template-columns: minmax(0, 1fr) var(--site-curve-small);
+    gap: var(--space-1) var(--space-3);
+    padding-left: calc(var(--site-card-pad) + var(--site-card-play) + var(--space-4));
   }
 
-  .tile,
-  .tile--wide,
-  .tile--half {
-    grid-column: auto;
+  .noise-card__icon {
+    top: var(--site-card-pad);
+    right: auto;
+    left: var(--site-card-pad);
   }
 
-  /* La historia en una columna: el dibujo, quieto arriba (bajo la barra) y
-     opaco, y los pasos pasando por debajo de él. */
+  .noise-card__curve {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    margin: 0;
+  }
+
+  .noise-card h3 {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 0;
+  }
+
+  .noise-card p {
+    grid-column: 1 / -1;
+  }
+
+  /* «¿Cuál elijo?» sin tarjeta por fuera: una dentro de otra dejaba el texto
+     en una columna estrecha. */
+  .guide {
+    gap: var(--space-5);
+    margin-top: var(--space-8);
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  /* La historia en una columna. El dibujo se queda quieto bajo la barra, bajito
+     (la onda y el espectro, uno al lado del otro), y los pasos pasan por debajo. */
   .story__body {
     grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-6);
+    gap: var(--space-4);
+    margin-top: var(--space-6);
   }
 
   .story__stage {
-    top: calc(var(--site-nav-height) + 2 * var(--site-nav-top));
+    top: calc(var(--site-nav-height) + env(safe-area-inset-top) + var(--space-3));
     z-index: 2;
     grid-column: 1;
-    gap: var(--space-3);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-5);
     padding: var(--space-4);
-    background: color-mix(in srgb, var(--site-ink) 90%, transparent);
-    backdrop-filter: blur(var(--site-blur));
-    /* Una franja del color del fondo justo encima, en el hueco que queda bajo
-       la barra: sin ella, por ahí asomarían trozos del texto que pasa por debajo. */
-    box-shadow: 0 calc(-1 * var(--site-nav-top)) 0 0 var(--site-ink);
+    background: var(--site-ink-raised);
+    /* Alrededor, el color del fondo, y por abajo se desvanece: el texto que
+       sube se apaga antes de llegar al dibujo, no se corta de golpe. */
+    box-shadow:
+      0 0 0 var(--space-3) var(--site-ink),
+      0 var(--space-5) var(--space-5) var(--space-2) var(--site-ink);
+  }
+
+  /* Con el dibujo tan bajo, «graves» y «agudos» sobran, y del espectro se lee
+     solo lo que cambia: su pendiente. */
+  .story__axis,
+  .story__tag > span:has(+ b) {
+    display: none;
   }
 
   .story__steps {
     grid-row: 2;
+    padding-block: 0;
   }
 
   .story__step {
     min-height: var(--site-story-step-narrow);
   }
 
-  /* La comparación, fila a fila: la pregunta arriba y las tres respuestas
-     debajo, una al lado de otra. */
+  /* Los ambientes, de dos en dos. */
+  .ambient-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .ambient-card {
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-3) var(--space-4);
+  }
+
+  .ambient-card__rain {
+    margin-bottom: var(--space-2);
+  }
+
+  .ambient-card h3 {
+    font-size: var(--text-lg);
+  }
+
+  .ambient-soon {
+    justify-content: flex-start;
+    margin-top: var(--space-5);
+  }
+
+  /* La comparación, cara a cara: un vídeo y Rumor. La lista en streaming se
+     queda para las pantallas anchas: tres columnas aquí no se leen. La pregunta
+     va encima de la respuesta del vídeo, y la columna de Rumor ocupa las dos
+     filas, así su color baja sin cortes. */
   .compare,
   .compare thead,
   .compare tbody {
@@ -2897,29 +3076,152 @@ ul {
 
   .compare__row {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-bottom: var(--border-width) solid var(--site-line);
+  }
+
+  .compare__row--head {
+    border-bottom-color: var(--site-line-strong);
+  }
+
+  .compare tbody .compare__row:last-child {
+    border-bottom: 0;
   }
 
   .compare th,
   .compare td {
-    padding: var(--space-3) var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 0;
     font-size: var(--text-sm);
   }
 
-  .compare thead .compare__what {
+  .compare thead .compare__what,
+  .compare .compare__row > :nth-child(3) {
     display: none;
   }
 
-  .compare tbody .compare__what {
-    grid-column: 1 / -1;
-    width: auto;
-    padding: var(--space-4) var(--space-2) 0;
-    border-bottom: 0;
+  .compare thead th:nth-child(2) {
+    align-self: center;
+    padding-left: 0;
   }
 
-  .compare__cell svg {
-    display: block;
-    margin: 0 0 var(--space-1);
+  .compare tbody .compare__what {
+    grid-column: 1;
+    grid-row: 1;
+    width: auto;
+    padding: var(--space-4) var(--space-3) 0 0;
+    font-size: var(--text-md);
+  }
+
+  .compare .compare__cell {
+    grid-column: 1;
+    grid-row: 2;
+    padding: var(--space-1) var(--space-3) var(--space-4) calc(var(--site-compare-icon) + var(--space-2));
+  }
+
+  .compare .compare__cell:last-child {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-content: center;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-4);
+  }
+
+  .compare .compare__cell:last-child svg {
+    margin: 0;
+  }
+
+  /* Lo que hace, en una lista: la primera y el Estudio, con su dibujo entero;
+     las demás, con el dibujo pequeño a la izquierda y el texto al lado. */
+  .bento {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .tile,
+  .tile--wide,
+  .tile--half {
+    grid-column: auto;
+  }
+
+  .tile:not(.tile--wide, .tile--half) {
+    display: grid;
+    grid-template-columns: var(--site-thumb) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: var(--space-1) var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .tile:not(.tile--wide, .tile--half) .tile__visual {
+    grid-row: 1 / span 2;
+    align-self: start;
+    min-height: 0;
+    height: var(--site-thumb);
+    margin: 0;
+    padding: var(--space-2);
+  }
+
+  .tile:not(.tile--wide, .tile--half) h3 {
+    margin: 0;
+  }
+
+  .tile .fade {
+    width: 100%;
+  }
+
+  /* Ctrl y Alt arriba, la P debajo. */
+  .tile .keys {
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-1);
+  }
+
+  .tile .keys kbd {
+    flex: none;
+    min-width: var(--site-key-small);
+    height: var(--site-key-small);
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-control);
+    box-shadow: 0 2px 0 var(--site-ink-deep);
+    font-size: var(--text-xs);
+  }
+
+  .tile .status-pill,
+  .timer__presets > :not(.is-on) {
+    display: none;
+  }
+
+  .tile .timer {
+    gap: var(--space-2);
+  }
+
+  .timer__presets {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .tile .loops,
+  .tile--half .tile__visual {
+    min-height: 0;
+  }
+
+  /* La esfera y las horas, una al lado de la otra. */
+  .tile .study {
+    flex-wrap: nowrap;
+    gap: var(--space-5);
+    padding-block: var(--space-5);
+  }
+
+  .tile .study__week b {
+    font-size: var(--text-lg);
+  }
+
+  /* El trozo de código, en un móvil, son letras de hormiga: queda el enlace. */
+  .tile .code {
+    display: none;
   }
 
   /* La descarga, corta: la tarjeta abierta sin los pasos (en el móvil no se
@@ -2967,8 +3269,14 @@ ul {
     font-size: var(--text-sm);
   }
 
+  /* En el móvil, los enlaces de dos en dos. */
+  .footer__main,
   .footer__links {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: grid;
+  }
+
+  .footer__links {
+    grid-template-columns: repeat(2, max-content);
   }
 }
 

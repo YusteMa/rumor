@@ -3,11 +3,9 @@
 // solo el DOM.
 
 import "../../src/styles/tokens.css";
-// La letra de los títulos (Bricolage Grotesque), servida por la propia web:
-// Vite copia su archivo a /assets, sin pedir nada a otros sitios (regla 8).
-// «opsz» es la versión que cambia el dibujo según el tamaño: más apretada y
-// con más carácter en los titulares, más abierta en los títulos pequeños.
-import "@fontsource-variable/bricolage-grotesque/opsz.css";
+// La letra de la web (Instrument Sans), servida por la propia web: Vite copia
+// su archivo a /assets, sin pedir nada a otros sitios (regla 8).
+import "@fontsource-variable/instrument-sans/wght.css";
 import "./site.css";
 import { en, es, type Key, type Lang } from "./i18n";
 import { initPlayer, type Theme } from "./player";
@@ -20,6 +18,7 @@ import { initReveal } from "./reveal";
 import { initStory } from "./story";
 import { initGuide } from "./guide";
 import { initKeys } from "./keys";
+import { initNav } from "./nav";
 import { initTab } from "./tab";
 
 /**
@@ -198,8 +197,7 @@ function showDevice() {
 
 // ---------- Los botones de la portada ----------
 
-const listen = document.querySelector<HTMLButtonElement>("[data-listen]");
-const listenLabel = listen?.querySelector<HTMLElement>("[data-listen-label]");
+const listens = document.querySelectorAll<HTMLButtonElement>("[data-listen]");
 
 /**
  * Qué botones se ven, según el equipo:
@@ -211,25 +209,28 @@ const listenLabel = listen?.querySelector<HTMLElement>("[data-listen-label]");
  */
 function showActions() {
   const windows = platform === "windows";
-  document.querySelector("[data-windows-cta]")?.toggleAttribute("hidden", !windows);
+  document.querySelectorAll("[data-windows-cta]").forEach((a) => a.toggleAttribute("hidden", !windows));
   document.querySelector("[data-windows-download]")?.toggleAttribute("hidden", mobile);
   document.querySelectorAll<HTMLElement>("[data-share]").forEach((b) => (b.hidden = !mobile));
-  if (listen) {
+  listens.forEach((listen) => {
     listen.hidden = false;
     // El botón claro es el principal: en Windows lo es la descarga.
     listen.classList.toggle("button--light", !windows);
-  }
+  });
   showListen();
 }
 
 /** «Escúchalo ya» se convierte en «Pausar» mientras suena. */
 function showListen() {
   const playing = player?.state().playing ?? false;
-  listen?.toggleAttribute("data-on", playing);
-  if (listenLabel) listenLabel.textContent = t(playing ? "listenPause" : "listen");
+  listens.forEach((listen) => {
+    listen.toggleAttribute("data-on", playing);
+    const label = listen.querySelector<HTMLElement>("[data-listen-label]");
+    if (label) label.textContent = t(playing ? "listenPause" : "listen");
+  });
 }
 
-listen?.addEventListener("click", () => player?.toggle());
+listens.forEach((listen) => listen.addEventListener("click", () => player?.toggle()));
 
 /**
  * Mandarse el enlace al PC: el menú de compartir del móvil (WhatsApp, correo,
@@ -329,6 +330,7 @@ const guide = initGuide(t, () => colors?.render());
 const tab = player ? initTab(player, t) : null;
 if (player) initKeys(player);
 const ambients = initAmbients();
+initNav();
 initFeatures();
 initSpotlight();
 

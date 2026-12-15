@@ -11,7 +11,7 @@
       content="Rumor genera ruido rosa, marrón y blanco en tiempo real: nunca en bucle, sin anuncios y sin cuenta. Con cronómetro y Pomodoro para estudiar. Gratis y de código abierto."
     />
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" content="#24212a" />
+    <meta name="theme-color" content="#131315" />
     <meta property="og:title" content="Rumor · Ruido para concentrarte, calculado en directo" />
     <meta property="og:description" content="Ruido rosa, marrón y blanco que nunca se repite. Gratis, sin anuncios y de código abierto." />
     <meta property="og:type" content="website" />
@@ -25,7 +25,7 @@
   <body>
     <a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
 
-    <!-- La barra de arriba: una cápsula de cristal que flota sobre la página. -->
+    <!-- La barra de arriba: se funde con la portada y, al bajar, es una cápsula de cristal (nav.ts). -->
     <header class="nav">
       <div class="nav__inner">
         <a class="brand" href="#top" aria-label="Rumor">
@@ -39,37 +39,33 @@
           <a href="#como-funciona" data-i18n="navHow">Cómo funciona</a>
           <a href="#preguntas" data-i18n="navFaq">Preguntas</a>
         </nav>
-        <!-- El tema: el sol en oscuro (pasa a claro) y la luna en claro. -->
-        <button class="lang theme-toggle" type="button" data-theme-toggle aria-label="Cambiar al tema claro">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <g class="icon-sun">
-              <circle cx="8" cy="8" r="3" />
-              <path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.05 3.05l1.13 1.13M11.82 11.82l1.13 1.13M3.05 12.95l1.13-1.13M11.82 4.18l1.13-1.13" />
-            </g>
-            <path class="icon-moon" d="M13.5 9.7A5.7 5.7 0 1 1 6.3 2.5a4.5 4.5 0 0 0 7.2 7.2z" />
-          </svg>
-        </button>
-        <button class="lang" type="button" data-lang-toggle aria-label="Read in English">EN</button>
-        <a class="button button--light button--small" href="#descargar" data-i18n="navDownload">Descargar</a>
+        <div class="nav__tools">
+          <!-- El tema: el sol en oscuro (pasa a claro) y la luna en claro. -->
+          <button class="lang theme-toggle" type="button" data-theme-toggle aria-label="Cambiar al tema claro">
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <g class="icon-sun">
+                <circle cx="8" cy="8" r="3" />
+                <path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3.05 3.05l1.13 1.13M11.82 11.82l1.13 1.13M3.05 12.95l1.13-1.13M11.82 4.18l1.13-1.13" />
+              </g>
+              <path class="icon-moon" d="M13.5 9.7A5.7 5.7 0 1 1 6.3 2.5a4.5 4.5 0 0 0 7.2 7.2z" />
+            </svg>
+          </button>
+          <button class="lang" type="button" data-lang-toggle aria-label="Read in English">EN</button>
+          <a class="button button--light button--small" href="#descargar" data-i18n="navDownload">Descargar</a>
+        </div>
       </div>
     </header>
 
     <main id="main">
       <!-- ---------- Portada ---------- -->
       <section class="hero" id="top">
-        <!-- Las tres barras del icono, convertidas en haces de luz (hero.ts).
-             Cada una es una parte del sonido: graves, medios y agudos. -->
-        <div class="beams" aria-hidden="true" data-beams>
-          <span class="beam beam--brown" data-beam="brown"></span>
-          <span class="beam beam--pink" data-beam="pink"></span>
-          <span class="beam beam--white" data-beam="white"></span>
-        </div>
+        <!-- La luz: los tres colores del icono detrás de un cristal acanalado,
+             en movimiento y siguiendo al sonido (hero.ts y light.ts). -->
+        <canvas class="hero__light" aria-hidden="true" data-light></canvas>
 
         <div class="hero__text">
           <h1 data-i18n="heroTitle">Ruido que nunca se repite.</h1>
-          <p class="lead" data-i18n="heroLead">
-            Rosa, marrón y blanco, calculados en directo en tu equipo. Para concentrarte, estudiar o desconectar.
-          </p>
+          <p class="lead" data-i18n="heroLead">Ruido rosa, marrón y blanco para estudiar, trabajar o dormir. Gratis y de código abierto.</p>
           <div class="actions">
             <a class="button button--light" href="#descargar" data-windows-cta>
               <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true">
@@ -95,32 +91,35 @@
               <span data-i18n="share">Envíalo a tu PC</span>
             </button>
           </div>
-          <p class="facts" data-i18n="heroFacts">Gratis y de código abierto. Windows 10 y 11.</p>
-          <!-- Los atajos de la web (keys.ts). Solo se ven con ratón y teclado. -->
-          <p class="hero__keys">
-            <span><kbd data-i18n="keySpace">Espacio</kbd> <span data-i18n="keysListen">escucha o pausa</span></span>
-            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> <span data-i18n="keysColors">cambia de color</span></span>
-          </p>
         </div>
 
         <!-- La señal de que la página sigue abajo (lleva al panel). -->
-        <a class="scroll-cue" href="#panel" aria-label="Bajar al panel" data-i18n-aria="scrollCue"><span></span></a>
+        <a class="scroll-cue" href="#panel" aria-label="Bajar al panel" data-i18n-aria="scrollCue">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" /></svg>
+        </a>
       </section>
 
       <!-- ---------- El panel de verdad, en un escritorio de Windows ---------- -->
       <section class="stage" id="panel" aria-labelledby="stage-title">
         <div class="heading">
-          <h2 id="stage-title" data-i18n="stageTitle">Vive en tu bandeja.</h2>
+          <h2 id="stage-title" data-i18n="stageTitle">Siempre a un clic.</h2>
           <!-- Con monitor (pantallas anchas) y sin él (el móvil): cada uno, su frase. -->
           <p>
-            <span class="only-wide" data-i18n="stageLead">Un clic en el icono y aparece. Este panel es el de verdad: dale al play.</span>
-            <span class="only-narrow" data-i18n="stageLeadNarrow">Es el panel de la app de Windows, el de verdad: dale al play.</span>
+            <span class="only-wide" data-i18n="stageLead">Rumor vive junto al reloj de Windows. Este es su panel de verdad: dale al play.</span>
+            <span class="only-narrow" data-i18n="stageLeadNarrow">Este es el panel de la app de Windows, y funciona: dale al play.</span>
+          </p>
+          <!-- Los atajos de la web (keys.ts). Solo se ven con ratón y teclado. -->
+          <p class="web-keys">
+            <span><kbd data-i18n="keySpace">Espacio</kbd> <span data-i18n="keysListen">escucha o pausa</span></span>
+            <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> <span data-i18n="keysColors">cambia de color</span></span>
           </p>
         </div>
 
         <!-- Un monitor: el marco con su cámara y, dentro, la pantalla (.desk). -->
         <div class="monitor">
           <div class="desk">
+            <!-- El fondo de pantalla: la luz de la portada (hero.ts). -->
+            <canvas class="desk__light" aria-hidden="true" data-wallpaper></canvas>
             <!-- Dos iconos de escritorio, para que se lea como una pantalla de verdad. -->
             <ul class="desk__icons" aria-hidden="true">
               <li>
@@ -142,9 +141,10 @@
             <!-- El panel de la app, compilado para el navegador (web/dist, servido
                  como /panel/). Suena con el mismo motor que la app de Windows. -->
             <div class="desk__panel">
-              <!-- Sin src: site.ts lo pone con el idioma de la página (`?lang=`). -->
+              <!-- Sin src: site.ts lo pone con el idioma de la página (`?lang=`).
+                   `study=1` enciende la tarjeta de Estudio, enlazada al ruido. -->
               <iframe
-                data-src="/panel/index.html"
+                data-src="/panel/index.html?study=1"
                 title="El panel de Rumor"
                 data-i18n-title="panelFrame"
                 loading="lazy"
@@ -234,7 +234,7 @@
       <section class="section" id="colores" aria-labelledby="colors-title">
         <div class="heading">
           <h2 id="colors-title" data-i18n="colorsTitle">Tres colores de ruido.</h2>
-          <p data-i18n="colorsLead">Cambian cuánto pesan los graves frente a los agudos. Elige el que te deje pensar.</p>
+          <p data-i18n="colorsLead">El rosa es equilibrado, el marrón es grave y el blanco es brillante. Toca uno y escúchalo.</p>
         </div>
 
         <ul class="noise-cards">
@@ -250,8 +250,8 @@
               <path d="M0 22 L200 58" />
             </svg>
             <h3 data-i18n="pink">Rosa</h3>
-            <p class="noise-card__sub" data-i18n="pinkSub">Equilibrado, −3 dB por octava</p>
-            <p data-i18n="pinkText">Como una cascada o la lluvia constante. El más natural para el oído: el punto de partida.</p>
+            <p class="noise-card__sub" data-i18n="pinkSub">Equilibrado</p>
+            <p data-i18n="pinkText">Suena a lluvia constante o a una cascada. Si no sabes por cuál empezar, empieza por este.</p>
           </li>
           <li class="noise-card" data-noise-card="brown">
             <!-- Toda la tarjeta se puede tocar: suena este color (player.ts). -->
@@ -265,8 +265,8 @@
               <path d="M0 8 L200 72" />
             </svg>
             <h3 data-i18n="brown">Marrón</h3>
-            <p class="noise-card__sub" data-i18n="brownSub">Profundo, −6 dB por octava</p>
-            <p data-i18n="brownText">Como un trueno lejano o el motor de un avión. Envuelve y tapa las voces de fondo.</p>
+            <p class="noise-card__sub" data-i18n="brownSub">Profundo</p>
+            <p data-i18n="brownText">Suena a trueno lejano o a la cabina de un avión. Envuelve y tapa las voces de fondo.</p>
           </li>
           <li class="noise-card" data-noise-card="white">
             <!-- Toda la tarjeta se puede tocar: suena este color (player.ts). -->
@@ -280,8 +280,8 @@
               <path d="M0 40 L200 40" />
             </svg>
             <h3 data-i18n="white">Blanco</h3>
-            <p class="noise-card__sub" data-i18n="whiteSub">Brillante, plano</p>
-            <p data-i18n="whiteText">Como una radio sin sintonizar. El que más tapa, para sitios con mucho ruido.</p>
+            <p class="noise-card__sub" data-i18n="whiteSub">Brillante</p>
+            <p data-i18n="whiteText">Suena a una radio sin sintonizar. Es el que más tapa, para sitios con mucho ruido.</p>
           </li>
         </ul>
 
@@ -289,7 +289,7 @@
         <div class="guide" data-guide>
           <div class="guide__ask">
             <h3 data-i18n="guideTitle">¿Cuál elijo?</h3>
-            <p data-i18n="guideLead">Elige para qué lo quieres.</p>
+            <p data-i18n="guideLead">Depende de para qué lo quieras.</p>
             <div class="guide__chips" role="group" aria-label="¿Cuál elijo?" data-i18n-aria="guideTitle">
               <button class="chip" type="button" aria-pressed="true" data-guide-use="study" data-i18n="useStudy">Estudiar</button>
               <button class="chip" type="button" aria-pressed="false" data-guide-use="sleep" data-i18n="useSleep">Dormir</button>
@@ -302,8 +302,7 @@
             <p class="guide__pick" data-i18n="guidePick">Prueba con el</p>
             <p class="guide__name"><i aria-hidden="true"></i><span data-guide-name>Ruido rosa</span></p>
             <p class="guide__why" data-guide-why>
-              El punto de partida: equilibrado y sin agudos que cansen. A los pocos minutos dejas de oírlo, y sigue tapando lo de
-              alrededor.
+              Equilibrado y sin agudos que cansen. A los pocos minutos dejas de notarlo, pero sigue tapando lo de alrededor.
             </p>
             <button class="button button--small pill-play" type="button" data-play-color="pink" aria-pressed="false" data-guide-play>
               <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true">
@@ -320,7 +319,7 @@
       <section class="section story" id="historia" aria-labelledby="story-title" data-story>
         <div class="heading heading--left">
           <h2 id="story-title" data-i18n="storyTitle">Cómo nace el ruido.</h2>
-          <p data-i18n="storyLead">Sin grabaciones: números al azar y un par de filtros. Baja y míralo.</p>
+          <p data-i18n="storyLead">No hay ninguna grabación, solo números al azar y un par de filtros. Baja y míralo.</p>
         </div>
 
         <div class="story__body">
@@ -345,17 +344,11 @@
           <ol class="story__steps">
             <li class="story__step" data-step="numbers">
               <h3 data-i18n="story1Title">Primero, números al azar.</h3>
-              <p data-i18n="story1">
-                Cada instante del sonido es un número entre −1 y 1, sacado a suertes. Rumor saca unos 48 000 por segundo para
-                cada oído.
-              </p>
+              <p data-i18n="story1">Cada instante del sonido es un número entre −1 y 1. Rumor saca al azar unos 48 000 por segundo para cada oído.</p>
             </li>
             <li class="story__step" data-step="white">
-              <h3 data-i18n="story2Title">Seguidos, suenan a ruido blanco.</h3>
-              <p data-i18n="story2">
-                Uno detrás de otro, sin parar, todas las frecuencias suenan con la misma fuerza. Brillante, como una radio sin
-                sintonizar.
-              </p>
+              <h3 data-i18n="story2Title">En fila, suenan a ruido blanco.</h3>
+              <p data-i18n="story2">Uno detrás de otro, sin parar. Todas las frecuencias suenan con la misma fuerza, como en una radio sin sintonizar.</p>
               <button class="button button--small pill-play" type="button" data-play-color="white" aria-pressed="false" data-i18n-aria="listenWhite" aria-label="Escuchar el ruido blanco">
                 <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true">
                   <path class="icon-play" d="M4.5 2.6v10.8L13 8z" />
@@ -366,10 +359,7 @@
             </li>
             <li class="story__step" data-step="pink">
               <h3 data-i18n="story3Title">Un filtro lo vuelve rosa.</h3>
-              <p data-i18n="story3">
-                Los mismos números, con los agudos rebajados 3 dB por octava. Así cada octava suena igual de fuerte, y al oído le
-                resulta más natural: como la lluvia constante.
-              </p>
+              <p data-i18n="story3">Se rebajan los agudos, 3 dB por octava. Así cada octava suena igual de fuerte y al oído le resulta más natural, como la lluvia.</p>
               <button class="button button--small pill-play" type="button" data-play-color="pink" aria-pressed="false" data-i18n-aria="listenPink" aria-label="Escuchar el ruido rosa">
                 <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true">
                   <path class="icon-play" d="M4.5 2.6v10.8L13 8z" />
@@ -380,10 +370,7 @@
             </li>
             <li class="story__step" data-step="brown">
               <h3 data-i18n="story4Title">Sumando, sale el marrón.</h3>
-              <p data-i18n="story4">
-                Si cada número se suma a lo que ya había, y lo viejo se va olvidando poco a poco, la onda se mueve despacio:
-                graves profundos, −6 dB por octava, como un trueno lejano.
-              </p>
+              <p data-i18n="story4">Cada número se suma a lo que ya había, y lo viejo se va olvidando. La onda se mueve despacio y mandan los graves, como en un trueno lejano.</p>
               <button class="button button--small pill-play" type="button" data-play-color="brown" aria-pressed="false" data-i18n-aria="listenBrown" aria-label="Escuchar el ruido marrón">
                 <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true">
                   <path class="icon-play" d="M4.5 2.6v10.8L13 8z" />
@@ -394,10 +381,7 @@
             </li>
             <li class="story__step" data-step="never">
               <h3 data-i18n="story5Title">Y nunca se repite.</h3>
-              <p data-i18n="story5">
-                No hay archivo ni bucle: cada muestra se calcula justo antes de sonar. Lo que oyes no lo ha oído nadie antes, y no
-                volverá a sonar.
-              </p>
+              <p data-i18n="story5">No hay archivo ni bucle: cada muestra se calcula justo antes de sonar. Lo que oyes ahora no volverá a sonar.</p>
               <!-- El contador: las muestras nuevas desde que se le dio al play. -->
               <div class="story__count">
                 <p><strong data-count>0</strong> <span data-i18n="storyCountUnit">muestras nuevas</span></p>
@@ -418,11 +402,8 @@
       <!-- ---------- Ambientes: las grabaciones de la app, y las que vendrán ---------- -->
       <section class="section" id="ambientes" aria-labelledby="ambients-title">
         <div class="heading">
-          <h2 id="ambients-title" data-i18n="ambientsTitle">Ambientes de verdad.</h2>
-          <p data-i18n="ambientsLead">
-            Lluvia y tormentas grabadas en el campo, sin pérdida de calidad y sin un bucle que se note. Están en la
-            app de Windows y se descargan solo si las eliges.
-          </p>
+          <h2 id="ambients-title" data-i18n="ambientsTitle">¿Prefieres la lluvia?</h2>
+          <p data-i18n="ambientsLead">Lluvia y tormentas grabadas en el campo, sin bucles que se noten. Están en la app de Windows y se descargan solo si las eliges.</p>
         </div>
 
         <!-- Las tarjetas las pone ambients.ts: una por ambiente del catálogo de la
@@ -444,9 +425,7 @@
       <section class="section" id="por-que" aria-labelledby="compare-title">
         <div class="heading heading--split">
           <h2 id="compare-title" data-i18n="compareTitle">¿Y por qué no un vídeo de YouTube?</h2>
-          <p data-i18n="compareLead">
-            Un vídeo o una lista de Spotify sirven para salir del paso. Si lo usas cada día, se nota la diferencia.
-          </p>
+          <p data-i18n="compareLead">Para un rato, te sirve. Para todos los días, fíjate en la diferencia.</p>
         </div>
 
         <!-- Una tabla de verdad (con sus roles escritos: en el móvil cambia de
@@ -500,8 +479,8 @@
       <!-- ---------- Cómo funciona: una tarjeta por idea, cada una con su dibujo ---------- -->
       <section class="section" id="como-funciona" aria-labelledby="how-title">
         <div class="heading">
-          <h2 id="how-title" data-i18n="howTitle">Cómo funciona.</h2>
-          <p data-i18n="howLead">Por dentro está todo pensado para que no tengas que pensar en ello.</p>
+          <h2 id="how-title" data-i18n="howTitle">Hecho para olvidarte de él.</h2>
+          <p data-i18n="howLead">Lo enciendes, te pones a lo tuyo y Rumor se ocupa del resto.</p>
         </div>
 
         <ul class="bento">
@@ -514,11 +493,7 @@
               <canvas class="loops__canvas" data-loops aria-hidden="true"></canvas>
             </div>
             <h3 data-i18n="how1Title">Calculado, no grabado</h3>
-            <p data-i18n="how1">
-              Casi todo el ruido para concentrarse es una grabación que vuelve a empezar, y en streaming muy comprimido
-              pierde detalle. Rumor lo calcula muestra a muestra en tu equipo: nunca hay una costura que tu cabeza pueda
-              encontrar.
-            </p>
+            <p data-i18n="how1">Casi todo el ruido para concentrarse es una grabación que vuelve a empezar. Rumor lo calcula en tu equipo mientras suena: no hay una costura que tu cabeza pueda encontrar.</p>
           </li>
 
           <!-- Ni un clic: el volumen sin fundido (un escalón) frente al de Rumor (una curva). -->
@@ -529,8 +504,8 @@
                 <path class="fade__curve" pathLength="1" d="M8 96 H60 C 96 96, 100 18, 136 18 H192" />
               </svg>
             </div>
-            <h3 data-i18n="how2Title">Ni un clic</h3>
-            <p data-i18n="how2">Volumen, color y pausa cambian con un fundido. Si oyes un clic, es un fallo nuestro.</p>
+            <h3 data-i18n="how2Title">Sin chasquidos</h3>
+            <p data-i18n="how2">El volumen, el color y la pausa cambian con un fundido. Si oyes un chasquido, es un fallo nuestro.</p>
           </li>
 
           <!-- El atajo, con teclas de verdad. -->
@@ -539,7 +514,7 @@
               <kbd>Ctrl</kbd><kbd>Alt</kbd><kbd>P</kbd>
             </div>
             <h3 data-i18n="how3Title">Un atajo y listo</h3>
-            <p data-i18n="how3">Lo enciendes y lo apagas desde cualquier sitio, sin abrir nada.</p>
+            <p data-i18n="how3">Lo enciendes y lo apagas desde cualquier programa, sin abrir nada.</p>
           </li>
 
           <!-- La pausa al quitarse los cascos, con el aviso del panel. -->
@@ -563,7 +538,7 @@
               <span class="timer__bar"></span>
             </div>
             <h3 data-i18n="how5Title">Se apaga solo</h3>
-            <p data-i18n="how5">Elige cuánto quieres que suene y se despide bajando poco a poco.</p>
+            <p data-i18n="how5">Elige cuánto quieres que suene. Al final, baja poco a poco hasta callarse.</p>
           </li>
 
           <!-- El Estudio: la esfera del panel, dibujada (un Pomodoro a medias). -->
@@ -580,10 +555,7 @@
               <span class="study__week"><b>12 h 40 min</b><span data-i18n="studyWeek">esta semana</span></span>
             </div>
             <h3 data-i18n="how6Title">Estudia con él</h3>
-            <p data-i18n="how6">
-              Cronómetro y Pomodoro con el ruido enlazado, y tus horas de la semana por asignatura. Es opcional: si no lo
-              usas, no aparece.
-            </p>
+            <p data-i18n="how6">Cronómetro y Pomodoro que van a la par del ruido, y tus horas de la semana por asignatura. Es opcional: si no lo quieres, no aparece.</p>
           </li>
 
           <!-- Código abierto: un trozo real del motor (src-tauri/src/audio/noise.rs). -->
@@ -600,7 +572,7 @@
             </div>
             <h3 data-i18n="how7Title">Abierto y tuyo</h3>
             <p>
-              <span data-i18n="how7">Sin anuncios, sin cuenta y sin telemetría. Todo el código está en GitHub, con licencia MIT.</span>
+              <span data-i18n="how7">Todo el código está en GitHub, con licencia MIT. Puedes mirarlo, cambiarlo y compartirlo.</span>
               <a class="tile__link" href="https://github.com/YusteMa/rumor" data-i18n="how7Link">Ver el código</a>
             </p>
           </li>
@@ -611,7 +583,7 @@
       <section class="section" id="descargar" aria-labelledby="download-title">
         <div class="heading">
           <h2 id="download-title" data-i18n="downloadTitle">¿Dónde lo quieres?</h2>
-          <p data-i18n="downloadLead">Hoy, en Windows. Pronto, en el móvil y en el navegador.</p>
+          <p data-i18n="downloadLead">Ya está en Windows. Al móvil y al navegador llega pronto.</p>
         </div>
 
         <!-- La tarjeta del dispositivo del visitante sale primera, en grande y
@@ -642,7 +614,7 @@
             <ol class="platform__steps">
               <li>
                 <strong data-i18n="win1">Descarga el instalador y ábrelo</strong>
-                <span data-i18n="win1Text">Se instala en un momento, sin preguntas raras.</span>
+                <span data-i18n="win1Text">Se instala en un momento.</span>
               </li>
               <li>
                 <strong data-i18n="win2">Si Windows avisa, pulsa «Más información»</strong>
@@ -714,7 +686,7 @@
             <div class="platform__main">
               <span class="badge badge--yours" data-i18n="yours" hidden>Tu dispositivo</span>
               <h3 data-i18n="desktop">Mac y Linux</h3>
-              <p class="platform__meta" data-i18n="desktopMeta">Tauri lo permite: llegará con la versión 1.0.</p>
+              <p class="platform__meta" data-i18n="desktopMeta">Llegará con la versión 1.0.</p>
               <span class="badge badge--soon" data-i18n="later">Más adelante</span>
             </div>
             <ol class="platform__steps">
@@ -740,15 +712,15 @@
         <div class="faq__list">
           <details class="faq__item" name="faq" id="faq-concentrarse">
             <summary><span data-i18n="faqFocusQ">¿De verdad ayuda a concentrarse?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
-            <p data-i18n="faqFocusA">A mucha gente, sí: un fondo constante tapa las interrupciones (una puerta, una conversación) y la atención deja de saltar a cada una. A otros les molesta. Lo mejor es probarlo: el panel de arriba suena aquí mismo.</p>
+            <p data-i18n="faqFocusA">A mucha gente, sí: un fondo constante tapa las interrupciones, como una puerta o una conversación, y la atención deja de saltar a cada una. A otros les molesta. Lo mejor es que lo pruebes en el panel de arriba.</p>
           </details>
           <details class="faq__item" name="faq" id="faq-oidos">
             <summary><span data-i18n="faqEarsQ">¿Es seguro para los oídos?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
-            <p data-i18n="faqEarsA">Úsalo bajito: tiene que tapar lo de alrededor, no más. Rumor nunca sube de golpe (todo entra con un fundido), se para si se desconectan los cascos y te recuerda descansar tras unas horas con ellos puestos.</p>
+            <p data-i18n="faqEarsA">Sí, si lo pones bajito: tiene que tapar lo de alrededor y nada más. Rumor nunca sube de golpe, se para si se desconectan los cascos y te recuerda descansar tras unas horas con ellos puestos.</p>
           </details>
           <details class="faq__item" name="faq" id="faq-bateria">
             <summary><span data-i18n="faqBatteryQ">¿Gasta mucha batería?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
-            <p data-i18n="faqBatteryA">Muy poca. Calcular ruido son unas pocas sumas y multiplicaciones por muestra, en un motor escrito en Rust. Con el panel cerrado no se dibuja nada.</p>
+            <p data-i18n="faqBatteryA">Muy poca. Crear el ruido son unas pocas sumas y multiplicaciones, y con el panel cerrado no se dibuja nada.</p>
           </details>
           <details class="faq__item" name="faq" id="faq-internet">
             <summary><span data-i18n="faqOfflineQ">¿Funciona sin internet?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
@@ -760,15 +732,15 @@
           </details>
           <details class="faq__item" name="faq" id="faq-gratis">
             <summary><span data-i18n="faqFreeQ">¿Es gratis?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
-            <p data-i18n="faqFreeA">Sí, y sin anuncios. Todo el código está en GitHub con licencia MIT: cualquiera puede ver cómo está hecho.</p>
+            <p data-i18n="faqFreeA">Sí, y sin anuncios. El código está en GitHub con licencia MIT, a la vista de cualquiera.</p>
           </details>
           <details class="faq__item" name="faq" id="faq-aviso">
             <summary><span data-i18n="faqWarnQ">¿Por qué avisa Windows al instalarlo?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
-            <p data-i18n="faqWarnA">Porque la beta aún no va firmada, y Windows avisa de todo lo que no lo está. El instalador se compila en GitHub a partir del código público. Pulsa «Más información» y luego «Ejecutar de todas formas».</p>
+            <p data-i18n="faqWarnA">Porque la beta aún no está firmada, y Windows avisa de todo lo que no lo está. El instalador se compila en GitHub a partir del código público. Pulsa «Más información» y luego «Ejecutar de todas formas».</p>
           </details>
           <details class="faq__item" name="faq" id="faq-movil">
             <summary><span data-i18n="faqPhoneQ">¿Cuándo llega al móvil o al Mac?</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v9M3.5 8h9" /></svg></summary>
-            <p data-i18n="faqPhoneA">Al móvil, pronto, como app web que se instala desde el navegador. A Mac y Linux, con la versión 1.0. Mientras, el panel de esta página suena en cualquier navegador.</p>
+            <p data-i18n="faqPhoneA">Al móvil, pronto, como una app web que se instala desde el navegador. A Mac y Linux, con la versión 1.0. Mientras tanto, el panel de esta página suena en cualquier navegador.</p>
           </details>
         </div>
       </section>
@@ -797,52 +769,36 @@
       </span>
     </div>
 
-    <!-- El pie: qué es Rumor, la versión, y los enlaces de la página y del proyecto. -->
+    <!-- El pie: qué es Rumor y cuatro enlaces; debajo, quién lo hace, la
+         licencia y la versión. Las secciones ya están en la barra de arriba. -->
     <footer class="footer">
-      <div class="footer__inner">
+      <!-- Las barras de la portada, muy apagadas, para cerrar (hero.ts). -->
+      <canvas class="footer__light" aria-hidden="true" data-footer-light></canvas>
+      <div class="footer__main">
         <div class="footer__about">
           <span class="brand">
             <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
             <span>Rumor</span>
           </span>
-          <p data-i18n="footerTagline">Ruido rosa, marrón y blanco que nunca se repite. Gratis y de código abierto.</p>
-          <p class="footer__version" data-footer-version hidden></p>
+          <p data-i18n="footerTagline">Ruido para concentrarte, desconectar o dormir.</p>
         </div>
-        <nav class="footer__links" aria-label="Más enlaces" data-i18n-aria="footerNav">
-          <div>
-            <h2 data-i18n="footerSite">Rumor</h2>
-            <ul>
-              <li><a href="#panel" data-i18n="navPanel">Pruébalo</a></li>
-              <li><a href="#colores" data-i18n="navColors">Los colores</a></li>
-              <li><a href="#historia" data-i18n="navStory">El sonido</a></li>
-              <li><a href="#ambientes" data-i18n="navAmbients">Ambientes</a></li>
-              <li><a href="#como-funciona" data-i18n="navHow">Cómo funciona</a></li>
-              <li><a href="#descargar" data-i18n="navDownload">Descargar</a></li>
-            </ul>
-          </div>
-          <div>
-            <h2 data-i18n="footerProject">El proyecto</h2>
-            <ul>
-              <li><a href="https://github.com/YusteMa/rumor" data-i18n="footerCode">Código en GitHub</a></li>
-              <li><a href="https://github.com/YusteMa/rumor/releases" data-i18n="footerReleases">Novedades</a></li>
-              <li><a href="https://github.com/YusteMa/rumor/issues/new/choose" data-i18n="footerBug">Informar de un fallo</a></li>
-              <li><a href="https://github.com/YusteMa/rumor/blob/main/LICENSE" data-i18n="footerLicenseLink">Licencia MIT</a></li>
-            </ul>
-          </div>
-          <div>
-            <h2 data-i18n="footerHelp">Ayuda</h2>
-            <ul>
-              <li><a href="#preguntas" data-i18n="navFaq">Preguntas</a></li>
-              <li><a href="#faq-privacidad" data-i18n="footerPrivacy">Privacidad</a></li>
-              <li><a href="#faq-aviso" data-i18n="faqWarnQ">¿Por qué avisa Windows al instalarlo?</a></li>
-            </ul>
-          </div>
+        <nav aria-label="Más enlaces" data-i18n-aria="footerNav">
+          <ul class="footer__links">
+            <li><a href="https://github.com/YusteMa/rumor" data-i18n="footerCode">Código en GitHub</a></li>
+            <li><a href="https://github.com/YusteMa/rumor/releases" data-i18n="footerReleases">Novedades</a></li>
+            <li><a href="https://github.com/YusteMa/rumor/issues/new/choose" data-i18n="footerBug">Informar de un fallo</a></li>
+            <li><a href="#faq-privacidad" data-i18n="footerPrivacy">Privacidad</a></li>
+          </ul>
         </nav>
       </div>
       <div class="footer__base">
         <a href="https://marioyuste.com" data-i18n="footerBy">Hecho por Mario Yuste</a>
-        <span data-i18n="footerLicense">Código abierto, con licencia MIT</span>
-        <a class="footer__top" href="#top" data-i18n="footerTop">Volver arriba</a>
+        <a href="https://github.com/YusteMa/rumor/blob/main/LICENSE" data-i18n="footerLicense">Licencia MIT</a>
+        <span data-footer-version hidden></span>
+        <a class="footer__top" href="#top">
+          <span data-i18n="footerTop">Volver arriba</span>
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.5 7.5 8 3l4.5 4.5" /></svg>
+        </a>
       </div>
     </footer>
   </body>
