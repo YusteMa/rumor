@@ -70,23 +70,33 @@ function ambientCatalog(): { id: string; name: Texts; hint: Texts }[] {
 
 /**
  * El icono de la app (src-tauri/icons/icon.png, de scripts/gen-app-icon.mjs)
- * servido como /icon.png de la web. Así hay una sola fuente: si se regenera
- * el icono de la app, la web lo recoge sola (docs/SURFACES.md).
+ * servido como /icon.png de la web, y su icon.ico como /favicon.ico, el que
+ * piden por su cuenta los navegadores y programas que no entienden el SVG.
+ * Así hay una sola fuente: si se regenera el icono de la app, la web lo
+ * recoge sola (docs/SURFACES.md).
  * En desarrollo lo sirve al vuelo; en el build lo copia a web/site-dist/.
  */
 function appIcon(): Plugin {
-  const icon = resolve(import.meta.dirname, "src-tauri/icons/icon.png");
+  const icons = resolve(import.meta.dirname, "src-tauri/icons");
+  // Dirección en la web → archivo y tipo.
+  const served: Record<string, { file: string; type: string }> = {
+    "/icon.png": { file: resolve(icons, "icon.png"), type: "image/png" },
+    "/favicon.ico": { file: resolve(icons, "icon.ico"), type: "image/x-icon" },
+  };
   return {
     name: "rumor-app-icon",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if ((req.url ?? "").split("?")[0] !== "/icon.png") return next();
-        res.setHeader("Content-Type", "image/png");
-        res.end(readFileSync(icon));
+        const icon = served[(req.url ?? "").split("?")[0]];
+        if (!icon) return next();
+        res.setHeader("Content-Type", icon.type);
+        res.end(readFileSync(icon.file));
       });
     },
     closeBundle() {
-      cpSync(icon, resolve(import.meta.dirname, "web/site-dist/icon.png"));
+      for (const [url, { file }] of Object.entries(served)) {
+        cpSync(file, resolve(import.meta.dirname, `web/site-dist${url}`));
+      }
     },
   };
 }

@@ -1,7 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <!-- El logo de Rumor: tesela con tres barras, una por ruido (rosa, marrón,
        blanco). En claro, tesela oscura; con el sistema en oscuro, tesela
-       clara, como el logo de la web (tokens --logo-*). -->
+       clara, como el logo de la web (sus colores, en tokens.css).
+       Ojo: aquí no puede haber dos guiones seguidos; XML no los permite en
+       un comentario y el navegador descartaría el icono entero. -->
   <style>
     .tile { fill: #1c1a19; }
     .p { fill: #e8899f; }
