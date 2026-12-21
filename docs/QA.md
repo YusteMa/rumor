@@ -69,7 +69,7 @@ Reference screenshots (from the mock backend) are the ones in `docs/screenshots/
 - [ ] Real clicks, not a script: right click opens the panel and it stays open, with the hover first and with a fast click straight onto the icon. Ten right clicks in a row alternate open / closed every time. Alternating left and right clicks: left toggles the noise (closing the panel if open), right opens it. Also with the icon inside the hidden-icons (^) flyout, which is where Windows 11 puts new icons: Explorer takes the focus back later there. The panel must never come up empty.
 - [ ] Taskbar at the bottom, top, left and right (and auto-hidden): the panel sits next to it, 12 px from the edges, never off-screen.
 - [ ] Two monitors with different scaling: the panel opens on the monitor with the tray, crisp and the right size.
-- [ ] Windows 11: Mica behind the panel, rounded corners, a warm 1 px border in light and dark. Windows 10: solid colour, no glitches.
+- [ ] Windows 11: Mica behind the panel, rounded corners, a warm 1 px border in light and dark. Windows 10: solid colour, no glitches. After any Tauri update, open the real app and look at the panel, mini clock, Settings and Statistics: in beta.9, tauri-runtime-wry 2.14 left them grey over a white backdrop, which the browser preview cannot show.
 - [ ] Windows light and dark mode: the panel follows the system.
 - [ ] Play: the icon morphs into pause, the halo breathes slowly (4 s), the status dot turns pink, the spectrum fades in.
 - [ ] Pink / brown / white: the curve morphs to the new slope (−3 / −6 / 0 dB/oct) and lies on the dashed line.

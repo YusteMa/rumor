@@ -72,6 +72,7 @@ pub fn open(app: &AppHandle) {
             .inner_size(width, height)
             .min_inner_size(min_width, min_height)
             .transparent(true)
+            .background_color(crate::panel::CLEAR)
             .theme(theme_of(appearance.theme))
             .visible(false)
             .center()

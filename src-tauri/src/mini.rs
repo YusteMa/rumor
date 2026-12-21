@@ -159,6 +159,7 @@ fn build(app: &AppHandle) -> tauri::Result<()> {
         .minimizable(false)
         .decorations(false)
         .transparent(true)
+        .background_color(crate::panel::CLEAR)
         .shadow(false)
         .always_on_top(true)
         .skip_taskbar(true)
