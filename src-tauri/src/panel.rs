@@ -13,6 +13,7 @@ use std::sync::{Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
 use serde::Serialize;
+use tauri::window::Color;
 use tauri::{
     AppHandle, Emitter, Manager, PhysicalPosition, Position, Rect, Theme, WebviewUrl,
     WebviewWindow, WebviewWindowBuilder, WindowEvent,
@@ -78,6 +79,12 @@ struct Panel {
     /// Foreground take-backs since it was shown, up to `MAX_REFOCUS`.
     refocused: AtomicU8,
 }
+
+/// Fondo «vacío» (alfa 0) para todas nuestras ventanas transparentes. Desde
+/// tauri-runtime-wry 2.14 una ventana creada por código no limpia su fondo si
+/// no se le da un color: quedaba blanco y tapaba el Mica (panel gris, textos
+/// ilegibles). `const` es como un `constexpr` de C++.
+pub const CLEAR: Color = Color(0, 0, 0, 0);
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
@@ -174,6 +181,7 @@ fn build(app: &AppHandle) -> tauri::Result<()> {
         .minimizable(false)
         .decorations(false)
         .transparent(true)
+        .background_color(CLEAR)
         .shadow(true)
         .always_on_top(true)
         .skip_taskbar(true)

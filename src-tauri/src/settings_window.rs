@@ -136,6 +136,7 @@ pub fn open(app: &AppHandle) {
             .min_inner_size(min_width, min_height)
             .maximizable(false)
             .transparent(true)
+            .background_color(crate::panel::CLEAR)
             .theme(theme_of(appearance.theme))
             .visible(false)
             .center()
