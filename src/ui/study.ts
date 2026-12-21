@@ -2,7 +2,7 @@
 // it where the session stands and its buttons; today and this week below,
 // with Statistics. With "Modo estudio" off it doesn't exist (SPEC §4.3c).
 
-import type { StudyMode, StudyView } from "../api";
+import type { PanelState, StudyMode, StudyView } from "../api";
 import { clock, t } from "../i18n";
 import { dial, type DialView } from "./dial";
 import { dropdown } from "./dropdown";
@@ -83,6 +83,8 @@ export interface StudyActions {
   openStats(): void;
   /** Noise and stopwatch together or apart, for this session. */
   setLinked(linked: boolean): void;
+  /** En papel: sin el aviso de inactividad en esta sesión. */
+  setPaper(paper: boolean): void;
   /** The mini clock out, or put away. */
   setMini(shown: boolean): void;
 }
@@ -108,10 +110,12 @@ export function study(actions: StudyActions) {
   const idleText = $("study-idle-text");
   const idleDiscount = $("idle-discount");
   const link = $("study-link") as HTMLButtonElement;
+  const paperButton = $("study-paper") as HTMLButtonElement;
   const pop = $("study-pop") as HTMLButtonElement;
 
   const ring = dial(sphere, "panel");
   link.addEventListener("click", () => actions.setLinked(link.getAttribute("aria-pressed") !== "true"));
+  paperButton.addEventListener("click", () => actions.setPaper(paperButton.getAttribute("aria-pressed") !== "true"));
   // Dimmed without a session, but still focusable, so its tooltip says why.
   pop.addEventListener("click", () => {
     if (pop.getAttribute("aria-disabled") !== "true") actions.setMini(pop.getAttribute("aria-pressed") !== "true");
@@ -130,13 +134,18 @@ export function study(actions: StudyActions) {
   let tagKey = "";
 
   return {
-    render(s: StudyView | null, linked: boolean, miniOut: boolean) {
+    render({ study: s, linked, paper, miniOut }: Pick<PanelState, "study" | "linked" | "paper" | "miniOut">) {
       root.hidden = s === null;
       if (!s) return;
       // The noise above and the stopwatch here: one link between them.
       link.setAttribute("aria-pressed", String(linked));
       link.setAttribute("aria-label", t("studyLinkLabel"));
       link.title = t(linked ? "studyLinkedTip" : "studyApartTip");
+      // La campana solo sale si en Ajustes hay un aviso de inactividad que callar.
+      paperButton.hidden = paper === null;
+      paperButton.setAttribute("aria-pressed", String(paper === true));
+      paperButton.setAttribute("aria-label", t("studyPaperLabel"));
+      paperButton.title = t(paper ? "studyPaperOnTip" : "studyPaperOffTip");
       const session = s.run !== "stopped";
       const running = s.run === "running";
       root.classList.toggle("is-running", running);

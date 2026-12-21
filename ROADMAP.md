@@ -102,6 +102,7 @@ Lo que se ha visto en uso real y aún no está corregido. Al arreglar uno, tách
 
 - **Reacción a otro audio** (vídeos, llamadas): bajar el volumen (cuánto, configurable) / pausar / nada, con transiciones suaves como en iOS. Se detecta con las sesiones de audio de WASAPI.
 - ~~**Rediseño del cronómetro**~~ (la tarjeta de Estudio del panel): hecho, la esfera (SPEC §4.3b).
+- ~~**Estudiar en papel sin que pregunte**~~: hecho el 2026-12-21, sale en la 0.1.0-beta.9. Una campana en la tarjeta de Estudio apaga el aviso de inactividad en esa sesión (SPEC §4.3b).
 - ~~**Mini widget flotante opcional**~~ con el tiempo de estudio: hecho, el mini reloj (SPEC §4.3b); desde el 2026-11-10 se saca con un botón del panel, no con un ajuste.
 - **Revisión de Ajustes**: **después del feedback de la beta**, no antes; se ordenan y simplifican las secciones con lo que digan los usuarios.
 - **Modo focalizado** (minimizar las apps que distraen mientras cuenta el cronómetro): **aparcado** el 2026-11-06. En Windows es difícil de hacer bien y la idea aún no convence; se retomará más adelante.

@@ -34,6 +34,7 @@ const ui = {
     resolveIdle: (keep) => void api.studyResolveIdle(keep),
     openStats: () => void api.openStats(),
     setLinked: (linked) => void api.studySetLinked(linked),
+    setPaper: (paper) => void api.studySetPaper(paper),
     setMini: (shown) => void api.miniSetShown(shown),
   }),
   footer: footer(
@@ -71,7 +72,7 @@ function render(s: PanelState): void {
   ui.soundTabs.render(s);
   ui.volume.render(s);
   ui.timer.render(s);
-  ui.study.render(s.study, s.linked, s.miniOut);
+  ui.study.render(s);
   ui.footer.render(s);
   spectrum.setColor(s.color);
   spectrum.setAmbient(s.ambient !== null);
@@ -90,7 +91,7 @@ api.onTimerTick((remaining) => {
   if (state) ui.timer.render({ ...state, timerRemaining: remaining });
 });
 api.onStudyTick((view) => {
-  if (state?.study) ui.study.render((state = { ...state, study: view }).study, state.linked, state.miniOut);
+  if (state?.study) ui.study.render((state = { ...state, study: view }));
 });
 api.onShown(() => {
   panel.classList.remove("is-closing");

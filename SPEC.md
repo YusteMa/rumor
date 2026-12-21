@@ -174,11 +174,11 @@ Decidido el 2026-11-18. El ruido se genera; la lluvia y las tormentas se **graba
 - **Al lado, una columna** que ocupa el resto del ancho: la esfera empieza en el borde izquierdo del panel, como «Estudio», el color o el volumen, y el botón de terminar acaba en el borde derecho, alineado con el desplegable de etiqueta (decidido el 2026-11-06). Nada se mueve entre estados:
   - antes de empezar, el selector **Cronómetro / Pomodoro** y **«Empezar»**;
   - durante la sesión, dónde estás («Trabajo 2 de 4» · «Sesión de 1:02:18»; «Estudiando» · «Desde las 15:12»; «Descanso» · «Después, trabajo 3 de 4»; «En pausa»), el botón principal del acento (**«Pausa»** / **«Seguir»**) ocupando la columna y **terminar** (el cuadrado) a su lado.
-- Arriba, «Estudio» con el **eslabón** a su lado (ver «Juntar los dos módulos»), el botón que **saca el mini reloj** (ver «Mini reloj flotante») y la **etiqueta** (si hay etiquetas). Abajo, **Hoy: 3 h 10 min · Semana: 12 h 40 min** y «Estadísticas».
+- Arriba, «Estudio» con el **eslabón** a su lado (ver «Juntar los dos módulos») y, si el aviso de inactividad está activado, la **campana** que lo apaga (ver «Detección de inactividad»). A la derecha, la **etiqueta** (si hay etiquetas) y, en el borde, el botón que **saca el mini reloj** (ver «Mini reloj flotante»). Abajo, **Hoy: 3 h 10 min · Semana: 12 h 40 min** y «Estadísticas».
 - **Altura:** con la tarjeta, el panel mide 717 px (elegido el 2026-11-06 entre 757, 717 y 680 px, para no perder «Desde las…», la línea de sesión ni «Estadísticas»). **Pantallas bajas** (decidido el 2026-11-06): si no cabe entero, el panel usa un **espaciado compacto** (12 px entre bloques en vez de 16 y 16 px arriba y abajo en vez de 20; los laterales no cambian) y mide 680 px, así que en 1366×768 al 100 % cabe sin scroll en Windows 11 (barra de 48 px: 696 de sitio) y en Windows 10 (barra de 40: 704). En pantallas normales queda exactamente igual. Solo si ni así cabe, se recorta a la pantalla y su contenido se desplaza.
 
 **Mini reloj flotante** (**solo cuando se pide**, con un botón del panel; decidido el 2026-11-10, antes era un ajuste):
-- **Botón «sacar fuera»** en la fila de «Estudio», junto al eslabón y con su mismo tamaño: un recuadro del que sale una flecha. Un clic saca el reloj; con el reloj fuera el icono queda en el acento (la flecha, un punto más fuera) y otro clic lo guarda. **Sin sesión está apagado** (atenuado, no hace nada) y su tooltip dice por qué.
+- **Botón «sacar fuera»** en la fila de «Estudio», a la derecha del todo (desde el 2026-12-21; antes, junto al eslabón) y con el tamaño de este: un recuadro del que sale una flecha. Un clic saca el reloj; con el reloj fuera el icono queda en el acento (la flecha, un punto más fuera) y otro clic lo guarda. **Sin sesión está apagado** (atenuado, no hace nada) y su tooltip dice por qué.
 - **Nunca aparece solo:** vale para la sesión en curso. Al terminarla se va, y en la siguiente hay que volver a pedirlo.
 - Una pastilla con **la misma esfera en pequeño**, que hace de **botón de play/pausa**, y al lado el tiempo y la fase en pocas palabras («Trabajo 2/4», «Descanso», «En pausa», «Cronómetro»). Tema claro/oscuro y acento del ruido, como el panel.
 - **Solo existe mientras hay una sesión** (contando o en pausa) y se ha pedido: se va con un fundido al guardarlo o al terminar la sesión. El resto del tiempo no hay ventana (ni memoria gastada).
@@ -202,6 +202,10 @@ Decidido el 2026-11-18. El ruido se genera; la lluvia y las tormentas se **graba
   - La pregunta espera en el panel hasta que lo abras. Rumor **nunca abre el panel solo ni quita el foco** a lo que estés haciendo.
   - Si las notificaciones están activadas, además se manda una discreta.
   - Si no contestas antes de terminar la sesión, el tiempo cuenta.
+- **Campana en el panel** (decidido el 2026-12-21): junto al eslabón, apaga el aviso **solo para la sesión en curso**, para estudiar en papel sin tocar Ajustes. Normal y en gris: avisa; tachada y en el acento: no pregunta (la raya se dibuja al pulsarla). Al **terminar la sesión** (o al cambiar «Inactividad» en Ajustes) vuelve a avisar. Si se pulsa sin sesión, vale hasta que termine la siguiente.
+  - Si la pregunta ya estaba esperando, tacharla la contesta: el tiempo **cuenta**.
+  - **Solo sale con el aviso activado en Ajustes**: sin él no hay nada que apagar.
+  - No toca los demás avisos (Pomodoro, temporizador y descanso de oídos).
 
 **Al terminar una sesión**, se guarda en SQLite: inicio, fin, duración neta (sin pausas), modo, etiqueta el ruido con el que empezó y sus tramos de trabajo. **El tiempo cuenta en el día en que se estudió**, repartido por sus tramos si la sesión pasa de la medianoche (§4.3d). Una sesión en curso se guarda cada minuto, así que un cierre inesperado pierde como mucho un minuto. Al salir de Rumor la sesión se termina y se guarda. **Hoy** y **esta semana** se cuentan en hora local; la semana empieza el día que diga la configuración regional de Windows.
 
@@ -444,6 +448,7 @@ El panel solo enseña lo que usas a diario. **Todo lo demás vive en Ajustes**, 
 | 15 | Estadísticas, segunda entrega | **Objetivo semanal con anillo, línea diaria y racha por semanas; últimas 8 semanas junto al total; variación por asignatura; entradas animadas.** Año y ruido favorito, después (§4.3d) | Cerrada (2026-11-10) |
 | 16 | Lluvia y otros ambientes | **Grabaciones reales CC0**, no sintetizadas; FLAC sin pérdida, tramos al azar con fundidos para que no se note el bucle; **se descargan al pulsarlos** (§3.5) | Cerrada (2026-11-18) |
 | 14 | Mini reloj flotante | **Botón «sacar fuera» en el panel en vez de un ajuste**: sale solo cuando se pide y para esa sesión; apagado sin sesión; el mismo botón lo guarda; el ajuste antiguo se descarta (§4.3b) | Cerrada (2026-11-10) |
+| 20 | Estudiar en papel con el aviso de inactividad activado | **Campana junto al eslabón que lo apaga solo para esa sesión**; el botón del mini reloj pasa a la derecha del todo (§4.3b) | Cerrada (2026-12-21) |
 | 17 | Rumor en el móvil | **PWA en `rumor.marioyuste.com`** (web de Rumor en `/` y app en `/app/`), sin tiendas; primero una prueba en un iPhone real (§10) | Cerrada (2026-11-27) |
 | 18 | Monetización | **Gratis y completo + «Rumor Plus» de pago único** con extras; **nunca anuncios**. Se diseña en la fase W4 (§10.5) | Cerrada (2026-11-27) |
 | 19 | Audio en el móvil | **AudioWorklet → `<audio>`** y play/pausa gobernados por el sistema, sin `setActionHandler`; probado en un iPhone real (§10.3, `docs/web-spike.md`) | Cerrada (2026-11-27) |

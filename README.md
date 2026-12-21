@@ -43,7 +43,7 @@ Rumor **computes the noise sample by sample** on your PC, the way the iPhone's B
 ### Study mode (optional, off by default)
 - A **stopwatch or Pomodoro** that starts and stops with the noise, or on its own.
 - A synthesized **singing-bowl chime** marks the phase changes.
-- **Tags per subject**, today's and this week's totals, and an optional **idle check** that asks whether you were still studying.
+- **Tags per subject**, today's and this week's totals, and an optional **idle check** that asks whether you were still studying (the bell in the panel silences it when you study on paper).
 - A **floating mini clock** that stays on top while a session runs.
 - **Statistics**: week and month views, a **weekly goal** with a progress ring and streak, an 8-week trend, editable sessions and CSV export.
 
