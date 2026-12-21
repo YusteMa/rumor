@@ -99,7 +99,11 @@ jobs:
           asset=$(grep -o 'assets/index-[A-Za-z0-9_-]*\.js' web/site-dist/index.html | head -n 1)
           test -n "$asset"
           for attempt in 1 2 3 4 5 6; do
-            if curl -fsS "https://rumor.marioyuste.com/" | grep -q "$asset"; then
+            # Primero se descarga entera y luego se busca. Con `curl | grep -q`,
+            # grep corta en cuanto encuentra, curl falla al escribir y, con
+            # pipefail, un acierto contaba como error.
+            page=$(curl -fsS "https://rumor.marioyuste.com/") || page=""
+            if [[ "$page" == *"$asset"* ]]; then
               echo "Live site serves $asset"
               exit 0
             fi
