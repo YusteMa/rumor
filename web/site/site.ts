@@ -107,7 +107,7 @@ if (player) {
   // La historia escribe las cifras en el formato del idioma (48 000 o 48,000).
   initStory(player, t, () => lang)?.render();
   // Al cambiar de respuesta, su botón de escuchar cambia de color: colors.ts lo pone al día.
-  initGuide(t, () => colors.render())?.render();
+  initGuide(() => colors.render());
   colors.render();
   initTab(player, t).render();
   initKeys(player);

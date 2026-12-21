@@ -256,10 +256,24 @@
             </div>
           </div>
           <div class="guide__answer" data-guide-answer data-color="pink" aria-live="polite">
+            <!-- include: scenes -->
             <p class="guide__pick" data-i18n="guidePick">Prueba con el</p>
-            <p class="guide__name"><i aria-hidden="true"></i><span data-guide-name>Ruido rosa</span></p>
-            <p class="guide__why" data-guide-why>
-              Equilibrado y sin agudos que cansen. A los pocos minutos dejas de notarlo, pero sigue tapando lo de alrededor.
+            <!-- Los tres nombres y las cinco respuestas están siempre aquí, unos encima
+                 de otros, y solo se ve el elegido: así el cuadro no cambia de tamaño. -->
+            <p class="guide__name">
+              <i aria-hidden="true"></i>
+              <span class="guide__swap">
+                <span class="is-on" data-guide-name="pink" data-i18n="noisePink">Ruido rosa</span>
+                <span data-guide-name="brown" data-i18n="noiseBrown">Ruido marrón</span>
+                <span data-guide-name="white" data-i18n="noiseWhite">Ruido blanco</span>
+              </span>
+            </p>
+            <p class="guide__why guide__swap">
+              <span class="is-on" data-guide-why="study" data-i18n="whyStudy">Equilibrado y sin agudos que cansen. A los pocos minutos dejas de notarlo, pero sigue tapando lo de alrededor.</span>
+              <span data-guide-why="sleep" data-i18n="whySleep">Grave y sin siseo. Ponlo bajito y con el temporizador, que lo va apagando poco a poco.</span>
+              <span data-guide-why="voices" data-i18n="whyVoices">Tapa las voces de fondo sin sonar estridente. Si aún entiendes palabras, prueba el blanco.</span>
+              <span data-guide-why="loud" data-i18n="whyLoud">Es el que más tapa: teclados, tazas y conversaciones. Si al rato te cansa, pasa al rosa.</span>
+              <span data-guide-why="relax" data-i18n="whyRelax">Suave y constante, como la lluvia en la ventana. En la app de Windows también hay lluvia de verdad.</span>
             </p>
             <button class="button button--small pill-play" type="button" data-play-color="pink" aria-pressed="false" data-guide-play>
               <svg class="button__icon" viewBox="0 0 16 16" aria-hidden="true">

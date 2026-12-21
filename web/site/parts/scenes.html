@@ -1,0 +1,117 @@
+<!-- Las cinco escenas de «¿Cuál elijo?» (guide.ts), una por uso, todas en el mismo
+     hueco: se ve la elegida. Las líneas llevan el color de su ruido y las grises
+     son el fondo. `--i` es el turno de cada pieza, para que no se muevan todas a
+     la vez (site.css, «Las escenas»). -->
+<div class="scenes" aria-hidden="true">
+  <!-- Estudiar: un flexo que alumbra un libro. -->
+  <svg class="scene is-on" data-guide-scene="study" viewBox="18 2 204 118">
+    <path class="scene__glow" d="M101 56 108 106H208L135 36Z" />
+    <path class="scene__dim" d="M22 106h196" />
+    <path d="M46 106a15 8 0 0 1 30 0M61 98 48 64 108 29" />
+    <circle class="scene__joint" cx="48" cy="64" r="3.2" />
+    <g transform="translate(112 36) rotate(-30)">
+      <path d="M-20 12a20 20 0 0 1 40 0Z" />
+      <path d="M-6.5 12a6.5 6.5 0 0 0 13 0" />
+    </g>
+    <path d="M160 101c-8-6-19-7-29-5V82c10-2 21-1 29 5 8-6 19-7 29-5v14c-10-2-21-1-29 5ZM160 87v14" />
+  </svg>
+  <!-- Dormir: la luna, y el sonido que se va apagando. -->
+  <svg class="scene" data-guide-scene="sleep" viewBox="18 2 204 118">
+    <circle class="scene__glow" cx="118" cy="48" r="44" />
+    <path d="M122 16a33 33 0 1 0 29 46 27 27 0 0 1-29-46Z" />
+    <path class="scene__star" style="--i: 0" d="M176 20v8M172 24h8" />
+    <path class="scene__star" style="--i: 1" d="M196 50v6M193 53h6" />
+    <path class="scene__star" style="--i: 2" d="M56 32v6M53 35h6" />
+    <path class="scene__bar" style="--i: 0" d="M30 98v20" />
+    <path class="scene__bar" style="--i: 7" d="M40 98.7v18.6" />
+    <path class="scene__bar" style="--i: 3" d="M50 99.4v17.2" />
+    <path class="scene__bar" style="--i: 10" d="M60 100.1v15.8" />
+    <path class="scene__bar" style="--i: 6" d="M70 100.8v14.4" />
+    <path class="scene__bar" style="--i: 2" d="M80 101.4v13.1" />
+    <path class="scene__bar" style="--i: 9" d="M90 102.1v11.8" />
+    <path class="scene__bar" style="--i: 5" d="M100 102.7v10.5" />
+    <path class="scene__bar" style="--i: 1" d="M110 103.3v9.3" />
+    <path class="scene__bar" style="--i: 8" d="M120 103.9v8.1" />
+    <path class="scene__bar" style="--i: 4" d="M130 104.5v7" />
+    <path class="scene__bar" style="--i: 0" d="M140 105.1v5.9" />
+    <path class="scene__bar" style="--i: 7" d="M150 105.6v4.8" />
+    <path class="scene__bar" style="--i: 3" d="M160 106.1v3.8" />
+    <path class="scene__bar" style="--i: 10" d="M170 106.6v2.8" />
+    <path class="scene__bar" style="--i: 6" d="M180 107v1.9" />
+    <path class="scene__bar" style="--i: 2" d="M190 107.4v1.1" />
+    <path class="scene__bar" style="--i: 9" d="M200 107.8v0.5" />
+    <path class="scene__bar" style="--i: 5" d="M210 107.8v0.5" />
+  </svg>
+  <!-- Tapar conversaciones: las voces se apagan detrás del ruido. -->
+  <svg class="scene" data-guide-scene="voices" viewBox="18 2 204 118">
+    <path class="scene__dim scene__voice" style="--i: 0" d="M40 8h66a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9H62L50 59V48H40a9 9 0 0 1-9-9V17a9 9 0 0 1 9-9ZM46 23h52M46 34h32" />
+    <path class="scene__dim scene__voice" style="--i: 1" d="M140 20h58a9 9 0 0 1 9 9v18a9 9 0 0 1-9 9h-8v11l-12-11h-38a9 9 0 0 1-9-9V29a9 9 0 0 1 9-9ZM145 33h46M145 43h26" />
+    <path class="scene__bar" style="--i: 0" d="M30 91v14" />
+    <path class="scene__bar" style="--i: 7" d="M40 84.6v26.9" />
+    <path class="scene__bar" style="--i: 3" d="M50 89.3v17.3" />
+    <path class="scene__bar" style="--i: 10" d="M60 85v26" />
+    <path class="scene__bar" style="--i: 6" d="M70 87.8v20.4" />
+    <path class="scene__bar" style="--i: 2" d="M80 85.8v24.4" />
+    <path class="scene__bar" style="--i: 9" d="M90 86.5v23.1" />
+    <path class="scene__bar" style="--i: 5" d="M100 87v22" />
+    <path class="scene__bar" style="--i: 1" d="M110 85.4v25.2" />
+    <path class="scene__bar" style="--i: 8" d="M120 88.4v19.2" />
+    <path class="scene__bar" style="--i: 4" d="M130 84.8v26.5" />
+    <path class="scene__bar" style="--i: 0" d="M140 90v15.9" />
+    <path class="scene__bar" style="--i: 7" d="M150 84.5v27" />
+    <path class="scene__bar" style="--i: 3" d="M160 90.3v15.4" />
+    <path class="scene__bar" style="--i: 10" d="M170 84.7v26.6" />
+    <path class="scene__bar" style="--i: 6" d="M180 88.7v18.7" />
+    <path class="scene__bar" style="--i: 2" d="M190 85.3v25.4" />
+    <path class="scene__bar" style="--i: 9" d="M200 87.2v21.6" />
+    <path class="scene__bar" style="--i: 5" d="M210 86.3v23.5" />
+  </svg>
+  <!-- Oficina o cafetería: una taza humeante y un teclado que no para. -->
+  <svg class="scene" data-guide-scene="loud" viewBox="18 2 204 118">
+    <path class="scene__dim" d="M22 106h196" />
+    <path class="scene__steam" style="--i: 0" d="M58 50c-6-8 6-12 0-20s6-12 0-20" />
+    <path class="scene__steam" style="--i: 1" d="M74 50c-6-8 6-12 0-20s6-12 0-20" />
+    <path d="M42 60h48v24a18 18 0 0 1-18 18H60a18 18 0 0 1-18-18ZM90 66h5a9 9 0 0 1 0 18h-5" />
+    <path d="M126 62h80a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6h-80a6 6 0 0 1-6-6V68a6 6 0 0 1 6-6ZM144 93h44" />
+    <rect class="scene__key" style="--i: 0" x="127" y="69" width="8" height="6" rx="1.6" />
+    <rect class="scene__key" style="--i: 5" x="138.6" y="69" width="8" height="6" rx="1.6" />
+    <rect class="scene__key" style="--i: 10" x="150.2" y="69" width="8" height="6" rx="1.6" />
+    <rect class="scene__key" style="--i: 2" x="161.8" y="69" width="8" height="6" rx="1.6" />
+    <rect class="scene__key" style="--i: 7" x="173.4" y="69" width="8" height="6" rx="1.6" />
+    <rect class="scene__key" style="--i: 12" x="185" y="69" width="8" height="6" rx="1.6" />
+    <rect class="scene__key" style="--i: 4" x="196.6" y="69" width="8" height="6" rx="1.6" />
+    <rect class="scene__key" style="--i: 3" x="127" y="79" width="8" height="6" rx="1.6" />
+    <rect class="scene__key" style="--i: 8" x="138.6" y="79" width="8" height="6" rx="1.6" />
+    <rect class="scene__key" style="--i: 0" x="150.2" y="79" width="8" height="6" rx="1.6" />
+    <rect class="scene__key" style="--i: 5" x="161.8" y="79" width="8" height="6" rx="1.6" />
+    <rect class="scene__key" style="--i: 10" x="173.4" y="79" width="8" height="6" rx="1.6" />
+    <rect class="scene__key" style="--i: 2" x="185" y="79" width="8" height="6" rx="1.6" />
+    <rect class="scene__key" style="--i: 7" x="196.6" y="79" width="8" height="6" rx="1.6" />
+  </svg>
+  <!-- Desconectar: lluvia al otro lado de la ventana. -->
+  <svg class="scene" data-guide-scene="relax" viewBox="18 2 204 118">
+    <clipPath id="scene-pane"><rect x="72" y="12" width="96" height="82" rx="5" /></clipPath>
+    <rect class="scene__glow" x="72" y="12" width="96" height="82" rx="5" />
+    <g clip-path="url(#scene-pane)">
+      <path class="scene__drop" style="--i: 0" d="M77 18v9" />
+      <path class="scene__drop" style="--i: 7" d="M82.7 47v9" />
+      <path class="scene__drop" style="--i: 14" d="M88.4 76v9" />
+      <path class="scene__drop" style="--i: 5" d="M94.1 37v9" />
+      <path class="scene__drop" style="--i: 12" d="M99.8 66v9" />
+      <path class="scene__drop" style="--i: 3" d="M105.5 27v9" />
+      <path class="scene__drop" style="--i: 10" d="M111.2 56v9" />
+      <path class="scene__drop" style="--i: 1" d="M116.9 85v9" />
+      <path class="scene__drop" style="--i: 8" d="M122.6 46v9" />
+      <path class="scene__drop" style="--i: 15" d="M128.3 75v9" />
+      <path class="scene__drop" style="--i: 6" d="M134 36v9" />
+      <path class="scene__drop" style="--i: 13" d="M139.7 65v9" />
+      <path class="scene__drop" style="--i: 4" d="M145.4 26v9" />
+      <path class="scene__drop" style="--i: 11" d="M151.1 55v9" />
+      <path class="scene__drop" style="--i: 2" d="M156.8 84v9" />
+      <path class="scene__drop" style="--i: 9" d="M162.5 45v9" />
+    </g>
+    <path class="scene__frame" d="M120 12v82M72 53h96" />
+    <rect x="72" y="12" width="96" height="82" rx="5" />
+    <path class="scene__dim" d="M58 104h124" />
+  </svg>
+</div>

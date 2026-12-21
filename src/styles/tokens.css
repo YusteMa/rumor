@@ -471,6 +471,18 @@
   --site-chip: 38px;
   --site-swatch: 12px;
   --site-answer-rise: 6px;
+  /* Sus escenas: lo anchas que llegan a ser, el trazo (en unidades del dibujo),
+     lo pequeñas que empiezan al aparecer, la luz y el travesaño de la ventana, y
+     lo que dura una vuelta de las piezas rápidas, medias y lentas. */
+  --site-scene: 300px;
+  --site-scene-stroke: 2.2;
+  --site-scene-stroke-thin: 1.3;
+  --site-scene-small: 0.97;
+  --site-scene-glow: 0.13;
+  --site-scene-frame: 0.55;
+  --site-scene-fast: 1500ms;
+  --site-scene-mid: 3000ms;
+  --site-scene-slow: 5000ms;
   /* La comparación: el ancho de la columna de las preguntas y sus iconos. */
   --site-compare-label: 26%;
   --site-compare-icon: 16px;
@@ -665,6 +677,7 @@
     --site-card-pad: 20px;
     --site-radius-big: 18px;
     --site-curve-height: 28px;
+    --site-scene: 230px;
     --site-rain-height: 72px;
     --site-story-wave: 84px;
     --site-story-spectrum: 84px;

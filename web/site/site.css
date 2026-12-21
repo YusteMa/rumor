@@ -1287,7 +1287,7 @@ ul {
    qué color probar y por qué, con la luz de ese color. */
 .guide {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   align-items: center;
   gap: var(--space-6) var(--space-8);
   margin-top: var(--space-4);
@@ -1346,30 +1346,57 @@ ul {
   color: var(--site-on-primary);
 }
 
+/* Registrada (como --story-color) para que el punto, la luz, el borde y la
+   escena pasen juntos de un color a otro, sin cortes. */
+@property --guide-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* A la izquierda, qué color, por qué y el botón; a la derecha, la escena. */
 .guide__answer {
-  --color: var(--accent-pink);
+  --guide-color: var(--accent-pink);
+  --color: var(--guide-color);
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   justify-items: start;
-  gap: var(--space-2);
+  gap: var(--space-2) var(--space-6);
   padding: var(--site-card-pad);
   border: var(--border-width) solid color-mix(in srgb, var(--color) 35%, transparent);
   border-radius: var(--radius-card);
   background:
     radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--color) 22%, transparent), transparent),
     color-mix(in srgb, var(--site-ink-deep) 45%, transparent);
-  transition: border-color var(--dur-max) var(--ease-out);
+  transition: --guide-color var(--site-reveal) var(--ease-out);
 }
 
 .guide__answer[data-color="brown"] {
-  --color: var(--accent-brown);
+  --guide-color: var(--accent-brown);
 }
 
 .guide__answer[data-color="white"] {
-  --color: var(--accent-white);
+  --guide-color: var(--accent-white);
 }
 
-/* Al cambiar de respuesta, entra con un gesto corto (guide.ts pone la clase). */
-.guide__answer.is-new > * {
+/* Varios textos en el mismo hueco (la misma celda de la rejilla), y solo se
+   ve uno. El hueco mide lo que el más largo, en cualquier pantalla e idioma:
+   al cambiar de respuesta no se mueve nada. */
+.guide__swap {
+  display: grid;
+}
+
+.guide__swap > * {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.guide__swap > .is-on {
+  visibility: visible;
+}
+
+/* El que aparece entra con un gesto corto (guide.ts pone is-new al primer clic). */
+.guide__answer.is-new .guide__swap > .is-on {
   animation: answer-in var(--site-reveal) var(--ease-out) both;
 }
 
@@ -1404,6 +1431,163 @@ ul {
 .guide__why {
   max-width: 46ch;
   color: var(--site-text-dim);
+}
+
+/* Las escenas (parts/scenes.html): las cinco en el mismo hueco, y se ve la
+   elegida. Se dibujan con el color del ruido, que cambia a la vez que ella. */
+.scenes {
+  grid-column: 2;
+  grid-row: 1 / 5;
+  place-self: center;
+  display: grid;
+  width: 100%;
+  max-width: var(--site-scene);
+}
+
+.scene {
+  grid-area: 1 / 1;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color);
+  stroke-width: var(--site-scene-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(var(--site-scene-small));
+  transition:
+    opacity var(--site-appear) var(--ease-out),
+    transform var(--site-reveal) var(--ease-out);
+}
+
+.scene.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.scene__dim {
+  stroke: var(--site-text-faint);
+}
+
+.scene__glow {
+  fill: var(--color);
+  stroke: none;
+  opacity: var(--site-scene-glow);
+}
+
+.scene__joint {
+  fill: var(--color);
+  stroke: none;
+}
+
+.scene__frame {
+  opacity: var(--site-scene-frame);
+}
+
+.scene__key {
+  stroke-width: var(--site-scene-stroke-thin);
+}
+
+.scene__bar {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.scene__steam {
+  stroke-dasharray: 26 60;
+}
+
+/* Solo se mueve la escena elegida, y solo mientras está en pantalla (guide.ts
+   pone is-live). El retraso negativo, según el turno de cada pieza (--i), hace
+   que cada una empiece en otro punto de su vuelta. */
+.is-live .scene.is-on .scene__glow {
+  animation: scene-breathe var(--site-scene-slow) ease-in-out infinite;
+}
+
+.is-live .scene.is-on .scene__star {
+  animation: scene-twinkle var(--site-scene-mid) ease-in-out calc(var(--i) * var(--site-scene-mid) / -3) infinite;
+}
+
+.is-live .scene.is-on .scene__bar {
+  animation: scene-beat var(--site-scene-fast) ease-in-out calc(var(--i) * var(--site-scene-fast) / -11) infinite;
+}
+
+.is-live .scene.is-on .scene__voice {
+  animation: scene-hush var(--site-scene-slow) ease-in-out calc(var(--i) * var(--site-scene-slow) / -2.5) infinite;
+}
+
+.is-live .scene.is-on .scene__steam {
+  animation: scene-steam var(--site-scene-mid) linear calc(var(--i) * var(--site-scene-mid) / -2) infinite;
+}
+
+.is-live .scene.is-on .scene__key {
+  animation: scene-press var(--site-scene-mid) steps(1) calc(var(--i) * var(--site-scene-mid) / -13) infinite;
+}
+
+.is-live .scene.is-on .scene__drop {
+  animation: scene-fall var(--site-scene-fast) linear calc(var(--i) * var(--site-scene-fast) / -16) infinite;
+}
+
+@keyframes scene-breathe {
+  50% {
+    opacity: calc(var(--site-scene-glow) * 1.7);
+  }
+}
+
+@keyframes scene-twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes scene-beat {
+  50% {
+    transform: scaleY(0.45);
+  }
+}
+
+@keyframes scene-hush {
+  0%,
+  15%,
+  100% {
+    opacity: 1;
+  }
+
+  60%,
+  85% {
+    opacity: 0.16;
+  }
+}
+
+@keyframes scene-steam {
+  from {
+    stroke-dashoffset: 26;
+  }
+
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+
+@keyframes scene-press {
+  0% {
+    fill: var(--color);
+  }
+
+  9% {
+    fill: transparent;
+  }
+}
+
+/* De encima de la ventana a debajo: el recorte del cristal esconde los extremos. */
+@keyframes scene-fall {
+  from {
+    transform: translateY(-85px);
+  }
+
+  to {
+    transform: translateY(85px);
+  }
 }
 
 /* Escuchar desde el texto (la historia, «¿Cuál elijo?», el contador): un
@@ -3054,6 +3238,14 @@ ul {
   }
 }
 
+/* «¿Cuál elijo?» en una columna antes que lo demás: con la escena al lado, la
+   respuesta necesita sitio. */
+@media (max-width: 1100px) {
+  .guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 860px) {
   .platforms {
     grid-template-columns: minmax(0, 1fr);
@@ -3063,7 +3255,6 @@ ul {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .guide,
   .faq,
   .steps,
   .step--row {
@@ -3262,6 +3453,17 @@ ul {
     padding: 0;
     border: 0;
     background: none;
+  }
+
+  /* Y la escena, encima del texto. */
+  .guide__answer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scenes {
+    grid-column: 1;
+    grid-row: auto;
+    margin-bottom: var(--space-3);
   }
 
   /* La historia en una columna. El dibujo se queda quieto bajo la barra, bajito
