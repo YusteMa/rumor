@@ -1,6 +1,6 @@
 // Textos de la web de Rumor en los dos idiomas. Cada clave corresponde a un
-// `data-i18n="clave"` del HTML. El español es también el texto que ya trae
-// index.html, así que la página se lee aunque falle el JavaScript.
+// `data-i18n="clave"` del HTML. Al compilar, web/site-pages.ts escribe con ellos
+// cada página en los dos idiomas, así que se leen aunque falle el JavaScript.
 //
 // `as const` le dice a TypeScript que estos textos no van a cambiar, y así
 // puede comprobar que el inglés tiene exactamente las mismas claves.
@@ -12,7 +12,7 @@ export const es = {
   navColors: "Los colores",
   navHow: "Cómo funciona",
   navDownload: "Descargar",
-  langToggle: "Read in English",
+  langToggle: "EN, read in English",
   themeToLight: "Cambiar al tema claro",
   themeToDark: "Cambiar al tema oscuro",
   heroTitle: "Ruido que nunca se repite.",
@@ -92,7 +92,7 @@ export const es = {
   ssRun: "Ejecutar de todas formas",
   ssDont: "No ejecutar",
   win3: "Búscalo en la bandeja, junto al reloj",
-  win3Text: "Un clic en el icono abre el panel. O pulsa Ctrl+Alt+P desde cualquier sitio.",
+  win3Text: "Un clic lo enciende y otro lo apaga. Con el botón derecho se abre el panel.",
   ios1: "Abre esta web en Safari",
   ios1Text: "La app vivirá en rumor.marioyuste.com/app.",
   ios2: "Pulsa Compartir y «Añadir a pantalla de inicio»",
@@ -105,6 +105,7 @@ export const es = {
   desk3Text: "El panel de arriba funciona en tu navegador, con el mismo motor de sonido.",
   yours: "Tu dispositivo",
   windowsMeta: "Windows 10 y 11, versión {version}",
+  windowsMetaPlain: "Windows 10 y 11",
   downloadWindows: "Descargar",
   ios: "iPhone y iPad",
   iosMeta: "Una app web que se instala desde Safari, sin App Store.",
@@ -222,7 +223,40 @@ export const es = {
   footerReleases: "Novedades",
   footerBug: "Informar de un fallo",
   footerPrivacy: "Privacidad",
+  footerVersionPlain: "Para Windows",
   footerTop: "Volver arriba",
+  // Lo que leen los buscadores y las redes (web/site-pages.ts).
+  pageDescription:
+    "Ruido rosa, marrón y blanco que nunca se repite, para estudiar, trabajar o dormir. Escúchalo aquí o descárgalo para Windows: gratis, sin anuncios y de código abierto.",
+  ogAlt: "Rumor: ruido que nunca se repite. Tres columnas de luz, rosa, naranja y azul.",
+  // La página de descarga (/descargar/).
+  dlPageTitle: "Descargar Rumor para Windows",
+  dlPageDescription:
+    "Descarga Rumor para Windows 10 y 11: ruido rosa, marrón y blanco en la bandeja. Gratis, sin cuenta y de código abierto. Con los pasos para instalarlo.",
+  dlTitle: "Rumor para Windows.",
+  dlLead: "Un instalador de 4 MB. Gratis, sin cuenta y sin permisos de administrador.",
+  dlButton: "Descargar el instalador",
+  dlStepsTitle: "Tres pasos y listo.",
+  dlStepsLead: "Windows avisa porque la beta aún no está firmada. Esto es lo que vas a ver.",
+  dl1Title: "Abre el archivo descargado",
+  dl1: "Está en tu carpeta de descargas, y en la barra del navegador.",
+  dl1Done: "Descargado",
+  dl2Title: "Si Windows avisa, dile que sí dos veces",
+  dl2: "Primero, «Más información». Después, «Ejecutar de todas formas».",
+  dl2Lines: "SmartScreen evitó que se iniciara una aplicación desconocida.",
+  dl2More: "Más información",
+  dl3Title: "Búscalo junto al reloj",
+  dl3: "Un clic lo enciende y otro lo apaga; con el botón derecho se abre el panel. Si no lo ves, está bajo la flecha: arrástralo a la barra para tenerlo siempre a mano.",
+  dlTrustTitle: "¿No te fías? Bien hecho.",
+  dlTrust: "El instalador se compila en GitHub a partir del código público, a la vista de todos. También puedes compilarlo tú.",
+  dlTrustCode: "Ver el código",
+  dlOther: "¿No usas Windows?",
+  dlOtherLink: "Mira dónde más puedes escucharlo",
+  // La página que no existe.
+  lostPageTitle: "Aquí no hay nada · Rumor",
+  lostTitle: "Aquí solo hay ruido.",
+  lostText: "Esta página no existe, o ha cambiado de sitio.",
+  lostHome: "Ir a la portada",
 } as const;
 
 // `Record<keyof typeof es, string>`: un objeto con las mismas claves que `es`
@@ -234,7 +268,7 @@ export const en: Record<keyof typeof es, string> = {
   navColors: "The colours",
   navHow: "How it works",
   navDownload: "Download",
-  langToggle: "Leer en español",
+  langToggle: "ES, leer en español",
   themeToLight: "Switch to light theme",
   themeToDark: "Switch to dark theme",
   heroTitle: "Noise that never repeats.",
@@ -314,7 +348,7 @@ export const en: Record<keyof typeof es, string> = {
   ssRun: "Run anyway",
   ssDont: "Don't run",
   win3: "Find it in the tray, next to the clock",
-  win3Text: "One click on the icon opens the panel. Or press Ctrl+Alt+P from anywhere.",
+  win3Text: "One click turns it on, another turns it off. Right-click opens the panel.",
   ios1: "Open this site in Safari",
   ios1Text: "The app will live at rumor.marioyuste.com/app.",
   ios2: "Tap Share, then “Add to Home Screen”",
@@ -327,6 +361,7 @@ export const en: Record<keyof typeof es, string> = {
   desk3Text: "The panel above works in your browser, with the same sound engine.",
   yours: "Your device",
   windowsMeta: "Windows 10 and 11, version {version}",
+  windowsMetaPlain: "Windows 10 and 11",
   downloadWindows: "Download",
   ios: "iPhone and iPad",
   iosMeta: "A web app you install from Safari, no App Store.",
@@ -437,7 +472,37 @@ export const en: Record<keyof typeof es, string> = {
   footerReleases: "Release notes",
   footerBug: "Report a bug",
   footerPrivacy: "Privacy",
+  footerVersionPlain: "For Windows",
   footerTop: "Back to top",
+  pageDescription:
+    "Pink, brown and white noise that never repeats, to study, work or sleep. Listen here or get it for Windows: free, no ads and open source.",
+  ogAlt: "Rumor: noise that never repeats. Three columns of light, pink, orange and blue.",
+  dlPageTitle: "Download Rumor for Windows",
+  dlPageDescription:
+    "Download Rumor for Windows 10 and 11: pink, brown and white noise in your tray. Free, no account and open source. With the steps to install it.",
+  dlTitle: "Rumor for Windows.",
+  dlLead: "A 4 MB installer. Free, no account and no admin rights.",
+  dlButton: "Download the installer",
+  dlStepsTitle: "Three steps and you're set.",
+  dlStepsLead: "Windows warns you because the beta isn't signed yet. This is what you'll see.",
+  dl1Title: "Open the file you downloaded",
+  dl1: "It's in your Downloads folder, and in your browser's toolbar.",
+  dl1Done: "Downloaded",
+  dl2Title: "If Windows warns you, say yes twice",
+  dl2: "First, “More info”. Then, “Run anyway”.",
+  dl2Lines: "SmartScreen prevented an unrecognised app from starting.",
+  dl2More: "More info",
+  dl3Title: "Find it next to the clock",
+  dl3: "One click turns it on, another turns it off; right-click opens the panel. If you don't see it, it's under the arrow: drag it onto the taskbar to keep it at hand.",
+  dlTrustTitle: "Not so sure? Good instinct.",
+  dlTrust: "The installer is built on GitHub from the public code, in plain sight. You can build it yourself too.",
+  dlTrustCode: "See the code",
+  dlOther: "Not on Windows?",
+  dlOtherLink: "See where else you can listen",
+  lostPageTitle: "Nothing here · Rumor",
+  lostTitle: "Just noise here.",
+  lostText: "This page doesn't exist, or it has moved.",
+  lostHome: "Go to the homepage",
 };
 
 export type Lang = "es" | "en";

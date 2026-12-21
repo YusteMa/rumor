@@ -427,6 +427,11 @@
   --site-step: 28px;
   --site-smartscreen: 340px;
   --site-smartscreen-bg: #1f3d6b;
+  /* La página de descarga: lo que ocupa su portada, el dibujo de cada paso y
+     el ancho de la esquina de la barra de tareas. */
+  --site-page-hero: 76svh;
+  --site-step-visual: 212px;
+  --site-corner: 340px;
   /* Cuánto se ve el fondo de pantalla del escritorio (0 a 1). */
   --site-wallpaper: 0.8;
   /* Letra de la web (Mario, 2026-12-15; sustituye a Bricolage): Instrument

@@ -1,0 +1,24 @@
+# Cabeceras de la web (las lee Cloudflare Pages; SPEC §10.2).
+#
+# Content-Security-Policy: qué puede cargar la página. Todo sale de la propia
+# web y de ningún otro sitio, que es lo que Rumor promete. Las excepciones:
+#   'wasm-unsafe-eval'  el motor de sonido es WebAssembly
+#   'unsafe-inline'     solo en estilos: el panel escribe una hoja de estilos suya
+#   data:               el icono de la pestaña, que se dibuja mientras suena
+#   blob: mediastream:  el audio que mantiene vivo el sonido en el móvil
+/*
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; media-src 'self' blob: mediastream:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; frame-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'none'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Los archivos con una huella en el nombre no cambian nunca: si cambia el
+# contenido, cambia el nombre.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/panel/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# El panel es una pieza de la portada, no una página que buscar.
+/panel/*
+  X-Robots-Tag: noindex

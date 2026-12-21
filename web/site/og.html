@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- La imagen que sale al compartir el enlace de Rumor: 1200 × 630 px, la
+     medida que piden las redes. Esta página no se publica: la abre
+     scripts/gen-og-image.mjs para hacerle la foto (public/og-es.jpg y og-en.jpg). -->
+<html lang="es" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <title>og</title>
+    <style>
+      /* «body» delante: así ganan a las de site.css, que llega después. */
+      body {
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+      }
+      body .hero {
+        height: 630px;
+        min-height: 0;
+        padding-top: 64px;
+      }
+      body .hero__light {
+        height: 100%;
+        mask-image: linear-gradient(transparent, black 30%);
+      }
+      body .hero__text {
+        gap: 28px;
+        max-width: none;
+      }
+      body .hero h1 {
+        font-size: 92px;
+      }
+      body .hero .lead {
+        max-width: none;
+        color: var(--site-text);
+        font-size: 28px;
+        text-shadow: var(--site-shadow-text);
+      }
+      body .brand {
+        --site-icon: 52px;
+        gap: 16px;
+        font-size: 36px;
+      }
+      *,
+      *::before {
+        animation: none !important;
+      }
+    </style>
+    <script type="module" src="/og.ts"></script>
+  </head>
+  <body>
+    <section class="hero">
+      <canvas class="hero__light" data-light></canvas>
+      <div class="hero__text">
+        <span class="brand">
+          <span class="logo"><i></i><i></i><i></i></span>
+          <span>Rumor</span>
+        </span>
+        <h1 data-title></h1>
+        <p class="lead" data-lead></p>
+      </div>
+    </section>
+  </body>
+</html>

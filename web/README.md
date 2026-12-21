@@ -42,6 +42,27 @@ own file, `src/rumor-worklet.js`) and tells the page what it plays with
 button links to the installer of the version in the `updater` branch's
 `latest.json`. `npm run dev:site` serves it live on port 5177.
 
+Each page is written once, in Spanish, and built in both languages by
+`web/site-pages.ts` from the texts in `web/site/i18n.ts`:
+
+| Source | Spanish | English |
+|---|---|---|
+| `index.html` | `/` | `/en/` |
+| `descargar/index.html` | `/descargar/` | `/en/download/` |
+| `404.html` | `/404.html` | `/en/404.html` |
+
+It also writes what search engines and social networks read, and `sitemap.xml`.
+Pieces shared by several pages are in `web/site/parts/`. The share image is a
+screenshot of the real light: `node scripts/gen-og-image.mjs` regenerates it.
+
+`web/site/public/_headers` holds the security headers. To try the built site
+with them, as Cloudflare serves it:
+
+```sh
+npm run build:site
+npx vite preview --config vite.site.config.ts --port 5176
+```
+
 ### Publishing
 
 It publishes itself: `.github/workflows/deploy-site.yml` builds `main` and

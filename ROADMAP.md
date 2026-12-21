@@ -144,9 +144,10 @@ Va en paralelo a las versiones de Windows, una fase cada vez y con los mismos cr
 - **Tanda 1, para publicar:**
   - A. Portada y base: haces de luz, el panel de verdad en el escritorio dibujado, los tres colores.
   - B. Letra en el móvil (decide Mario).
-  - E. «¿Dónde lo quieres?», `/descargar/` y pie.
-  - F. `/en/` estática, `og:image`, SEO y JSON-LD.
-  - G. `_headers` (CSP), imágenes, Lighthouse y la lista de pruebas del iPhone.
+  - E. «¿Dónde lo quieres?», `/descargar/` y pie (hecha el 2026-12-21).
+  - F. `/en/` estática, `og:image`, SEO, JSON-LD y la página 404 (hecha el 2026-12-21).
+  - G. `_headers` (CSP) y Lighthouse, hechos el 2026-12-21: buenas prácticas y SEO, 100; accesibilidad, 97 en la portada (los pasos apagados de «Cómo nace el ruido», a propósito) y 100 en la descarga; rendimiento en móvil, 81–87 en la portada (antes, 75). Lo que falta hasta 95 es sobre todo abrir WebGL en un navegador recién arrancado, como hace el medidor (130 ms; con el navegador en marcha, 6 ms).
+  - **Falta:** la lista de pruebas del iPhone (con Mario).
 - **Tanda 1b, el móvil y el tema claro (2026-12-08, hecha):** el panel solo, sin monitor, en el móvil; «Escúchalo ya» y «Envíalo a tu PC»; el reproductor de abajo; las tarjetas de colores que suenan; filas que se deslizan; la descarga pensada para el móvil; el logo con la tesela oscura; el tema claro con su botón; y más movimiento (luz al bajar en el móvil, rayas vivas, aparecer al bajar).
 - **Tanda 2:**
   - C. La historia del sonido con animaciones de scroll (hecha el 2026-12-08: «Cómo nace el ruido», con su contador en directo).

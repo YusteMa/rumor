@@ -79,7 +79,7 @@ rumor/
 │  └─ tauri.conf.json
 ├─ web/                      # src/lib.rs: el motor en WebAssembly (demo); site/: la web de Rumor (SPEC §10, `npm run build:site`)
 ├─ docs/  (prototype.html, QA.md, web-spike.md, SURFACES.md: qué copia cada superficie, IDEAS.md: ideas sin decidir)
-├─ scripts/                  # generadores (icono de la app)
+├─ scripts/                  # generadores (icono de la app, imagen al compartir la web)
 ├─ .github/  (workflows/ci.yml, workflows/release.yml, ISSUE_TEMPLATE/)
 ├─ SPEC.md  ROADMAP.md  README.md  CONTRIBUTING.md  LICENSE  CLAUDE.md
 ```
