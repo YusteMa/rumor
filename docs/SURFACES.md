@@ -26,7 +26,7 @@ Ningún build las actualiza. Cuando cambie su fuente, se revisan una por una.
 
 | Copia | Sale de | Cuándo revisarla |
 |---|---|---|
-| `web/site/public/favicon.svg` | dibujo del icono de `gen-app-icon.mjs` | al cambiar el icono |
+| `web/site/public/favicon.svg` (y su `?v=` en `index.html`, `descargar/index.html` y `404.html`, para saltarse la caché) | dibujo del icono de `gen-app-icon.mjs` | al cambiar el icono |
 | Logo de la web (`.logo` en `site.css`: tesela y alturas de las barras; colores `--logo-*` en `tokens.css`) | el icono de `gen-app-icon.mjs` | al cambiar el icono |
 | Textos de producto: lema, descripción, lista de funciones | `src/i18n/*.json` (app) y `web/site/i18n.ts` (web), por separado | al cambiar qué hace Rumor o cómo se describe |
 | Imagen al compartir (`web/site/public/og-es.jpg` y `og-en.jpg`) | la portada, con `node scripts/gen-og-image.mjs` | al cambiar el logo, el titular, la letra o la luz de la portada |
