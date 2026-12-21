@@ -87,7 +87,8 @@ interface View {
   pushed: Float32Array;
 }
 
-export function initHero(player: Player): void {
+/** Sin reproductor (la descarga, la página que no existe), la luz se queda en reposo. */
+export function initHero(player?: Player): void {
   const canvas = document.querySelector<HTMLCanvasElement>("[data-light]");
   const wallpaper = document.querySelector<HTMLCanvasElement>("[data-wallpaper]");
   // La misma luz en tres sitios: la portada, el fondo de pantalla del monitor
@@ -95,8 +96,27 @@ export function initHero(player: Player): void {
   // tareas) y el pie, casi apagada (site.css). Se mueven a la vez.
   const views: View[] = [];
   const light = addView(canvas, {});
-  addView(wallpaper, { channel: WALL_CHANNEL, axis: WALL_AXIS, span: besidePanel });
-  addView(document.querySelector<HTMLCanvasElement>("[data-footer-light]"), { axis: FOOTER_AXIS });
+  addLater(wallpaper, { channel: WALL_CHANNEL, axis: WALL_AXIS, span: besidePanel });
+  addLater(document.querySelector<HTMLCanvasElement>("[data-footer-light]"), { axis: FOOTER_AXIS });
+
+  /**
+   * Las que no se ven al llegar se preparan cuando se acercan a la pantalla:
+   * cada una pide su contexto a la tarjeta gráfica, y eso para la página un momento.
+   */
+  function addLater(el: HTMLCanvasElement | null, place: Place) {
+    if (!el) return;
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        near.disconnect();
+        addView(el, place);
+        const view = views.find((v) => v.canvas === el);
+        if (view) watch(view);
+      },
+      { rootMargin: "60% 0px" },
+    );
+    near.observe(el);
+  }
 
   /** Qué parte del monitor deja libre el panel: si no, taparía el lado del blanco. */
   function besidePanel(): number {
@@ -167,7 +187,7 @@ export function initHero(player: Player): void {
   });
   const pulse: Record<Color, number> = { brown: 1, pink: 1, white: 1 };
 
-  player.onState((s) => {
+  player?.onState((s) => {
     // Al arrancar o cambiar de color, el pulso vuelve a empezar.
     if (s.playing !== playing || s.color !== color) {
       logoPulse.reset(performance.now());
@@ -179,7 +199,7 @@ export function initHero(player: Player): void {
     start();
   });
 
-  player.onBands((bands) => {
+  player?.onBands((bands) => {
     if (bands.length !== BANDS) return;
     COLORS.forEach((c, i) => (tramos[i] = mean(bands, RANGES[c])));
     lastBands = performance.now();
@@ -330,13 +350,14 @@ export function initHero(player: Player): void {
     }
   }
 
-  // Fuera de la pantalla no se dibuja.
-  for (const view of views) {
+  /** Fuera de la pantalla no se dibuja. */
+  function watch(view: View) {
     new IntersectionObserver(([entry]) => {
       view.visible = entry.isIntersecting;
       if (view.visible) start();
     }).observe(view.canvas);
   }
+  views.forEach(watch);
   // Al cambiar de tema, la luz coge los colores nuevos.
   new MutationObserver(() => views.forEach((v) => v.light.recolor())).observe(root, {
     attributeFilter: ["data-theme"],

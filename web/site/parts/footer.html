@@ -1,0 +1,32 @@
+<!-- El pie: qué es Rumor y cuatro enlaces; debajo, quién lo hace, la
+     licencia y la versión. Lo llevan todas las páginas. -->
+<footer class="footer">
+  <!-- Las barras de la portada, muy apagadas, para cerrar (hero.ts). -->
+  <canvas class="footer__light" aria-hidden="true" data-footer-light></canvas>
+  <div class="footer__main">
+    <div class="footer__about">
+      <span class="brand">
+        <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>Rumor</span>
+      </span>
+      <p data-i18n="footerTagline">Ruido para concentrarte, desconectar o dormir.</p>
+    </div>
+    <nav aria-label="Más enlaces" data-i18n-aria="footerNav">
+      <ul class="footer__links">
+        <li><a href="https://github.com/YusteMa/rumor" data-i18n="footerCode">Código en GitHub</a></li>
+        <li><a href="https://github.com/YusteMa/rumor/releases" data-i18n="footerReleases">Novedades</a></li>
+        <li><a href="https://github.com/YusteMa/rumor/issues/new/choose" data-i18n="footerBug">Informar de un fallo</a></li>
+        <li><a href="{{home}}#faq-privacidad" data-i18n="footerPrivacy">Privacidad</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="footer__base">
+    <a href="https://marioyuste.com" data-i18n="footerBy">Hecho por Mario Yuste</a>
+    <a href="https://github.com/YusteMa/rumor/blob/main/LICENSE" data-i18n="footerLicense">Licencia MIT</a>
+    <span data-i18n="footerVersion">Versión {version} para Windows</span>
+    <a class="footer__top" href="#top">
+      <span data-i18n="footerTop">Volver arriba</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M3.5 7.5 8 3l4.5 4.5" /></svg>
+    </a>
+  </div>
+</footer>

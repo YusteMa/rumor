@@ -98,6 +98,13 @@ pub fn study_set_linked(app: AppHandle, linked: bool) {
     state::study_set_linked(&app, linked);
 }
 
+/// El botón de la campana: estudiar en papel, sin el aviso de inactividad, solo
+/// en esta sesión.
+#[tauri::command]
+pub fn study_set_paper(app: AppHandle, paper: bool) {
+    state::study_set_paper(&app, paper);
+}
+
 /// Session, today and this week; `None` with "Modo estudio" off.
 #[tauri::command]
 pub fn study_totals(app: AppHandle) -> Option<StudyView> {

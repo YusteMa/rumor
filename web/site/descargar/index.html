@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- La página de descarga (SPEC §10.2). Como la portada, sale en los dos
+     idiomas: aquí en /descargar/ y en inglés en /en/download/ (web/site-pages.ts). -->
+<html lang="es" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {{head}}
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#131315" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="apple-touch-icon" href="/icon.png" />
+    <script src="/lang.js"></script>
+    <script src="/theme.js"></script>
+    <script type="module" src="/download.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="skip">Saltar al contenido</a>
+
+    <header class="nav nav--bare">
+      <div class="nav__inner">
+        <a class="brand" href="{{home}}">
+          <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Rumor</span>
+        </a>
+        <div class="nav__tools">
+          <!-- include: nav-tools -->
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- La misma luz de la portada, en reposo (hero.ts). -->
+      <section class="hero hero--page" id="top">
+        <canvas class="hero__light" aria-hidden="true" data-light></canvas>
+        <div class="hero__text">
+          <h1 data-i18n="dlTitle">Rumor para Windows.</h1>
+          <p class="lead" data-i18n="dlLead">Un instalador de 4 MB. Gratis, sin cuenta y sin permisos de administrador.</p>
+          <div class="actions">
+            <a class="button button--light" href="{{installer}}" data-windows-download>
+              <svg class="button__icon button__icon--line" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M8 2v8.2M4.4 6.9 8 10.4l3.6-3.5M2.8 13.6h10.4" />
+              </svg>
+              <span data-i18n="dlButton">Descargar el instalador</span>
+            </a>
+            <button class="button button--light" type="button" data-share hidden>
+              <svg class="button__icon button__icon--line" viewBox="0 0 16 16" aria-hidden="true">
+                <rect x="1.5" y="2.5" width="13" height="8.5" rx="1.5" />
+                <path d="M5.5 14h5M8 11v3" />
+              </svg>
+              <span data-i18n="shareSelf">Envíatelo a tu PC</span>
+            </button>
+          </div>
+          <p class="hero__meta">
+            <span data-i18n="windowsMeta">Windows 10 y 11, versión {version}</span>
+            <a href="https://github.com/YusteMa/rumor/releases" data-i18n="allVersions">Todas las versiones</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- Los pasos, con lo que se ve en la pantalla en cada uno. -->
+      <section class="section section--steps" id="pasos" aria-labelledby="steps-title">
+        <div class="heading">
+          <h2 id="steps-title" data-i18n="dlStepsTitle">Tres pasos y listo.</h2>
+          <p data-i18n="dlStepsLead">Windows avisa porque la beta aún no está firmada. Esto es lo que vas a ver.</p>
+        </div>
+
+        <ol class="steps">
+          <li class="step">
+            <div class="step__visual" aria-hidden="true">
+              <!-- La descarga, como la enseña el navegador. -->
+              <span class="download-chip">
+                <span class="logo"><i></i><i></i><i></i></span>
+                <span class="download-chip__text">
+                  <b>{{installerName}}</b>
+                  <span data-i18n="dl1Done">Descargado</span>
+                </span>
+              </span>
+            </div>
+            <h3 data-i18n="dl1Title">Abre el archivo descargado</h3>
+            <p data-i18n="dl1">Está en tu carpeta de descargas, y en la barra del navegador.</p>
+          </li>
+
+          <li class="step step--wide">
+            <div class="step__visual" aria-hidden="true">
+              <!-- El aviso de SmartScreen antes y después de «Más información». -->
+              <span class="smartscreen">
+                <span class="smartscreen__title" data-i18n="ssTitle">Windows protegió su PC</span>
+                <span class="smartscreen__body" data-i18n="dl2Lines">SmartScreen evitó que se iniciara una aplicación desconocida.</span>
+                <span class="smartscreen__more" data-i18n="dl2More">Más información</span>
+                <span class="smartscreen__buttons">
+                  <span data-i18n="ssDont">No ejecutar</span>
+                </span>
+              </span>
+              <svg class="step__arrow" viewBox="0 0 16 16"><path d="m6 3.5 4.5 4.5L6 12.5" /></svg>
+              <span class="smartscreen">
+                <span class="smartscreen__title" data-i18n="ssTitle">Windows protegió su PC</span>
+                <span class="smartscreen__body" data-i18n="dl2Lines">SmartScreen evitó que se iniciara una aplicación desconocida.</span>
+                <span class="smartscreen__buttons">
+                  <span class="smartscreen__run" data-i18n="ssRun">Ejecutar de todas formas</span>
+                  <span data-i18n="ssDont">No ejecutar</span>
+                </span>
+              </span>
+            </div>
+            <h3 data-i18n="dl2Title">Si Windows avisa, dile que sí dos veces</h3>
+            <p data-i18n="dl2">Primero, «Más información». Después, «Ejecutar de todas formas».</p>
+          </li>
+
+          <li class="step step--row">
+            <div class="step__visual" aria-hidden="true">
+              <!-- La esquina de la barra de tareas, la misma de la portada. -->
+              <span class="taskbar taskbar--corner">
+                <!-- include: tray -->
+              </span>
+            </div>
+            <div>
+              <h3 data-i18n="dl3Title">Búscalo junto al reloj</h3>
+              <p data-i18n="dl3">Un clic lo enciende y otro lo apaga; con el botón derecho se abre el panel. Si no lo ves, está bajo la flecha: arrástralo a la barra para tenerlo siempre a mano.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="trust">
+          <h2 data-i18n="dlTrustTitle">¿No te fías? Bien hecho.</h2>
+          <p data-i18n="dlTrust">El instalador se compila en GitHub a partir del código público, a la vista de todos. También puedes compilarlo tú.</p>
+          <p class="trust__links">
+            <a href="https://github.com/YusteMa/rumor" data-i18n="dlTrustCode">Ver el código</a>
+            <span>
+              <span data-i18n="dlOther">¿No usas Windows?</span>
+              <a href="{{home}}#descargar" data-i18n="dlOtherLink">Mira dónde más puedes escucharlo</a>
+            </span>
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- include: footer -->
+  </body>
+</html>

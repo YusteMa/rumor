@@ -20,11 +20,13 @@ on:
     branches: [main]
     # Only what the site is built from: its code, the panel it embeds
     # (src/), the engine that the panel plays through (web/ and the DSP files
-    # it includes) and the build setup.
+    # it includes), the ambient catalogue, the app icon and the build setup.
     paths:
       - "web/**"
       - "src/**"
       - "src-tauri/src/audio/**"
+      - "src-tauri/src/ambients.rs"
+      - "src-tauri/icons/icon.png"
       - "package.json"
       - "package-lock.json"
       - "tsconfig.json"

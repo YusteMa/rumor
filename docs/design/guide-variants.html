@@ -1,0 +1,120 @@
+<!doctype html>
+<!-- Maqueta: qué poner en el hueco de «¿Cuál elijo?» de la web. Usa los estilos
+     de verdad (tokens.css y site.css). Se abre con el servidor «design». -->
+<html lang="es" data-theme="dark" data-loaded>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>¿Cuál elijo? · ideas</title>
+    <link rel="stylesheet" href="/src/styles/tokens.css" />
+    <link rel="stylesheet" href="/web/site/site.css" />
+    <style>
+      body { margin: 0; background: #131315; }
+      main { max-width: 760px; margin: 0 auto; padding: 24px; display: grid; gap: 20px; }
+      .top { position: sticky; top: 0; z-index: 5; background: #131315; padding: 12px 0; }
+      .top .guide__chips { margin: 0; }
+      h2 { font-size: 18px; margin: 12px 0 0; }
+      .v .guide__answer { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; }
+      .v .text { display: grid; gap: 8px; justify-items: start; }
+      .side { width: 100%; display: grid; }
+      .side > * { grid-area: 1 / 1; }
+
+      /* ---- La escena ---- */
+      .scene { width: 100%; fill: none; stroke: var(--color); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round;
+        opacity: 0; transform: scale(.97); transition: opacity 500ms ease, transform 700ms cubic-bezier(.2,.8,.2,1); }
+      .scene.is-on { opacity: 1; transform: none; }
+      .scene .dim { stroke: var(--site-text-faint); }
+      .scene .fill { fill: var(--color); stroke: none; }
+      .glow { fill: var(--color); stroke: none; opacity: .13; animation: breathe 5s ease-in-out infinite; }
+      @keyframes breathe { 50% { opacity: .22; } }
+      .star { animation: twinkle 3.2s ease-in-out infinite; }
+      .star:nth-of-type(2n) { animation-delay: -1.3s; } .star:nth-of-type(3n) { animation-delay: -2.2s; }
+      @keyframes twinkle { 50% { opacity: .2; } }
+      .bar { transform-box: fill-box; transform-origin: center; animation: beat 1.5s ease-in-out infinite; animation-delay: calc(var(--i) * -.23s); }
+      @keyframes beat { 50% { transform: scaleY(.45); } }
+      .bubble { animation: hush 5s ease-in-out infinite; } .bubble + .bubble { animation-delay: -2s; }
+      @keyframes hush { 0%, 15% { opacity: .95; } 60%, 85% { opacity: .16; } 100% { opacity: .95; } }
+      .steam { stroke-dasharray: 26 60; animation: steam 3.4s linear infinite; } .steam + .steam { animation-delay: -1.6s; }
+      @keyframes steam { from { stroke-dashoffset: 26; } to { stroke-dashoffset: -60; } }
+      .key { animation: press 2.4s steps(1) infinite; animation-delay: calc(var(--i) * -.37s); }
+      @keyframes press { 0% { fill: var(--color); } 9% { fill: transparent; } }
+      .drop { animation: fall 1.3s linear infinite; animation-delay: calc(var(--i) * -.29s); }
+      @keyframes fall { from { transform: translateY(-30px); } to { transform: translateY(100px); } }
+
+      /* ---- La receta ---- */
+      .recipe { display: grid; gap: 14px; font-size: 14px; color: var(--site-text-dim); }
+      .recipe .row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+      .recipe b { color: var(--site-text); font-weight: 600; font-variant-numeric: tabular-nums; }
+      .track { height: 4px; border-radius: 4px; background: var(--site-line-strong); position: relative; }
+      .track i { position: absolute; inset: 0 auto 0 0; width: var(--vol); border-radius: 4px; background: var(--color); transition: width 700ms cubic-bezier(.2,.8,.2,1); }
+      .track i::after { content: ""; position: absolute; right: -7px; top: -5px; width: 14px; height: 14px; border-radius: 50%; background: var(--color); }
+      .seg { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--site-line); border-radius: 10px; padding: 3px; text-align: center; position: relative; }
+      .seg span { padding: 5px 0; z-index: 1; } .seg span.is-on { color: var(--site-text); }
+      .seg i { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / 4); border-radius: 7px; background: color-mix(in srgb, var(--color) 26%, transparent); transform: translateX(calc(var(--slot) * 100%)); transition: transform 500ms cubic-bezier(.2,.8,.2,1); }
+      @media (max-width: 560px) { .v .guide__answer { grid-template-columns: 1fr; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="top"><div class="guide__chips" id="chips"></div></div>
+      <div id="out" style="display: grid; gap: 14px"></div>
+    </main>
+    <script>
+      const bars = (n, x0, dx, y, h) => Array.from({ length: n }, (_, i) => {
+        const k = h(i); return `<path class="bar" style="--i:${(i * 7) % 11}" d="M${x0 + i * dx} ${y - k / 2}v${k}"/>`;
+      }).join("");
+      const SCENES = {
+        study: `<path class="glow" d="M103 47 86 106h96L117 38Z"/><path class="dim" d="M22 106h196"/>
+          <path d="M44 106h28M58 106 48 66l36-30"/><path d="M80 28 108 52l12-14a19 19 0 0 0-28-24Z"/>
+          <path d="M136 101c-8-6-19-7-29-5V82c10-2 21-1 29 5 8-6 19-7 29-5v14c-10-2-21-1-29 5ZM136 87v14"/>`,
+        sleep: `<circle class="glow" cx="118" cy="50" r="44"/><path d="M122 18a33 33 0 1 0 29 46 27 27 0 0 1-29-46Z"/>
+          <path class="star" d="M176 22v8M172 26h8"/><path class="star" d="M196 52v6M193 55h6"/><path class="star" d="M56 34v6M53 37h6"/><path class="star" d="M164 66v4M162 68h4"/>
+          ${bars(19, 30, 10, 108, (i) => Math.max(0.5, 20 * Math.pow(1 - i / 18, 1.3)))}`,
+        voices: `<g class="bubble dim"><path class="dim" d="M40 12h66a9 9 0 0 1 9 9v22a9 9 0 0 1-9 9H62l-12 11V52H40a9 9 0 0 1-9-9V21a9 9 0 0 1 9-9Z"/><path class="dim" d="M46 27h52M46 38h32"/></g>
+          <g class="bubble dim"><path class="dim" d="M140 24h58a9 9 0 0 1 9 9v18a9 9 0 0 1-9 9h-8v11l-12-11h-38a9 9 0 0 1-9-9V33a9 9 0 0 1 9-9Z"/><path class="dim" d="M145 37h46M145 47h26"/></g>
+          ${bars(19, 30, 10, 98, (i) => 14 + 13 * Math.abs(Math.sin(i * 1.7)))}`,
+        loud: `<path class="dim" d="M22 106h196"/><path class="steam" d="M58 50c-6-8 6-12 0-20s6-12 0-20"/><path class="steam" d="M74 50c-6-8 6-12 0-20s6-12 0-20"/>
+          <path d="M42 60h48v24a18 18 0 0 1-18 18H60a18 18 0 0 1-18-18ZM90 66h5a9 9 0 0 1 0 18h-5"/>
+          <path d="M126 62h80a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6h-80a6 6 0 0 1-6-6V68a6 6 0 0 1 6-6Z"/>
+          ${[0, 1].map((r) => Array.from({ length: 7 }, (_, i) => `<rect class="key" style="--i:${(i * 5 + r * 3) % 13}" x="${127 + i * 11.6}" y="${69 + r * 10}" width="8" height="6" rx="1.6" stroke-width="1.3"/>`).join("")).join("")}<path d="M144 93h44"/>`,
+        relax: `<clipPath id="pane"><rect x="72" y="14" width="96" height="80" rx="5"/></clipPath><rect class="glow" x="72" y="14" width="96" height="80" rx="5"/>
+          <g clip-path="url(#pane)">${Array.from({ length: 16 }, (_, i) => `<path class="drop" style="--i:${(i * 7) % 16}" d="M${76 + i * 6} ${8 + ((i * 13) % 22)}v9"/>`).join("")}</g>
+          <rect x="72" y="14" width="96" height="80" rx="5"/><path d="M120 14v80M72 54h96" opacity=".55"/><path class="dim" d="M60 104h120"/>`,
+      };
+      const USES = {
+        study: ["Estudiar", "pink", "Ruido rosa", "Equilibrado y sin agudos que cansen. A los pocos minutos dejas de notarlo, pero sigue tapando lo de alrededor.", 35, 2],
+        sleep: ["Dormir", "brown", "Ruido marrón", "Grave y sin siseo. Ponlo bajito y con el temporizador, que lo va apagando poco a poco.", 20, 2],
+        voices: ["Tapar conversaciones", "brown", "Ruido marrón", "Tapa las voces de fondo sin sonar estridente. Si aún entiendes palabras, prueba el blanco.", 45, 0],
+        loud: ["Oficina o cafetería", "white", "Ruido blanco", "Es el que más tapa: teclados, tazas y conversaciones. Si al rato te cansa, pasa al rosa.", 40, 0],
+        relax: ["Desconectar", "pink", "Ruido rosa", "Suave y constante, como la lluvia en la ventana. En la app de Windows también hay lluvia de verdad.", 30, 1],
+      };
+      const TIMES = ["∞", "25", "50", "90"];
+      const scene = () => Object.entries(SCENES).map(([k, s]) => `<svg class="scene" data-k="${k}" viewBox="0 0 240 122" aria-hidden="true">${s}</svg>`).join("");
+      const recipe = () => `<div class="recipe"><div><div class="row"><span>Volumen</span><b data-vol></b></div><div class="track"><i></i></div></div>
+        <div><div class="row"><span>Apagar en</span><b data-time></b></div><div class="seg"><i></i>${TIMES.map((n) => `<span>${n}</span>`).join("")}</div></div></div>`;
+      const line = () => `<svg class="guide__curve" style="grid-row:auto;grid-column:auto" viewBox="0 0 200 80" preserveAspectRatio="none"><path style="transition:d 600ms cubic-bezier(.2,.8,.2,1)"/></svg>`;
+      const VARIANTS = [["1. La escena", scene, "Escúchalo"], ["2. La receta", recipe, "Escúchalo así"], ["3. La raya", line, "Escúchalo"]];
+      const swap = (i) => Object.entries(USES).map(([k, u]) => `<span data-k="${k}">${u[i]}</span>`).join("");
+      document.getElementById("out").innerHTML = VARIANTS.map(([title, side, listen]) => `<h2>${title}</h2><div class="v"><div class="guide__answer is-new">
+        <div class="text"><p class="guide__pick" style="margin:0">Prueba con el</p><p class="guide__name" style="margin:0"><i></i><span class="guide__swap">${swap(2)}</span></p>
+        <p class="guide__why guide__swap" style="margin:0">${swap(3)}</p>
+        <button class="button button--small pill-play" type="button"><svg class="button__icon" viewBox="0 0 16 16"><path class="icon-play" d="M4.5 2.6v10.8L13 8z"/></svg><span>${listen}</span></button></div>
+        <div class="side">${side()}</div></div></div>`).join("");
+      const chips = document.getElementById("chips");
+      chips.innerHTML = Object.entries(USES).map(([k, u]) => `<button class="chip" type="button" data-use="${k}">${u[0]}</button>`).join("");
+      const D = { pink: "M0 22L200 58", brown: "M0 8L200 72", white: "M0 40L200 40" };
+      function show(use) {
+        const [, color, , , vol, slot] = USES[use];
+        chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.use === use));
+        document.querySelectorAll(".guide__answer").forEach((a) => { a.dataset.color = color; a.style.setProperty("--vol", vol + "%"); a.style.setProperty("--slot", slot); });
+        document.querySelectorAll("[data-k]").forEach((e) => e.classList.toggle("is-on", e.dataset.k === use));
+        document.querySelector("[data-vol]").textContent = vol + " %";
+        document.querySelector("[data-time]").textContent = slot ? TIMES[slot] + " min" : "Nunca";
+        document.querySelectorAll(".seg span").forEach((s, i) => s.classList.toggle("is-on", i === slot));
+        document.querySelector(".guide__curve path").style.d = `path("${D[color]}")`;
+      }
+      chips.addEventListener("click", (e) => { const b = e.target.closest("[data-use]"); if (b) show(b.dataset.use); });
+      show("study");
+    </script>
+  </body>
+</html>

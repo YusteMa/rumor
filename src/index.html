@@ -93,6 +93,21 @@
                 <path class="link-half link-right" d="M9.5 5H11a3 3 0 0 1 0 6H9.5" />
               </svg>
             </button>
+            <button class="study-paper" id="study-paper" type="button" aria-pressed="false" hidden>
+              <!-- Una campana. Al apagar el aviso se dibuja la raya; la máscara
+                   le abre un hueco alrededor (lo negro no se pinta). -->
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <mask id="bell-gap" maskUnits="userSpaceOnUse" x="-1" y="-1" width="18" height="18">
+                  <rect x="-1" y="-1" width="18" height="18" fill="white" stroke="none" />
+                  <path class="bell-slash" d="M2.75 2.75l10.5 10.5" pathLength="1" stroke="black" stroke-width="4.6" />
+                </mask>
+                <path mask="url(#bell-gap)" d="M4.25 11V6.75a3.75 3.75 0 0 1 7.5 0V11l1.25 1H3ZM7 14.25h2" />
+                <path class="bell-slash" d="M2.75 2.75l10.5 10.5" pathLength="1" />
+              </svg>
+            </button>
+          </span>
+          <span class="study-tools">
+            <span class="study-tag" id="study-tag" hidden></span>
             <button class="study-pop" id="study-pop" type="button" aria-pressed="false">
               <svg viewBox="0 0 16 16" aria-hidden="true">
                 <path class="pop-frame" d="M8 3.5H5a1.5 1.5 0 0 0-1.5 1.5v6A1.5 1.5 0 0 0 5 12.5h6a1.5 1.5 0 0 0 1.5-1.5V8" />
@@ -103,7 +118,6 @@
               </svg>
             </button>
           </span>
-          <span class="study-tag" id="study-tag" hidden></span>
         </div>
         <div class="study-body" id="study-body">
           <div class="dial" id="study-dial" role="timer">

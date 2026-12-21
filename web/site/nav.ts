@@ -10,8 +10,7 @@ const GLASS_AFTER = 24;
 
 export function initNav(): void {
   const nav = document.querySelector<HTMLElement>(".nav");
-  const list = nav?.querySelector<HTMLElement>(".nav__links");
-  if (!nav || !list) return;
+  if (!nav) return;
 
   // ---------- El cristal ----------
 
@@ -21,6 +20,10 @@ export function initNav(): void {
   showGlass();
 
   // ---------- El tubo de la sección ----------
+
+  // Fuera de la portada, la barra no lleva enlaces: solo hace falta el cristal.
+  const list = nav.querySelector<HTMLElement>(".nav__links");
+  if (!list) return;
 
   // De cada sección a su enlace (como un std::map<string, HTMLElement*>).
   const links = new Map<string, HTMLAnchorElement>();

@@ -118,6 +118,13 @@ pub enum DownloadError {
 fn client() -> Result<reqwest::Client, reqwest::Error> {
     // Same TLS set-up as the updater: rustls with the ring provider.
     if rustls::crypto::CryptoProvider::get_default().is_none() {
+        // rustls marca `ring` como obsoleto porque no trae cifrado
+        // poscuántico. Aquí da igual: los archivos son públicos y se comprueban
+        // con su SHA-256. El otro proveedor (aws-lc) obligaría a compilar una
+        // librería en C, y el actualizador usa `ring` de todas formas.
+        // `expect` es como un `#pragma warning(disable)` de C++ para esta
+        // línea, pero avisa cuando deje de hacer falta.
+        #[expect(deprecated)]
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
     reqwest::Client::builder()

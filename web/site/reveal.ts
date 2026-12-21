@@ -8,7 +8,7 @@
 
 /** Lo que entra al bajar. La portada y el monitor tienen su propia entrada. */
 const SELECTOR =
-  ".heading, .noise-card, .ambient-card, .tile, .platform, .ambient-soon, .tray-note, .guide, .story__stage, .compare, .faq__item";
+  ".heading, .noise-card, .ambient-card, .tile, .platform, .step, .trust, .ambient-soon, .tray-note, .guide, .story__stage, .compare, .faq__item";
 
 export function initReveal(): void {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;

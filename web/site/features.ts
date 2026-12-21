@@ -140,7 +140,7 @@ export function initSpotlight(): void {
     "pointermove",
     (e) => {
       // `closest` sube por los padres hasta dar con una tarjeta (o null).
-      const card = (e.target as Element).closest<HTMLElement>(".tile, .noise-card, .ambient-card, .platform");
+      const card = (e.target as Element).closest<HTMLElement>(CARDS);
       if (!card) return;
       const box = card.getBoundingClientRect();
       card.style.setProperty("--spot-x", `${Math.round(e.clientX - box.left)}px`);
@@ -152,7 +152,7 @@ export function initSpotlight(): void {
 }
 
 /** Las tarjetas que se encienden: con el ratón encima o, en el móvil, al pasar por el centro. */
-const CARDS = ".tile, .noise-card, .ambient-card, .platform";
+const CARDS = ".tile, .noise-card, .ambient-card, .platform, .step";
 
 /**
  * La luz en las pantallas táctiles: sin ratón, se enciende la tarjeta que

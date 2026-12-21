@@ -11,7 +11,7 @@ Mario sabe programar (C++), pero no TypeScript ni Rust. Quiere entender el códi
 - El código lo escribe Claude. Antes de cambiarlo, explica en español sencillo qué vas a hacer y por qué.
 - **Comentarios del código nuevo en español**, explicando qué hace cada parte (comparar con C++ cuando ayude). Los comentarios que ya existen en inglés no se traducen.
 - Si Mario escribe algo por su cuenta, revísalo como un compañero senior: qué está bien y qué mejorarías.
-- Git lo maneja Mario (ramas, commits, PR). No hagas commits por él.
+- Git lo lleva Claude: crea las ramas y hace los commits de lo que ya está comprobado, y dice el mensaje en una línea. **Antes de subir a GitHub, abrir un PR o publicar una versión, pregunta a Mario** (decidido el 2026-12-08).
 
 ## Qué es
 App de bandeja para Windows que genera ruido rosa, marrón y blanco en tiempo real. Tauri v2 + motor de audio en Rust (`cpal`) + panel en TypeScript sin framework. Diseño de referencia: `docs/prototype.html`.
@@ -78,8 +78,8 @@ rumor/
 │  ├─ capabilities/default.json
 │  └─ tauri.conf.json
 ├─ web/                      # src/lib.rs: el motor en WebAssembly (demo); site/: la web de Rumor (SPEC §10, `npm run build:site`)
-├─ docs/  (prototype.html, QA.md, web-spike.md, SURFACES.md: qué copia cada superficie)
-├─ scripts/                  # generadores (icono de la app)
+├─ docs/  (prototype.html, QA.md, web-spike.md, SURFACES.md: qué copia cada superficie, IDEAS.md: ideas sin decidir)
+├─ scripts/                  # generadores (icono de la app, imagen al compartir la web)
 ├─ .github/  (workflows/ci.yml, workflows/release.yml, ISSUE_TEMPLATE/)
 ├─ SPEC.md  ROADMAP.md  README.md  CONTRIBUTING.md  LICENSE  CLAUDE.md
 ```
@@ -101,11 +101,11 @@ rumor/
 
 ## Comandos y eventos (contrato)
 - Comandos: `get_state`, `toggle`, `set_playing(bool)`, `set_color("pink"|"brown"|"white")`, `set_volume(f32 0..1)`, `set_timer(minutes: u32 | 0)`, `get_settings`, `update_settings(partial)`, `set_shortcut(action, String)`, `quit`.
-- Comandos de estudio: `study_toggle`, `study_finish`, `study_set_mode("stopwatch"|"pomodoro")`, `study_set_tag(id|null)`, `study_resolve_idle(keep: bool)`, `study_set_linked(bool)` (solo esta sesión), `study_totals`, `tags_list`, `tags_upsert`, `tags_delete`.
+- Comandos de estudio: `study_toggle`, `study_finish`, `study_set_mode("stopwatch"|"pomodoro")`, `study_set_tag(id|null)`, `study_resolve_idle(keep: bool)`, `study_set_linked(bool)` y `study_set_paper(bool)` (solo esta sesión), `study_totals`, `tags_list`, `tags_upsert`, `tags_delete`.
 - Eventos de Rust al panel: `state-changed` (estado completo, incluido el del estudio), `spectrum` (`[f32; 64]`, solo con el panel visible), `timer-tick` (segundos restantes), `study-tick` (1 Hz, solo con el panel visible), `study-idle` (minutos inactivo).
 
 ## Forma de trabajar
-- **Una fase del ROADMAP cada vez.** Al terminar: tests, clippy, fmt, tsc → Mario hace el commit con Conventional Commits (`feat:`, `fix:`, `chore:`…); Claude puede proponerle el mensaje.
+- **Una fase del ROADMAP cada vez.** Al terminar: tests, clippy, fmt, tsc → Claude hace el commit con Conventional Commits (`feat:`, `fix:`, `chore:`…).
 - **Superficies:** Rumor vive en la app, la web, la app web, GitHub y el portafolio. Cada cosa tiene una sola fuente: impórtala, no la copies. Al terminar cada fase, repasa la tabla «Si cambias X, revisa Y» de `docs/SURFACES.md` y dile a Mario qué hay que actualizar fuera del código. Si aparece una copia nueva, apúntala allí.
 - Antes de una decisión de diseño no cubierta por `SPEC.md`, **pregunta**.
 - Crates sugeridos (comprueba la última versión estable antes de añadirlos): `cpal`, `fastrand`, `rtrb`, `thiserror`, `log`, `serde`, `window-vibrancy`, `rustfft` (dev). Plugins: `global-shortcut`, `autostart`, `store`, `single-instance`, `positioner`, `notification`, `log`.

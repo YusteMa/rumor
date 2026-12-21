@@ -9,8 +9,13 @@
   box-sizing: border-box;
 }
 
-html {
+/* Los enlaces a una sección bajan con suavidad, pero solo con la página ya
+   cargada (page.ts): quien llega con un enlace a una sección aparece en ella. */
+:root[data-loaded] {
   scroll-behavior: smooth;
+}
+
+html {
   /* Al saltar a una sección, que no quede debajo de la barra de arriba. */
   scroll-padding-top: calc(var(--site-nav-height) + 2 * var(--site-nav-top));
   background: var(--site-ink);
@@ -1282,7 +1287,7 @@ ul {
    qué color probar y por qué, con la luz de ese color. */
 .guide {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   align-items: center;
   gap: var(--space-6) var(--space-8);
   margin-top: var(--space-4);
@@ -1341,30 +1346,57 @@ ul {
   color: var(--site-on-primary);
 }
 
+/* Registrada (como --story-color) para que el punto, la luz, el borde y la
+   escena pasen juntos de un color a otro, sin cortes. */
+@property --guide-color {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: transparent;
+}
+
+/* A la izquierda, qué color, por qué y el botón; a la derecha, la escena. */
 .guide__answer {
-  --color: var(--accent-pink);
+  --guide-color: var(--accent-pink);
+  --color: var(--guide-color);
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   justify-items: start;
-  gap: var(--space-2);
+  gap: var(--space-2) var(--space-6);
   padding: var(--site-card-pad);
   border: var(--border-width) solid color-mix(in srgb, var(--color) 35%, transparent);
   border-radius: var(--radius-card);
   background:
     radial-gradient(90% 120% at 100% 0%, color-mix(in srgb, var(--color) 22%, transparent), transparent),
     color-mix(in srgb, var(--site-ink-deep) 45%, transparent);
-  transition: border-color var(--dur-max) var(--ease-out);
+  transition: --guide-color var(--site-reveal) var(--ease-out);
 }
 
 .guide__answer[data-color="brown"] {
-  --color: var(--accent-brown);
+  --guide-color: var(--accent-brown);
 }
 
 .guide__answer[data-color="white"] {
-  --color: var(--accent-white);
+  --guide-color: var(--accent-white);
 }
 
-/* Al cambiar de respuesta, entra con un gesto corto (guide.ts pone la clase). */
-.guide__answer.is-new > * {
+/* Varios textos en el mismo hueco (la misma celda de la rejilla), y solo se
+   ve uno. El hueco mide lo que el más largo, en cualquier pantalla e idioma:
+   al cambiar de respuesta no se mueve nada. */
+.guide__swap {
+  display: grid;
+}
+
+.guide__swap > * {
+  grid-area: 1 / 1;
+  visibility: hidden;
+}
+
+.guide__swap > .is-on {
+  visibility: visible;
+}
+
+/* El que aparece entra con un gesto corto (guide.ts pone is-new al primer clic). */
+.guide__answer.is-new .guide__swap > .is-on {
   animation: answer-in var(--site-reveal) var(--ease-out) both;
 }
 
@@ -1399,6 +1431,163 @@ ul {
 .guide__why {
   max-width: 46ch;
   color: var(--site-text-dim);
+}
+
+/* Las escenas (parts/scenes.html): las cinco en el mismo hueco, y se ve la
+   elegida. Se dibujan con el color del ruido, que cambia a la vez que ella. */
+.scenes {
+  grid-column: 2;
+  grid-row: 1 / 5;
+  place-self: center;
+  display: grid;
+  width: 100%;
+  max-width: var(--site-scene);
+}
+
+.scene {
+  grid-area: 1 / 1;
+  width: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--color);
+  stroke-width: var(--site-scene-stroke);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: scale(var(--site-scene-small));
+  transition:
+    opacity var(--site-appear) var(--ease-out),
+    transform var(--site-reveal) var(--ease-out);
+}
+
+.scene.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.scene__dim {
+  stroke: var(--site-text-faint);
+}
+
+.scene__glow {
+  fill: var(--color);
+  stroke: none;
+  opacity: var(--site-scene-glow);
+}
+
+.scene__joint {
+  fill: var(--color);
+  stroke: none;
+}
+
+.scene__frame {
+  opacity: var(--site-scene-frame);
+}
+
+.scene__key {
+  stroke-width: var(--site-scene-stroke-thin);
+}
+
+.scene__bar {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.scene__steam {
+  stroke-dasharray: 26 60;
+}
+
+/* Solo se mueve la escena elegida, y solo mientras está en pantalla (guide.ts
+   pone is-live). El retraso negativo, según el turno de cada pieza (--i), hace
+   que cada una empiece en otro punto de su vuelta. */
+.is-live .scene.is-on .scene__glow {
+  animation: scene-breathe var(--site-scene-slow) ease-in-out infinite;
+}
+
+.is-live .scene.is-on .scene__star {
+  animation: scene-twinkle var(--site-scene-mid) ease-in-out calc(var(--i) * var(--site-scene-mid) / -3) infinite;
+}
+
+.is-live .scene.is-on .scene__bar {
+  animation: scene-beat var(--site-scene-fast) ease-in-out calc(var(--i) * var(--site-scene-fast) / -11) infinite;
+}
+
+.is-live .scene.is-on .scene__voice {
+  animation: scene-hush var(--site-scene-slow) ease-in-out calc(var(--i) * var(--site-scene-slow) / -2.5) infinite;
+}
+
+.is-live .scene.is-on .scene__steam {
+  animation: scene-steam var(--site-scene-mid) linear calc(var(--i) * var(--site-scene-mid) / -2) infinite;
+}
+
+.is-live .scene.is-on .scene__key {
+  animation: scene-press var(--site-scene-mid) steps(1) calc(var(--i) * var(--site-scene-mid) / -13) infinite;
+}
+
+.is-live .scene.is-on .scene__drop {
+  animation: scene-fall var(--site-scene-fast) linear calc(var(--i) * var(--site-scene-fast) / -16) infinite;
+}
+
+@keyframes scene-breathe {
+  50% {
+    opacity: calc(var(--site-scene-glow) * 1.7);
+  }
+}
+
+@keyframes scene-twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes scene-beat {
+  50% {
+    transform: scaleY(0.45);
+  }
+}
+
+@keyframes scene-hush {
+  0%,
+  15%,
+  100% {
+    opacity: 1;
+  }
+
+  60%,
+  85% {
+    opacity: 0.16;
+  }
+}
+
+@keyframes scene-steam {
+  from {
+    stroke-dashoffset: 26;
+  }
+
+  to {
+    stroke-dashoffset: -60;
+  }
+}
+
+@keyframes scene-press {
+  0% {
+    fill: var(--color);
+  }
+
+  9% {
+    fill: transparent;
+  }
+}
+
+/* De encima de la ventana a debajo: el recorte del cristal esconde los extremos. */
+@keyframes scene-fall {
+  from {
+    transform: translateY(-85px);
+  }
+
+  to {
+    transform: translateY(85px);
+  }
 }
 
 /* Escuchar desde el texto (la historia, «¿Cuál elijo?», el contador): un
@@ -2323,6 +2512,251 @@ ul {
   box-shadow: 0 0 0 var(--site-ring) color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
+/* ---------- La página de descarga ---------- */
+
+/* Sin enlaces a secciones, la barra solo tiene dos lados. */
+.nav--bare .nav__inner {
+  grid-template-columns: 1fr auto;
+}
+
+/* Más baja que la de la página principal: los pasos tienen que asomar. */
+.hero--page {
+  min-height: var(--site-page-hero);
+}
+
+/* La única sección de la página de error: la luz acaba con ella, sin la cola
+   que en las demás baja hasta la sección siguiente. */
+.hero--only .hero__light {
+  height: 100%;
+  mask-image: linear-gradient(transparent, black 30%);
+}
+
+.hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-4);
+  /* En el móvil cae encima de la luz: color pleno y la sombra del titular. */
+  color: var(--site-text);
+  font-size: var(--text-sm);
+  text-shadow: var(--site-shadow-text);
+}
+
+.hero__meta a,
+.trust a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+.hero__meta a:hover,
+.trust a:hover {
+  color: var(--site-text);
+}
+
+.section--steps {
+  margin-top: var(--space-8);
+}
+
+/* Los tres pasos: el segundo necesita el doble de sitio (dos avisos) y el
+   tercero ocupa la fila de abajo, con el dibujo al lado. */
+.steps {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-4);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--site-card-pad);
+  overflow: hidden;
+  border: var(--border-width) solid var(--site-line);
+  border-radius: var(--site-radius-big);
+  background: var(--site-glass);
+  counter-increment: step;
+}
+
+.step h3::before {
+  content: counter(step) ". ";
+  color: var(--site-text-faint);
+}
+
+.step p {
+  color: var(--site-text-dim);
+}
+
+.step__visual {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: var(--site-step-visual);
+  margin-bottom: var(--space-3);
+}
+
+.step__arrow {
+  flex: none;
+  width: var(--site-button-icon);
+  fill: none;
+  stroke: var(--site-text-faint);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.step--row {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--space-4) var(--space-8);
+}
+
+.step--row h3 {
+  margin-bottom: var(--space-2);
+}
+
+.step--row .step__visual {
+  min-height: 0;
+  margin: 0;
+}
+
+/* El archivo recién bajado, como lo enseña el navegador. */
+.download-chip {
+  --site-icon: var(--site-desk-icon);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 100%;
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  border: var(--border-width) solid var(--site-line-strong);
+  border-radius: var(--radius-card);
+  background: var(--site-ink-raised);
+}
+
+.download-chip .logo {
+  flex: none;
+}
+
+.download-chip__text {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+  color: var(--site-text-dim);
+  font-size: var(--text-xs);
+}
+
+/* El nombre es largo: se parte donde haga falta, no se corta. */
+.download-chip__text b {
+  color: var(--site-text);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+/* Los dos avisos, igual de altos aunque el segundo lleve un botón más. */
+.step .smartscreen {
+  flex: 1 1 0;
+  grid-template-rows: auto 1fr auto auto;
+  align-self: stretch;
+  min-width: 0;
+  margin: 0;
+}
+
+.smartscreen__body {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+}
+
+.smartscreen__more {
+  justify-self: start;
+  border-radius: var(--space-1);
+  font-size: var(--text-xs);
+  text-decoration: underline;
+}
+
+.step .smartscreen__buttons {
+  flex-wrap: wrap;
+  grid-row: 4;
+}
+
+/* Lo que hay que pulsar, marcado con la luz del color que suena. */
+.step .smartscreen__run,
+.step .smartscreen__more {
+  outline: var(--site-ring) solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.step .smartscreen__more {
+  outline-offset: var(--site-ring);
+}
+
+.step .smartscreen__run {
+  border-color: var(--accent);
+}
+
+/* La esquina de la barra de tareas, recortada: lo de la izquierda sigue. */
+.taskbar--corner {
+  position: relative;
+  inset: auto;
+  flex: 1;
+  max-width: var(--site-corner);
+  border: var(--border-width) solid var(--site-line);
+  border-left: 0;
+  border-radius: 0 var(--radius-card) var(--radius-card) 0;
+  mask-image: linear-gradient(to right, transparent, black 35%);
+}
+
+/* El icono de Rumor, encendido: es el que hay que buscar. */
+.taskbar--corner .tray-glyph {
+  outline: var(--site-ring) solid color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.taskbar--corner .tray-glyph rect {
+  opacity: 1;
+}
+
+.taskbar--corner .tray-glyph rect:nth-child(1) {
+  --bar: var(--site-tray-bar-1);
+}
+
+.taskbar--corner .tray-glyph rect:nth-child(2) {
+  --bar: var(--site-tray-bar-2);
+}
+
+.taskbar--corner .tray-glyph rect:nth-child(3) {
+  --bar: var(--site-tray-bar-3);
+}
+
+.taskbar--corner .tray-glyph rect:nth-child(4) {
+  --bar: var(--site-tray-bar-4);
+}
+
+.trust {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  max-width: var(--site-heading-max);
+  margin: var(--site-section-gap) auto 0;
+  color: var(--site-text-dim);
+  text-align: center;
+}
+
+.trust h2 {
+  color: var(--site-text);
+}
+
+.trust__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-6);
+  font-size: var(--text-sm);
+}
+
 .badge {
   padding: var(--space-1) var(--site-badge-pad-x);
   border-radius: var(--radius-pill);
@@ -2701,7 +3135,8 @@ ul {
    táctil no hay ratón: se enciende la tarjeta que pasa por el centro de la
    pantalla (data-lit), con la luz en su centro. */
 .tile,
-.platform {
+.platform,
+.step {
   position: relative;
   isolation: isolate;
 }
@@ -2709,6 +3144,7 @@ ul {
 /* La luz de dentro, detrás del texto (z-index -1 dentro de la tarjeta). */
 .tile::before,
 .platform::before,
+.step::before,
 .ambient-card::before {
   content: "";
   position: absolute;
@@ -2729,6 +3165,7 @@ ul {
    borde (todo menos el interior: «exclude»). */
 .tile::after,
 .platform::after,
+.step::after,
 .noise-card::after,
 .ambient-card::after {
   content: "";
@@ -2753,7 +3190,9 @@ ul {
   .tile:hover::before,
   .tile:hover::after,
   .platform:hover::before,
+  .step:hover::before,
   .platform:hover::after,
+  .step:hover::after,
   .ambient-card:hover::before,
   .ambient-card:hover::after,
   .noise-card:hover::after {
@@ -2766,7 +3205,9 @@ ul {
 .tile[data-lit]::before,
 .tile[data-lit]::after,
 .platform[data-lit]::before,
+.step[data-lit]::before,
 .platform[data-lit]::after,
+.step[data-lit]::after,
 .ambient-card[data-lit]::before,
 .ambient-card[data-lit]::after,
 .noise-card[data-lit]::before,
@@ -2797,6 +3238,14 @@ ul {
   }
 }
 
+/* «¿Cuál elijo?» en una columna antes que lo demás: con la escena al lado, la
+   respuesta necesita sitio. */
+@media (max-width: 1100px) {
+  .guide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 860px) {
   .platforms {
     grid-template-columns: minmax(0, 1fr);
@@ -2806,9 +3255,14 @@ ul {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .guide,
-  .faq {
+  .faq,
+  .steps,
+  .step--row {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .step__visual {
+    min-height: 0;
   }
 
   .faq__intro {
@@ -2999,6 +3453,17 @@ ul {
     padding: 0;
     border: 0;
     background: none;
+  }
+
+  /* Y la escena, encima del texto. */
+  .guide__answer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scenes {
+    grid-column: 1;
+    grid-row: auto;
+    margin-bottom: var(--space-3);
   }
 
   /* La historia en una columna. El dibujo se queda quieto bajo la barra, bajito
@@ -3224,6 +3689,22 @@ ul {
     display: none;
   }
 
+  /* Los dos avisos de Windows, uno debajo de otro. */
+  .step__visual:has(.smartscreen) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* La barra de tareas de la portada se quita en el móvil; esta esquina, no. */
+  .step .taskbar--corner {
+    display: flex;
+  }
+
+  .step__arrow {
+    align-self: center;
+    rotate: 90deg;
+  }
+
   /* La descarga, corta: la tarjeta abierta sin los pasos (en el móvil no se
      instala; ya los verá en el PC) y las demás, una fila cada una. */
   .platforms {
@@ -3283,7 +3764,7 @@ ul {
 /* ---------- Menos movimiento ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  :root[data-loaded] {
     scroll-behavior: auto;
   }
 

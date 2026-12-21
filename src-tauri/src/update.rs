@@ -5,7 +5,8 @@
 //! The manifest (`latest.json`) lives on the repo's `updater` branch, written
 //! by the release workflow; the installer it points to is checked against the
 //! public key in `tauri.conf.json` before anything runs. Settings → About can
-//! turn the checks off; it's the only network request Rumor makes.
+//! turn the checks off. The only other network request Rumor makes is an
+//! ambient's download, on the user's click (`ambients.rs`).
 
 use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;

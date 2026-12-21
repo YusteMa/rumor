@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, readFileSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 import { defineConfig, type Plugin } from "vite";
+import { pageInputs, sitePages, type Release } from "./web/site-pages";
 
 // La web de Rumor (SPEC §10.2), en web/site/. Se compila con
 // `npm run build:site`, que antes compila el panel para el navegador, con el
@@ -14,7 +15,7 @@ import { defineConfig, type Plugin } from "vite";
  * botón de Windows descarga el instalador directamente. Si no se puede leer
  * (sin conexión, sin la rama), la web enlaza a la página de versiones.
  */
-function latestRelease(): { version: string; url: string } | null {
+function latestRelease(): Release {
   try {
     execFileSync("git", ["fetch", "--quiet", "origin", "updater"], { stdio: "ignore" });
     const json = execFileSync("git", ["show", "origin/updater:latest.json"], { encoding: "utf8" });
@@ -128,18 +129,61 @@ function panelDemo(): Plugin {
   };
 }
 
+/**
+ * `vite preview` (la web ya compilada, en este PC) se porta como Cloudflare
+ * Pages: manda las cabeceras de web/site/public/_headers y, si la página no
+ * existe, enseña la 404 de su carpeta. Así la CSP se prueba antes de publicar.
+ */
+function likeCloudflare(): Plugin {
+  const dist = resolve(import.meta.dirname, "web/site-dist");
+  return {
+    name: "rumor-like-cloudflare",
+    configurePreviewServer(server) {
+      // Cada regla: una línea con la ruta y, debajo y sangradas, sus cabeceras.
+      const rules: { start: string; headers: [string, string][] }[] = [];
+      for (const line of readFileSync(resolve(dist, "_headers"), "utf8").split(/\r?\n/)) {
+        if (!line.trim() || line.startsWith("#")) continue;
+        if (line.startsWith("/")) rules.push({ start: line.trim().replace("*", ""), headers: [] });
+        else {
+          const colon = line.indexOf(":");
+          rules.at(-1)?.headers.push([line.slice(0, colon).trim(), line.slice(colon + 1).trim()]);
+        }
+      }
+      server.middlewares.use((req, res, next) => {
+        for (const rule of rules) {
+          if (req.url?.startsWith(rule.start)) for (const [name, value] of rule.headers) res.setHeader(name, value);
+        }
+        next();
+      });
+      // La función que se devuelve se ejecuta al final, cuando Vite ya sabe qué
+      // página toca (`req.url`): si no existe, la 404.
+      return () => {
+        server.middlewares.use((req, res, next) => {
+          const file = join(dist, normalize((req.url ?? "").split("?")[0]));
+          if (extname(file) === ".html" && existsSync(file)) return next();
+          res.statusCode = 404;
+          res.setHeader("Content-Type", "text/html; charset=utf-8");
+          res.end(readFileSync(resolve(dist, req.originalUrl?.startsWith("/en/") ? "en/404.html" : "404.html")));
+        });
+      };
+    },
+  };
+}
+
 export default defineConfig({
   root: "web/site",
   base: "/",
+  // Varias páginas sueltas: una dirección que no existe es un 404, no la portada.
+  appType: "mpa",
   define: {
-    __RUMOR_RELEASE__: JSON.stringify(latestRelease()),
     __RUMOR_AMBIENTS__: JSON.stringify(ambientCatalog()),
   },
-  plugins: [appIcon(), panelDemo()],
+  plugins: [sitePages(latestRelease()), appIcon(), panelDemo(), likeCloudflare()],
   build: {
     outDir: "../site-dist",
     emptyOutDir: true,
     target: "es2022",
+    rollupOptions: { input: pageInputs(resolve(import.meta.dirname, "web/site")) },
     // El AudioWorklet (src/rumor-worklet.js) va siempre como archivo propio,
     // nunca metido en el código como `data:`, para que la CSP sea solo 'self'.
     assetsInlineLimit: (file) => (file.endsWith(".js") ? false : undefined),

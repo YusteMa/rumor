@@ -458,6 +458,7 @@ body {
 /* Noise and stopwatch together (closed link, accent) or apart for this
    session (the halves draw back and the bar between them fades). */
 .study-link,
+.study-paper,
 .study-pop {
   width: var(--icon-button);
   height: var(--icon-button);
@@ -475,22 +476,26 @@ body {
 }
 
 .study-link:hover,
+.study-paper:hover,
 .study-pop:hover:not([aria-disabled="true"]) {
   background: var(--surface-hover);
   color: var(--ink);
 }
 
 .study-link:active,
+.study-paper:active,
 .study-pop:active:not([aria-disabled="true"]) {
   transform: scale(var(--press-scale));
 }
 
 .study-link[aria-pressed="true"],
+.study-paper[aria-pressed="true"],
 .study-pop[aria-pressed="true"] {
   color: var(--accent);
 }
 
 .study-link svg,
+.study-paper svg,
 .study-pop svg {
   width: var(--icon-size);
   height: var(--icon-size);
@@ -524,6 +529,39 @@ body {
 .study-link[aria-pressed="false"] .link-bar {
   opacity: 0;
   transform: scaleX(0);
+}
+
+/* La campana: el aviso de inactividad. Tachada y en el acento, esta sesión
+   es en papel y no pregunta. La raya se dibuja de una punta a la otra: mide
+   1 (pathLength), y el desfase de 1 la esconde entera. */
+.study-paper svg {
+  stroke-linejoin: round;
+}
+
+.bell-slash {
+  stroke-dasharray: 1;
+  transition:
+    stroke-dashoffset var(--dur-max) var(--ease-out),
+    opacity var(--dur-press) var(--ease-out);
+}
+
+.study-paper[aria-pressed="false"] .bell-slash {
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+
+/* A la derecha del todo, la etiqueta y el botón del mini reloj. El dibujo de
+   este acaba justo en el borde: su hueco transparente se sale hacia fuera. */
+.study-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.study-tools .study-pop {
+  flex: none;
+  margin-right: calc((var(--icon-size) - var(--icon-button)) / 2);
 }
 
 /* The mini clock's pop-out button: the arrow leaves its frame while the

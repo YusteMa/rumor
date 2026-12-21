@@ -83,7 +83,7 @@ Reference screenshots (from the mock backend) are the ones in `docs/screenshots/
 - [ ] Keyboard only: Tab reaches every control with a visible pink focus ring; arrows move within Color and Timer; Space plays/pauses; Esc closes.
 - [ ] Windows "Animation effects" off (reduced motion): no halo and no movement, only fades.
 - [ ] Scaling 100 / 150 / 200 %: text and the spectrum are crisp, nothing is clipped.
-- [ ] Footer: "Salir" fades the noise out and quits; "Ajustes" says it arrives in the next version.
+- [ ] Footer: "Salir" fades the noise out and quits; "Ajustes" opens the Settings window and closes the panel.
 
 ## Settings (phase 4)
 
@@ -121,6 +121,8 @@ Turn it on in Ajustes → Estudio → Modo estudio. The panel grows to make room
 - [ ] Pomodoro with 1-minute work and break (Settings): it changes phase on its own; "Trabajo 1/4 · 0:42" in the panel, the ring fills, and the tooltip shows "Descanso 0:30" during breaks. With "Bajar a la mitad" the noise glides down and back up, with "Pausar" it fades out and back in, with "Seguir igual" it doesn't change. Break time doesn't count.
 - [ ] Alerts: "Campana" plays a soft singing-bowl "bong" over the noise without cutting it, also while the noise is paused; "Notificación" shows only the notification; "Las dos" both; "Nada" nothing. This covers the sleep timer end, Pomodoro phases and the ear break.
 - [ ] Idle (Inactividad 10 min): leave the keyboard and mouse for 11 minutes while studying, then move the mouse: a dot on the tray icon and "¿Seguías estudiando?" in the tooltip; the panel stays closed and nothing steals the focus. Opening the panel shows the question; "No, descontar" takes those minutes out of the session and of "Hoy"; "Sí, contar" keeps them. Unanswered at the end of the session, they count.
+- [ ] Bell beside the link (only with Inactividad on; off in Settings, no bell): grey and whole by default. Click it: a stroke crosses it and it turns to the accent; 11 minutes away from the keyboard and mouse bring no dot and no question. Ending the session brings the bell back. Pressing it with the question waiting keeps the time and closes the question. The Pomodoro, timer and ear-break alerts still sound.
+- [ ] The mini clock button sits at the far right of the «Estudio» row, after the tag picker, and lines up with the finish button's edge, with and without tags.
 - [ ] Tags: create "Cálculo" and "EDA" in Settings, recolour one, rename one; a duplicate name is refused. The panel shows a tag picker only once a tag exists; deleting a tag keeps its sessions.
 - [ ] Quit Rumor mid-session and open it again: that session is in "Hoy". Kill the process mid-session: at most a minute is lost.
 - [ ] Ear break (General, every 3 h): after 3 h playing on headphones, one alert; the noise keeps playing. A 15-minute pause starts the count again.
@@ -132,7 +134,7 @@ Install from the GitHub release on a clean user account (or a VM), not from `tau
 
 - [ ] The setup .exe shows SmartScreen's "Windows protected your PC"; More info → Run anyway installs without asking for admin rights. The installer speaks Spanish on a Spanish Windows and English otherwise.
 - [ ] The app icon (three bars on a dark tile with a fine rim) looks crisp in the installer, Start menu, Settings → Apps, Alt+Tab with Settings open, and the taskbar, both in light and dark mode, at 100 % and 150 %.
-- [ ] Settings → About says "Versión 0.1.0-beta.8".
+- [ ] Settings → About says "Versión 0.1.0-beta.9".
 - [ ] Uninstall from Settings → Apps: the tray icon goes away and its folder in `%LOCALAPPDATA%\Rumor` is gone; settings and study history stay in `%APPDATA%\io.github.yustema.rumor` (on purpose, for reinstalling).
 - [ ] The .msi installs the same app.
 - [ ] README: the GIF plays, the screenshots load and the links work on github.com.
@@ -156,6 +158,7 @@ Needs two releases, the second with a higher version (e.g. install beta.2 and pu
 - [ ] Before a session: the sphere reads 0:00 (or the Pomodoro block, 25:00) with the mode below, and the column shows Cronómetro/Pomodoro and «Empezar».
 - [ ] Pomodoro: the arc and its knob fill the phase smoothly, second by second; «Trabajo 2 de 4 · Sesión de …». A break turns them grey, readable in dark mode.
 - [ ] Stopwatch: the trail goes round once a minute; hours («1:23:45») keep their margin to the ring.
+- [ ] With the stopwatch running, close the panel for 1–5 min and open it again: the knob is already in its place and goes on second by second, without extra turns. The same after more than 5 min closed (the panel is rebuilt), when taking out the mini clock mid-session, and in a Pomodoro.
 - [ ] Paused: arc and knob at half strength, time grey, «Seguir»; the same in the mini clock.
 - [ ] The sphere starts on the panel's left edge (with «Estudio», colour and volume); the finish button ends on the right edge, under the tag picker's; nothing shifts between states, in Spanish and English.
 - [ ] On 1366×768 at 100 % (Windows 11 and 10) the panel uses the compact spacing and fits without scrolling; on a normal screen it looks exactly as before. Only a shorter screen still makes it scroll; no part ever goes off screen.
@@ -176,7 +179,7 @@ Run these on a copy of a real history if you can (`%APPDATA%\io.github.yustema.r
 - [ ] The study card's "Estadísticas" opens the window and closes the panel; a second click brings the same window to the front.
 - [ ] "Hoy" and "Semana" in the panel match the day header in Sesiones and the week total, also with a session running.
 - [ ] With a session running, its time is in the total and today's bar, but "Sesiones", "Sesión media", the records and "Así ha ido" leave it out until it ends.
-- [ ] A session from 23:30 to 00:30 counts on the day it started, in the panel, the bars and the list.
+- [ ] A session from 23:30 to 00:30 puts 30 min on each day in the panel and the bars (SPEC §4.3d); in the list it stays whole, under the day it started.
 - [ ] Monday morning with little studied last Monday: the pill shows minutes ("+25 min"), not a percentage. Later in the week it shows "… % vs semana pasada" and "hasta el <día> <hora>".
 - [ ] Hovering a bar dims the others and shows the day's total and tags; Tab reaches each bar.
 - [ ] "Así ha ido" shows at most three sentences, at most one ▼, none repeating the pill, the longest session or the days studied. The one about the usual week names its base ("tu media de las N semanas anteriores").

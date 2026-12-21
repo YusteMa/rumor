@@ -78,6 +78,9 @@ export interface PanelState {
   study: StudyView | null;
   /** Noise and stopwatch go together (the study card's link button). */
   linked: boolean;
+  /** La campana: true (tachada), se estudia en papel y no se pregunta por la inactividad.
+   *  null si el aviso está apagado en Ajustes: el botón no sale. */
+  paper: boolean | null;
   /** The mini clock is out (the study card's pop-out button). */
   miniOut: boolean;
   /** A newer version, once a check found one. */
@@ -112,6 +115,8 @@ export interface Backend {
   studyResolveIdle(keep: boolean): Promise<void>;
   /** Noise and stopwatch together or apart, for this session only. */
   studySetLinked(linked: boolean): Promise<void>;
+  /** Estudiar en papel, sin el aviso de inactividad, solo en esta sesión. */
+  studySetPaper(paper: boolean): Promise<void>;
   /** Brings the mini clock out for the session in progress, or puts it away. */
   miniSetShown(shown: boolean): Promise<void>;
   hide(): Promise<void>;
@@ -165,6 +170,7 @@ async function tauriBackend(): Promise<Backend> {
     studySetTag: (tag) => call("study_set_tag", { tag }),
     studyResolveIdle: (keep) => call("study_resolve_idle", { keep }),
     studySetLinked: (linked) => call("study_set_linked", { linked }),
+    studySetPaper: (paper) => call("study_set_paper", { paper }),
     miniSetShown: (shown) => call("mini_set_shown", { shown }),
     hide: () => call("hide_panel"),
     quit: () => call("quit"),
@@ -230,6 +236,8 @@ function mockBackend(engine?: WebEngine): Backend {
     systemAccent: params.get("accent") === "system" ? "#0078d4" : null,
     study: null,
     linked: params.get("linked") !== "0",
+    // ?paper=0 enseña la campana y ?paper=1, tachada.
+    paper: params.has("paper") ? params.get("paper") === "1" : null,
     miniOut: false,
     update: params.get("update")
       ? { version: "0.1.0-beta.4", phase: params.get("update") as UpdateView["phase"] }
@@ -418,6 +426,7 @@ function mockBackend(engine?: WebEngine): Backend {
         onPlaying();
       }
       state.linked = params.get("linked") !== "0";
+      if (state.paper !== null) state.paper = false;
       state.miniOut = false;
       emit();
     },
@@ -440,6 +449,13 @@ function mockBackend(engine?: WebEngine): Backend {
       } else if (linked && state.playing && study.run !== "running") {
         studyRun("running");
       }
+      emit();
+    },
+    studySetPaper: async (paper) => {
+      if (state.paper === null) return;
+      state.paper = paper;
+      // Como en Rust: si estaba preguntando, el tiempo se queda contado.
+      if (paper && study) study.idleMinutes = null;
       emit();
     },
     miniSetShown: async (shown) => {

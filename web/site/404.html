@@ -1,0 +1,41 @@
+<!doctype html>
+<!-- La página que no existe. Cloudflare Pages la sirve, con el código 404,
+     para cualquier dirección que no sea de la web; la de /en/ sale en inglés. -->
+<html lang="es" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    {{head}}
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#131315" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <script src="/theme.js"></script>
+    <script type="module" src="/lost.ts"></script>
+  </head>
+  <body>
+    <header class="nav nav--bare">
+      <div class="nav__inner">
+        <a class="brand" href="{{home}}">
+          <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>Rumor</span>
+        </a>
+        <div class="nav__tools">
+          <!-- include: nav-tools -->
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <section class="hero hero--only" id="top">
+        <canvas class="hero__light" aria-hidden="true" data-light></canvas>
+        <div class="hero__text">
+          <h1 data-i18n="lostTitle">Aquí solo hay ruido.</h1>
+          <p class="lead" data-i18n="lostText">Esta página no existe, o ha cambiado de sitio.</p>
+          <div class="actions">
+            <a class="button button--light" href="{{home}}" data-i18n="lostHome">Ir a la portada</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

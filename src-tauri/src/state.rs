@@ -101,6 +101,10 @@ pub struct PanelState {
     pub study: Option<StudyView>,
     /// Noise and stopwatch go together (the study card's link button).
     pub linked: bool,
+    /// La campana de la tarjeta de Estudio: `Some(true)`, se estudia en papel y
+    /// no se pregunta por la inactividad. `None` si ese aviso está apagado en
+    /// Ajustes: entonces el botón no sale, porque no habría nada que callar.
+    pub paper: Option<bool>,
     /// The mini clock is out (the study card's pop-out button).
     pub mini_out: bool,
     /// A newer version, once a check found one.
@@ -122,6 +126,9 @@ struct Link {
     /// session: `Some(false)` keeps noise and stopwatch apart, `Some(true)`
     /// joins them. Gone when the session ends or the setting changes.
     session_link: Option<bool>,
+    /// Esta sesión es en papel (el botón de la campana): no se vigila la
+    /// inactividad. Se olvida al terminar la sesión o al cambiar el ajuste.
+    paper: bool,
 }
 
 pub struct AppState {
@@ -162,6 +169,13 @@ fn resolve_link(setting: bool, session: Option<bool>) -> bool {
 /// it matches the setting, so the setting is back in charge.
 fn session_choice(setting: bool, linked: bool) -> Option<bool> {
     (linked != setting).then_some(linked)
+}
+
+/// Cuánto rato sin tocar el PC hace falta para preguntar, o `None` si no hay
+/// que vigilar: el ajuste está a 0 o la sesión es en papel. (`Option` es como
+/// `std::optional` en C++.)
+fn idle_after(minutes: u32, paper: bool) -> Option<Duration> {
+    (minutes > 0 && !paper).then(|| Duration::from_secs(u64::from(minutes) * 60))
 }
 
 fn resolve_lang(choice: LanguageChoice) -> Lang {
@@ -205,6 +219,13 @@ impl AppState {
         let session = lock(&self.link).session_link;
         let s = lock(&self.settings);
         s.study.enabled && resolve_link(s.study.link_noise, session)
+    }
+
+    /// El estado del botón de la campana; `None` si no tiene que salir.
+    fn paper(&self) -> Option<bool> {
+        let paper = lock(&self.link).paper;
+        let s = lock(&self.settings);
+        (s.study.enabled && s.study.idle_minutes > 0).then_some(paper)
     }
 
     pub fn snapshot(&self) -> Snapshot {
@@ -320,6 +341,7 @@ pub fn panel_state(app: &AppHandle) -> Option<PanelState> {
         appearance: settings.appearance,
         study: state.study_view(),
         linked: state.linked(),
+        paper: state.paper(),
         mini_out: mini::is_out(app),
         update: update::view(app),
     })
@@ -796,7 +818,34 @@ pub fn study_finish(app: &AppHandle) {
         noise_only(app, false);
     }
     // The link button's choice was for this session only.
-    lock(&state.link).session_link = None;
+    {
+        let mut link = lock(&state.link);
+        link.session_link = None;
+        // Y la de la campana, igual.
+        link.paper = false;
+    }
+    refresh(app);
+}
+
+/// El botón de la campana: estudiar en papel, sin que Rumor pregunte por no tocar
+/// el PC, hasta que termine la sesión. Si la pregunta ya estaba esperando,
+/// pulsarlo la contesta: se estaba estudiando, así que el tiempo cuenta.
+pub fn study_set_paper(app: &AppHandle, paper: bool) {
+    let state = app.state::<AppState>();
+    if state.paper().is_none_or(|now| now == paper) {
+        return;
+    }
+    lock(&state.link).paper = paper;
+    log::info!(
+        "idle detection {} for this session",
+        if paper { "off (on paper)" } else { "on" }
+    );
+    {
+        let mut study = lock(&state.study);
+        if paper && study.idle_pending() {
+            study.resolve_idle(true, Instant::now());
+        }
+    }
     refresh(app);
 }
 
@@ -1224,6 +1273,9 @@ fn apply(app: &AppHandle, old: &Settings, new: &Settings) {
         // Settings speaks again: the link button's choice is over.
         lock(&state.link).session_link = None;
     }
+    if study_off || old.study.idle_minutes != new.study.idle_minutes {
+        lock(&state.link).paper = false;
+    }
     let is_linked = {
         let session = lock(&state.link).session_link;
         new.study.enabled && resolve_link(new.study.link_noise, session)
@@ -1305,8 +1357,7 @@ fn study_tick(app: &AppHandle, now: Instant) {
     if !settings.study.enabled {
         return;
     }
-    let idle_after = (settings.study.idle_minutes > 0)
-        .then(|| Duration::from_secs(u64::from(settings.study.idle_minutes) * 60));
+    let idle_after = idle_after(settings.study.idle_minutes, lock(&state.link).paper);
     let events = lock(&state.study).tick(now, SystemTime::now(), idle_after);
     for event in &events {
         match *event {
@@ -1557,6 +1608,15 @@ pub fn notify(app: &AppHandle, title: &str, body: &str) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn on_paper_nobody_watches_the_idle_time() {
+        assert_eq!(idle_after(10, false), Some(Duration::from_secs(600)));
+        assert_eq!(idle_after(10, true), None);
+        // Con el aviso apagado en Ajustes no se vigila nunca.
+        assert_eq!(idle_after(0, false), None);
+        assert_eq!(idle_after(0, true), None);
+    }
 
     #[test]
     fn the_session_choice_wins_over_the_setting() {

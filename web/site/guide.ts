@@ -1,65 +1,56 @@
 // ¿Cuál elijo? (SPEC §10.2): una guía rápida debajo de los tres colores. Se
 // elige para qué se quiere (estudiar, dormir…) y dice qué color probar y por
-// qué, con un botón para escucharlo. El botón lleva `data-play-color`, así que
+// qué, con un botón para escucharlo y una escena animada (parts/scenes.html). El botón lleva `data-play-color`, así que
 // lo maneja colors.ts igual que las tarjetas.
 
-import type { Key } from "./i18n";
 import type { Color } from "./player";
 
-/** Cada uso, con su color y su porqué. */
-const USES: Record<string, { color: Color; why: Key }> = {
-  study: { color: "pink", why: "whyStudy" },
-  sleep: { color: "brown", why: "whySleep" },
-  voices: { color: "brown", why: "whyVoices" },
-  loud: { color: "white", why: "whyLoud" },
-  relax: { color: "pink", why: "whyRelax" },
+/** El color que se propone para cada uso. Los textos están en el HTML. */
+const USES: Record<string, Color> = {
+  study: "pink",
+  sleep: "brown",
+  voices: "brown",
+  loud: "white",
+  relax: "pink",
 };
-/** El nombre de cada color, como en el reproductor de abajo («Ruido rosa»). */
-const NAME: Record<Color, Key> = { pink: "noisePink", brown: "noiseBrown", white: "noiseWhite" };
-
-export interface Guide {
-  /** Vuelve a escribir sus textos (al cambiar de idioma). */
-  render(): void;
-}
 
 /**
- * `changed` avisa cuando cambia el color del botón de escuchar, para que
- * colors.ts le ponga su estado (sonando o no).
+ * `changed` avisa cuando cambia el color de la respuesta, para que colors.ts
+ * ponga al día su botón (sonando o no).
  */
-export function initGuide(t: (key: Key) => string, changed: () => void): Guide | null {
+export function initGuide(changed: () => void): void {
   const box = document.querySelector<HTMLElement>("[data-guide]");
   const answer = box?.querySelector<HTMLElement>("[data-guide-answer]");
-  const name = box?.querySelector<HTMLElement>("[data-guide-name]");
-  const why = box?.querySelector<HTMLElement>("[data-guide-why]");
   const play = box?.querySelector<HTMLButtonElement>("[data-guide-play]");
-  if (!box || !answer || !name || !why || !play) return null;
+  if (!box || !answer || !play) return;
   const chips = [...box.querySelectorAll<HTMLButtonElement>("[data-guide-use]")];
-  let use = "study";
+  const names = [...box.querySelectorAll<HTMLElement>("[data-guide-name]")];
+  const whys = [...box.querySelectorAll<HTMLElement>("[data-guide-why]")];
+  const scenes = [...box.querySelectorAll<SVGElement>("[data-guide-scene]")];
 
-  function render() {
-    const pick = USES[use] ?? USES.study;
+  function show(use: string) {
+    const color = USES[use] ?? USES.study;
     chips.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.guideUse === use)));
-    // El color de la respuesta (su punto, su luz) sale de `data-color` en el CSS.
-    if (answer) answer.dataset.color = pick.color;
-    if (name) name.textContent = t(NAME[pick.color]);
-    if (why) why.textContent = t(pick.why);
-    if (play) play.dataset.playColor = pick.color;
+    // No se escribe ningún texto: están todos en su sitio y se enseña uno.
+    names.forEach((n) => n.classList.toggle("is-on", n.dataset.guideName === color));
+    whys.forEach((w) => w.classList.toggle("is-on", w.dataset.guideWhy === use));
+    scenes.forEach((s) => s.classList.toggle("is-on", s.dataset.guideScene === use));
+    // El color de la respuesta (su punto, su luz, su escena) sale de `data-color`.
+    if (answer) answer.dataset.color = color;
+    if (play) play.dataset.playColor = color;
     changed();
   }
 
   chips.forEach((chip) =>
     chip.addEventListener("click", () => {
-      if (chip.dataset.guideUse === use) return;
-      use = chip.dataset.guideUse ?? "study";
-      render();
-      // La respuesta nueva entra con un gesto corto: se quita la clase, se
-      // fuerza al navegador a enterarse (leyendo una medida) y se vuelve a poner.
-      answer?.classList.remove("is-new");
-      void answer?.offsetWidth;
-      answer?.classList.add("is-new");
+      // Desde el primer clic, el texto que aparece entra con un gesto corto (CSS).
+      answer.classList.add("is-new");
+      show(chip.dataset.guideUse ?? "study");
     }),
   );
 
-  render();
-  return { render };
+  // Las escenas solo se mueven mientras se ven en pantalla.
+  new IntersectionObserver((entries) => {
+    answer.classList.toggle("is-live", entries[entries.length - 1].isIntersecting);
+  }).observe(answer);
 }
