@@ -15,7 +15,7 @@ Rumor se ve en cinco sitios: la **app de Windows**, la **web** (`rumor.marioyust
 | Última versión y su instalador | `latest.json` de la rama `updater` | auto-actualización de la app, botón de descarga de la web (`vite.site.config.ts`) |
 | Lista de ambientes | `CATALOG` de `src-tauri/src/ambients.rs` | app, y la sección «Ambientes» de la web (`vite.site.config.ts` la lee al compilar) |
 | Nombres de los ambientes | `src/i18n/*.json` (`ambient…`, `hint…`) | panel, y la web (`vite.site.config.ts` los lee al compilar, junto con el catálogo) |
-| Icono de la app | `scripts/gen-app-icon.mjs` → `src-tauri/icons/` | instalador, bandeja, README, y `/icon.png` de la web (lo sirve `vite.site.config.ts`) |
+| Icono de la app | `scripts/gen-app-icon.mjs` → `src-tauri/icons/` | instalador, bandeja, README, y `/icon.png` y `/favicon.ico` de la web (los sirve `vite.site.config.ts`) |
 | Textos de la web, en los dos idiomas | `web/site/i18n.ts` | todas sus páginas, sus títulos y descripciones para buscadores y redes (`web/site-pages.ts` los escribe al compilar) |
 | Barra, bandeja dibujada y pie de la web | `web/site/parts/` | la portada y la página de descarga |
 | Reglas para agentes | `CLAUDE.md` | Claude Code, y Codex vía `AGENTS.md` (solo remite a `CLAUDE.md`) |
