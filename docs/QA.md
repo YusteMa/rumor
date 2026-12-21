@@ -83,7 +83,7 @@ Reference screenshots (from the mock backend) are the ones in `docs/screenshots/
 - [ ] Keyboard only: Tab reaches every control with a visible pink focus ring; arrows move within Color and Timer; Space plays/pauses; Esc closes.
 - [ ] Windows "Animation effects" off (reduced motion): no halo and no movement, only fades.
 - [ ] Scaling 100 / 150 / 200 %: text and the spectrum are crisp, nothing is clipped.
-- [ ] Footer: "Salir" fades the noise out and quits; "Ajustes" says it arrives in the next version.
+- [ ] Footer: "Salir" fades the noise out and quits; "Ajustes" opens the Settings window and closes the panel.
 
 ## Settings (phase 4)
 
@@ -132,7 +132,7 @@ Install from the GitHub release on a clean user account (or a VM), not from `tau
 
 - [ ] The setup .exe shows SmartScreen's "Windows protected your PC"; More info → Run anyway installs without asking for admin rights. The installer speaks Spanish on a Spanish Windows and English otherwise.
 - [ ] The app icon (three bars on a dark tile with a fine rim) looks crisp in the installer, Start menu, Settings → Apps, Alt+Tab with Settings open, and the taskbar, both in light and dark mode, at 100 % and 150 %.
-- [ ] Settings → About says "Versión 0.1.0-beta.8".
+- [ ] Settings → About says "Versión 0.1.0-beta.9".
 - [ ] Uninstall from Settings → Apps: the tray icon goes away and its folder in `%LOCALAPPDATA%\Rumor` is gone; settings and study history stay in `%APPDATA%\io.github.yustema.rumor` (on purpose, for reinstalling).
 - [ ] The .msi installs the same app.
 - [ ] README: the GIF plays, the screenshots load and the links work on github.com.
@@ -177,7 +177,7 @@ Run these on a copy of a real history if you can (`%APPDATA%\io.github.yustema.r
 - [ ] The study card's "Estadísticas" opens the window and closes the panel; a second click brings the same window to the front.
 - [ ] "Hoy" and "Semana" in the panel match the day header in Sesiones and the week total, also with a session running.
 - [ ] With a session running, its time is in the total and today's bar, but "Sesiones", "Sesión media", the records and "Así ha ido" leave it out until it ends.
-- [ ] A session from 23:30 to 00:30 counts on the day it started, in the panel, the bars and the list.
+- [ ] A session from 23:30 to 00:30 puts 30 min on each day in the panel and the bars (SPEC §4.3d); in the list it stays whole, under the day it started.
 - [ ] Monday morning with little studied last Monday: the pill shows minutes ("+25 min"), not a percentage. Later in the week it shows "… % vs semana pasada" and "hasta el <día> <hora>".
 - [ ] Hovering a bar dims the others and shows the day's total and tags; Tab reaches each bar.
 - [ ] "Así ha ido" shows at most three sentences, at most one ▼, none repeating the pill, the longest session or the days studied. The one about the usual week names its base ("tu media de las N semanas anteriores").

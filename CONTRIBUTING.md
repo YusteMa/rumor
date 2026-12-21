@@ -42,7 +42,7 @@ The installers are signed with the updater key (`TAURI_SIGNING_PRIVATE_KEY` and 
 - **The audio thread is sacred:** no allocations, locks, logging or I/O in the `cpal` callback.
 - **Zero clicks:** every parameter change is smoothed.
 - **State lives in Rust;** the panel only shows it.
-- **No UI frameworks, no telemetry, no network requests** (the update check in `update.rs` is the only one).
+- **No UI frameworks, no telemetry, no network requests** beyond two: the update check (`update.rs`) and downloading an ambient when the user picks it (`ambients.rs`).
 - Every colour, size and duration comes from `src/styles/tokens.css`.
 - Code, names and commits in English, with [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`…). UI text goes through `src/i18n/` in both Spanish and English.
 

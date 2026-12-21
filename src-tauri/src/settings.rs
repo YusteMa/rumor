@@ -374,8 +374,8 @@ impl Default for Appearance {
 #[serde(default, rename_all = "camelCase")]
 pub struct Startup {
     pub launch_at_login: bool,
-    /// Look for a newer version on GitHub (the only network request Rumor
-    /// makes, CLAUDE.md rule 8).
+    /// Look for a newer version on GitHub (one of the two network requests
+    /// Rumor makes, CLAUDE.md rule 8).
     pub check_updates: bool,
 }
 

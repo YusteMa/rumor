@@ -18,7 +18,7 @@ Real rain recordings that never loop. An optional study timer. No account, no ad
 </p>
 
 <p align="center">
-  <a href="https://github.com/YusteMa/rumor/releases"><b>Download for Windows</b></a> · <a href="https://marioyuste.com/proyectos/rumor/"><b>Try it in your browser</b></a>
+  <a href="https://github.com/YusteMa/rumor/releases"><b>Download for Windows</b></a> · <a href="https://rumor.marioyuste.com/en/"><b>Try it in your browser</b></a>
 </p>
 
 ## Why

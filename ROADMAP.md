@@ -82,11 +82,11 @@ Cada fase termina **compilando, con los tests en verde y con un commit**. No se 
 
 ---
 
-## Fallos conocidos (v0.1.0-beta.8)
+## Fallos conocidos (v0.1.0-beta.9)
 
 Lo que se ha visto en uso real y aún no está corregido. Al arreglar uno, táchalo y apunta la versión.
 
-- ~~**La esfera da vueltas de más al volver a verla**~~ (apuntado el 2026-12-10) → corregido el 2026-12-15, saldrá en la próxima versión.
+- ~~**La esfera da vueltas de más al volver a verla**~~ (apuntado el 2026-12-10) → corregido el 2026-12-15, sale en la 0.1.0-beta.9.
   - *Causa:* con el panel cerrado Rust no le manda tics; al abrirlo, la estela (6° por segundo) recorría en un segundo todas las vueltas perdidas. Con menos de un minuto cerrado apenas se notaba, y por eso parecía intermitente. Pasaba también en el primer dibujo del panel o del mini reloj con la sesión ya empezada: salía de 0.
   - *Arreglo:* `dial.ts` solo desliza los saltos de un tic normal; en los demás, y al volver a verse la ventana, coloca la marca en su sitio. Comprobación en `docs/QA.md`.
 
@@ -107,7 +107,7 @@ Lo que se ha visto en uso real y aún no está corregido. Al arreglar uno, tách
 - **Modo focalizado** (minimizar las apps que distraen mientras cuenta el cronómetro): **aparcado** el 2026-11-06. En Windows es difícil de hacer bien y la idea aún no convence; se retomará más adelante.
 
 ### v0.3 — "Más sonidos, mismo principio"
-- **Ambientes** (SPEC §3.5): grabaciones reales CC0 en FLAC, tramos al azar con fundidos para que no se note el bucle, descargadas al pulsarlas. Primera entrega: cuatro lluvias (lluvia suave, lluvia, tormenta, aguacero). Hecho el motor, la descarga y el panel; falta preparar y publicar los archivos (release `ambients-v1`). Después: olas, fuego y viento.
+- **Ambientes** (SPEC §3.5): grabaciones reales CC0 en FLAC, tramos al azar con fundidos para que no se note el bucle, descargadas al pulsarlas. Primera entrega: cuatro lluvias (lluvia suave, lluvia, tormenta, aguacero). **Hecha:** los archivos se publicaron el 2026-11-18 (release `ambients-v1`) y salieron en la 0.1.0-beta.6. Después: olas, fuego y viento.
 - Más colores: gris (ecualizado a la sensibilidad del oído), azul y violeta.
 
 ### v1.0
