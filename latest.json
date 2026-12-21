@@ -1,0 +1,19 @@
+{
+  "version": "0.1.0-beta.9",
+  "notes": "See the assets below: **Rumor_…_x64-setup.exe** is the recommended installer; the .msi is for managed installs.\n\nWindows SmartScreen will say \"Windows protected your PC\" because the beta isn't code-signed yet: click **More info → Run anyway**. Details in the [README](https://github.com/YusteMa/rumor#install).\n\n---\n\nLos recursos están abajo: **Rumor_…_x64-setup.exe** es el instalador recomendado; el .msi es para instalaciones gestionadas.\n\nSmartScreen dirá «Windows protegió su PC» porque la beta aún no está firmada: pulsa **Más información → Ejecutar de todas formas**.",
+  "pub_date": "2026-12-21T22:48:08.590Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTMXZDMnZKUFZFaExaNk95MUhRT1JQb2dJRnZiWXhkWlZaSEFDaGdiTnhxSkpld1Nsa21NRGlWVUVGZ1dJUGhObGY3Uzhpc0M1clVYS2VTakJiVHF5Y0wvZ2RQc0dSSXc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODkzMjgzCWZpbGU6UnVtb3JfMC4xLjAtYmV0YS45X3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMC1iZXRhLjkKY0lUM0NsMEs0ZTB4ZTYremorUGU4S1d2ZHNYZUNQclRhZGZYUUR1WWRLTGxwWW1TQUozazlRUWl5VWE0K1VWWnV0c0trWG9GM25UL0F3V2hDVm00Q1E9PQo=",
+      "url": "https://api.github.com/repos/YusteMa/rumor/releases/assets/918289854"
+    },
+    "windows-x86_64-nsis": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTMXZDMnZKUFZFaExaNk95MUhRT1JQb2dJRnZiWXhkWlZaSEFDaGdiTnhxSkpld1Nsa21NRGlWVUVGZ1dJUGhObGY3Uzhpc0M1clVYS2VTakJiVHF5Y0wvZ2RQc0dSSXc0PQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODkzMjgzCWZpbGU6UnVtb3JfMC4xLjAtYmV0YS45X3g2NC1zZXR1cC5leGUJdmVyc2lvbjowLjEuMC1iZXRhLjkKY0lUM0NsMEs0ZTB4ZTYremorUGU4S1d2ZHNYZUNQclRhZGZYUUR1WWRLTGxwWW1TQUozazlRUWl5VWE0K1VWWnV0c0trWG9GM25UL0F3V2hDVm00Q1E9PQo=",
+      "url": "https://api.github.com/repos/YusteMa/rumor/releases/assets/918289854"
+    },
+    "windows-x86_64-msi": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVTMXZDMnZKUFZFaEdvSmZrcHMvNFVDbVAvMldLb2F4MjI4R1EvNXE0KzY3eUhYNitUY2hQREV3a3RMQ21KYzRWTkx3VFlSQlo4MW14bnpiNk1DalFMU0RmMEZib1FuUFFFPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3ODkzMjgzCWZpbGU6UnVtb3JfMC4xLjAtYmV0YS45X3g2NF9lbi1VUy5tc2kJdmVyc2lvbjowLjEuMC1iZXRhLjkKWEhhdWgwb09NZkNKRGNGWjFuZnlSdlBLNWdxTVVKbTBtL2RCdTRCNjZMeDYvTHBtM3pYTkoyYkdndTBWR056SUd3TVZoeTgzTlNMR1lFSWV0ODFkRFE9PQo=",
+      "url": "https://api.github.com/repos/YusteMa/rumor/releases/assets/918289728"
+    }
+  }
+}
